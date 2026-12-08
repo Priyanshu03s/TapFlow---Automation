@@ -181,7 +181,7 @@ export const orders = pgTable(
     grossMinor: integer("gross_minor").notNull(),
     taxMinor: integer("tax_minor").notNull().default(0),
     currency: text("currency").notNull().default("INR"),
-    status: text("status").notNull().default("pending"), // pending | awaiting_proof | paid | refunded | failed
+    status: text("status").notNull().default("pending"), // pending | awaiting_proof | settling | paid | refunded | failed
     gatewayRef: text("gateway_ref"),
     invoiceNumber: text("invoice_number"),
     attributionId: text("attribution_id"),
@@ -201,7 +201,12 @@ export const orders = pgTable(
     shareCount: integer("share_count").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (t) => [index("orders_ws_status_created_idx").on(t.workspaceId, t.status, t.createdAt)]
+  (t) => [
+    index("orders_ws_status_created_idx").on(t.workspaceId, t.status, t.createdAt),
+    uniqueIndex("orders_ws_invoice_unique_idx")
+      .on(t.workspaceId, t.invoiceNumber)
+      .where(sql`${t.invoiceNumber} IS NOT NULL`),
+  ]
 );
 
 export const entitlements = pgTable("entitlements", {
