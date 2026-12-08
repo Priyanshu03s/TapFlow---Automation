@@ -10,6 +10,9 @@ const EnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().optional(),
   BETTER_AUTH_URL: z.string().optional(),
   APP_ENCRYPTION_KEY: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM_EMAIL: z.string().default("TapFlow <onboarding@resend.dev>"),
+  UPLOAD_DIR: z.string().default(".uploads/tapflow"),
 });
 
 export interface TapFlowEnv {
@@ -22,6 +25,9 @@ export interface TapFlowEnv {
   authSecret: string;
   encryptionKey: string;
   useSecureCookies: boolean;
+  resendApiKey?: string;
+  resendFromEmail: string;
+  uploadDir: string;
 }
 
 /**
@@ -62,5 +68,8 @@ export function loadEnvConfig(raw: Record<string, string | undefined> = process.
     authSecret,
     encryptionKey,
     useSecureCookies: parsed.NODE_ENV === "production" && parsed.NEXT_PUBLIC_APP_URL.startsWith("https://"),
+    resendApiKey: parsed.RESEND_API_KEY?.trim() || undefined,
+    resendFromEmail: parsed.RESEND_FROM_EMAIL.trim() || "TapFlow <onboarding@resend.dev>",
+    uploadDir: parsed.UPLOAD_DIR.trim() || ".uploads/tapflow",
   };
 }

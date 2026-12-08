@@ -50,6 +50,19 @@ const GenerateStarterStoreSchema = z.object({
   currency: z.enum(["INR", "USD"]).optional(),
 });
 
+const SplitRuleSchema = z.object({
+  label: z.string().trim().min(1, "Split recipient label is required").max(80),
+  role: z.enum(["co_creator", "affiliate"]),
+  shareBps: z.number().int().min(0).max(10_000),
+});
+
+const ProductFulfillmentSchema = z.object({
+  fileKey: z.string().trim().max(256).optional(),
+  targetUrl: z.string().trim().max(500).optional(),
+  bonusTitle: z.string().trim().max(120).optional(),
+  shareThreshold: z.number().int().min(1).max(100).optional(),
+});
+
 const UpsertProductSchema = z.object({
   id: z.string().min(1).optional(),
   slug: z.string().trim().min(1).max(80).optional(),
@@ -60,6 +73,20 @@ const UpsertProductSchema = z.object({
   compareAtMinor: z.number().int().min(0).max(100_000_000).nullable().optional(),
   currency: z.enum(["INR", "USD"]).default("INR"),
   status: z.enum(PRODUCT_STATUSES).default("published"),
+  taxRateBps: z.number().int().min(0).max(10_000).default(0),
+  bumpProductId: z.string().trim().min(1).nullable().optional(),
+  bumpDiscountBps: z.number().int().min(0).max(10_000).default(0),
+  pwywMinMinor: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  geoPppUsdMinor: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  splitRulesJson: z
+    .array(SplitRuleSchema)
+    .max(10)
+    .default([])
+    .refine(
+      (rules) => rules.reduce((sum, rule) => sum + rule.shareBps, 0) <= 10_000,
+      { message: "Split rules total cannot exceed 100% (10000 bps)" }
+    ),
+  fulfillmentJson: ProductFulfillmentSchema.optional(),
 });
 
 const UpdateThemeSchema = z.object({
@@ -94,6 +121,13 @@ const PRODUCT_COLUMNS = {
   priceMinor: products.priceMinor,
   compareAtMinor: products.compareAtMinor,
   currency: products.currency,
+  geoPppUsdMinor: products.geoPppUsdMinor,
+  pwywMinMinor: products.pwywMinMinor,
+  taxRateBps: products.taxRateBps,
+  bumpProductId: products.bumpProductId,
+  bumpDiscountBps: products.bumpDiscountBps,
+  splitRulesJson: products.splitRulesJson,
+  fulfillmentJson: products.fulfillmentJson,
   status: products.status,
   sortOrder: products.sortOrder,
   createdAt: products.createdAt,
@@ -124,6 +158,18 @@ export type DashboardProduct = {
   priceMinor: number;
   compareAtMinor: number | null;
   currency: string;
+  geoPppUsdMinor: number | null;
+  pwywMinMinor: number | null;
+  taxRateBps: number;
+  bumpProductId: string | null;
+  bumpDiscountBps: number;
+  splitRulesJson: Array<{ label: string; role: "co_creator" | "affiliate"; shareBps: number }>;
+  fulfillmentJson: {
+    fileKey?: string;
+    targetUrl?: string;
+    bonusTitle?: string;
+    shareThreshold?: number;
+  };
   status: string;
   sortOrder: number;
   createdAt: Date;
@@ -456,6 +502,46 @@ export async function generateStarterStore(
   };
 }
 
+function sanitizeProductFulfillmentJson(
+  raw?: z.infer<typeof ProductFulfillmentSchema> | null
+): DashboardProduct["fulfillmentJson"] {
+  if (!raw) return {};
+  const cleaned: DashboardProduct["fulfillmentJson"] = {};
+  if (raw.fileKey?.trim()) cleaned.fileKey = raw.fileKey.trim();
+  if (raw.targetUrl?.trim()) cleaned.targetUrl = raw.targetUrl.trim();
+  if (raw.bonusTitle?.trim()) cleaned.bonusTitle = raw.bonusTitle.trim();
+  if (
+    typeof raw.shareThreshold === "number" &&
+    Number.isInteger(raw.shareThreshold) &&
+    raw.shareThreshold > 0
+  ) {
+    cleaned.shareThreshold = raw.shareThreshold;
+  }
+  return cleaned;
+}
+
+async function resolveValidatedBumpProductId(
+  db: TapFlowDb,
+  workspaceId: string,
+  selfProductId: string | undefined,
+  rawBumpId: string | null | undefined
+): Promise<string | null> {
+  const cleanBumpId = rawBumpId?.trim() || null;
+  if (!cleanBumpId) return null;
+  if (selfProductId && cleanBumpId === selfProductId) {
+    throw new UserFacingError("An offer cannot reference itself as an order bump");
+  }
+  const [bumpProduct] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(and(eq(products.id, cleanBumpId), eq(products.workspaceId, workspaceId)))
+    .limit(1);
+  if (!bumpProduct) {
+    throw new UserFacingError("Selected order bump offer was not found in this workspace");
+  }
+  return bumpProduct.id;
+}
+
 /**
  * Creates or updates a storefront offer within a workspace after enforcing `editor` RBAC.
  */
@@ -468,9 +554,23 @@ export async function upsertProduct(
   await requireWorkspaceRole(db, userId, workspaceId, "editor");
   const input = UpsertProductSchema.parse(rawInput);
   const ws = await fetchWorkspaceProjection(db, workspaceId);
+  const validatedBumpId = await resolveValidatedBumpProductId(
+    db,
+    workspaceId,
+    input.id,
+    input.bumpProductId
+  );
 
   if (input.id) {
-    await fetchProductProjection(db, workspaceId, input.id);
+    const existingProduct = await fetchProductProjection(db, workspaceId, input.id);
+    const nextFulfillment =
+      input.fulfillmentJson !== undefined
+        ? sanitizeProductFulfillmentJson({
+            ...existingProduct.fulfillmentJson,
+            ...input.fulfillmentJson,
+          })
+        : existingProduct.fulfillmentJson;
+
     await db
       .update(products)
       .set({
@@ -481,6 +581,13 @@ export async function upsertProduct(
         compareAtMinor: input.compareAtMinor ?? null,
         currency: input.currency,
         status: input.status,
+        taxRateBps: input.taxRateBps,
+        bumpProductId: validatedBumpId,
+        bumpDiscountBps: input.bumpDiscountBps,
+        pwywMinMinor: input.pwywMinMinor ?? null,
+        geoPppUsdMinor: input.geoPppUsdMinor ?? null,
+        splitRulesJson: input.splitRulesJson,
+        fulfillmentJson: nextFulfillment,
       })
       .where(and(eq(products.id, input.id), eq(products.workspaceId, workspaceId)));
 
@@ -506,6 +613,13 @@ export async function upsertProduct(
     priceMinor: input.priceMinor,
     compareAtMinor: input.compareAtMinor ?? null,
     currency: input.currency,
+    taxRateBps: input.taxRateBps,
+    bumpProductId: validatedBumpId,
+    bumpDiscountBps: input.bumpDiscountBps,
+    pwywMinMinor: input.pwywMinMinor ?? null,
+    geoPppUsdMinor: input.geoPppUsdMinor ?? null,
+    splitRulesJson: input.splitRulesJson,
+    fulfillmentJson: sanitizeProductFulfillmentJson(input.fulfillmentJson),
     status: input.status,
     sortOrder: maxOrder + 1,
   });

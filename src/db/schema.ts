@@ -102,6 +102,13 @@ export const products = pgTable(
     geoPppUsdMinor: integer("geo_ppp_usd_minor"),
     pwywMinMinor: integer("pwyw_min_minor"),
     taxRateBps: integer("tax_rate_bps").notNull().default(0),
+    bumpProductId: text("bump_product_id"),
+    bumpDiscountBps: integer("bump_discount_bps").notNull().default(0),
+    upsellProductId: text("upsell_product_id"),
+    splitRulesJson: jsonb("split_rules_json")
+      .$type<Array<{ label: string; role: "co_creator" | "affiliate"; shareBps: number }>>()
+      .notNull()
+      .default([]),
     fulfillmentJson: jsonb("fulfillment_json")
       .$type<{ fileKey?: string; targetUrl?: string; bonusTitle?: string; shareThreshold?: number }>()
       .notNull()
@@ -174,13 +181,32 @@ export const orders = pgTable(
     grossMinor: integer("gross_minor").notNull(),
     taxMinor: integer("tax_minor").notNull().default(0),
     currency: text("currency").notNull().default("INR"),
-    status: text("status").notNull().default("pending"), // pending | awaiting_proof | paid | refunded | failed
+    status: text("status").notNull().default("pending"), // pending | awaiting_proof | settling | paid | refunded | failed
     gatewayRef: text("gateway_ref"),
     invoiceNumber: text("invoice_number"),
     attributionId: text("attribution_id"),
+    bumpProductId: text("bump_product_id"),
+    bumpMinor: integer("bump_minor").notNull().default(0),
+    utrReference: text("utr_reference"),
+    buyerGstin: text("buyer_gstin"),
+    buyerStateCode: text("buyer_state_code"),
+    taxBreakdownJson: jsonb("tax_breakdown_json").$type<{
+      taxableMinor: number;
+      cgstMinor: number;
+      sgstMinor: number;
+      igstMinor: number;
+      taxRateBps: number;
+    }>(),
+    shareCode: text("share_code").unique(),
+    shareCount: integer("share_count").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (t) => [index("orders_ws_status_created_idx").on(t.workspaceId, t.status, t.createdAt)]
+  (t) => [
+    index("orders_ws_status_created_idx").on(t.workspaceId, t.status, t.createdAt),
+    uniqueIndex("orders_ws_invoice_unique_idx")
+      .on(t.workspaceId, t.invoiceNumber)
+      .where(sql`${t.invoiceNumber} IS NOT NULL`),
+  ]
 );
 
 export const entitlements = pgTable("entitlements", {
@@ -348,3 +374,43 @@ export const changeProposals = pgTable("change_proposals", {
   reviewedByUserId: text("reviewed_by_user_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const verifiedReviews = pgTable(
+  "verified_reviews",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    orderId: text("order_id")
+      .notNull()
+      .unique()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    buyerEmail: text("buyer_email").notNull(),
+    rating: integer("rating").notNull(),
+    quote: text("quote").notNull(),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("verified_reviews_ws_status_idx").on(t.workspaceId, t.status, t.createdAt)]
+);
+
+export const analyticsEvents = pgTable(
+  "analytics_events",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    eventName: text("event_name").notNull(),
+    productId: text("product_id"),
+    attributionId: text("attribution_id"),
+    orderId: text("order_id"),
+    metaJson: jsonb("meta_json").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("analytics_events_ws_name_created_idx").on(t.workspaceId, t.eventName, t.createdAt)]
+);

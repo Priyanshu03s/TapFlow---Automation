@@ -8,6 +8,9 @@ import {
   workspaces,
   products,
   bookings,
+  orders,
+  verifiedReviews,
+  analyticsEvents,
   automationFlows,
   automationRuns,
 } from "@/db/schema";
@@ -274,5 +277,108 @@ describe("Database constraints (Section 1 invariants)", () => {
         process.env.PGLITE_DATA_DIR = prevDir;
       }
     }
+  });
+
+  it("upgrades legacy Milestone 1 tables additively without losing existing data and creates Milestone 2 tables/indexes", async () => {
+    const legacyDb = await createDb({ driver: "pglite", memory: true });
+
+    // Simulate a Milestone 1 PGlite database prior to Milestone 2 columns/tables
+    await legacyDb.execute(sql`CREATE TABLE ba_user (id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, email_verified boolean NOT NULL DEFAULT false, image text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`);
+    await legacyDb.execute(sql`CREATE TABLE workspaces (id text PRIMARY KEY, owner_user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, handle text NOT NULL, display_name text NOT NULL, bio text NOT NULL DEFAULT '', avatar_url text, theme_config_json jsonb NOT NULL DEFAULT '{"preset":"studio_paper","layout":"list"}'::jsonb, currency_default text NOT NULL DEFAULT 'INR', country_code text NOT NULL DEFAULT 'IN', tax_profile_json jsonb, plan_tier text NOT NULL DEFAULT 'free', created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`);
+    await legacyDb.execute(sql`CREATE TABLE products (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, slug text NOT NULL, kind text NOT NULL, title text NOT NULL, description text NOT NULL DEFAULT '', price_minor integer NOT NULL DEFAULT 0, compare_at_minor integer, currency text NOT NULL DEFAULT 'INR', geo_ppp_usd_minor integer, pwyw_min_minor integer, tax_rate_bps integer NOT NULL DEFAULT 0, fulfillment_json jsonb NOT NULL DEFAULT '{}'::jsonb, status text NOT NULL DEFAULT 'draft', sort_order integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now())`);
+    await legacyDb.execute(sql`CREATE TABLE orders (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, product_id text NOT NULL REFERENCES products(id), buyer_email text NOT NULL, buyer_phone text, buyer_user_id text, rail_type text NOT NULL, gross_minor integer NOT NULL, tax_minor integer NOT NULL DEFAULT 0, currency text NOT NULL DEFAULT 'INR', status text NOT NULL DEFAULT 'pending', gateway_ref text, invoice_number text, attribution_id text, created_at timestamp NOT NULL DEFAULT now())`);
+
+    await legacyDb.execute(sql`INSERT INTO ba_user (id, name, email) VALUES ('u_legacy', 'Legacy', 'legacy@example.com')`);
+    await legacyDb.execute(sql`INSERT INTO workspaces (id, owner_user_id, handle, display_name) VALUES ('ws_legacy', 'u_legacy', 'legacy', 'Legacy Studio')`);
+    await legacyDb.execute(sql`INSERT INTO products (id, workspace_id, slug, kind, title, price_minor, status) VALUES ('prod_legacy', 'ws_legacy', 'guide', 'digital', 'Legacy Guide', 49900, 'published')`);
+    await legacyDb.execute(sql`INSERT INTO orders (id, workspace_id, product_id, buyer_email, rail_type, gross_minor, status) VALUES ('ord_legacy', 'ws_legacy', 'prod_legacy', 'buyer@example.com', 'upi_direct', 49900, 'paid')`);
+
+    await applyCoreSqlConstraints(legacyDb);
+
+    // Existing row survived and now accepts Milestone 2 columns
+    const [upgradedProduct] = await legacyDb
+      .select({
+        id: products.id,
+        title: products.title,
+        bumpDiscountBps: products.bumpDiscountBps,
+        splitRulesJson: products.splitRulesJson,
+      })
+      .from(products)
+      .where(eq(products.id, "prod_legacy"));
+    expect(upgradedProduct).toEqual({
+      id: "prod_legacy",
+      title: "Legacy Guide",
+      bumpDiscountBps: 0,
+      splitRulesJson: [],
+    });
+
+    await legacyDb
+      .update(orders)
+      .set({
+        bumpMinor: 10000,
+        utrReference: "431987654321",
+        buyerStateCode: "MH",
+        taxBreakdownJson: {
+          taxableMinor: 42288,
+          cgstMinor: 3806,
+          sgstMinor: 3806,
+          igstMinor: 0,
+          taxRateBps: 1800,
+        },
+        shareCode: "share_legacy_1",
+        shareCount: 2,
+      })
+      .where(eq(orders.id, "ord_legacy"));
+
+    await expect(
+      legacyDb.insert(orders).values({
+        id: "ord_dup_share",
+        workspaceId: "ws_legacy",
+        productId: "prod_legacy",
+        buyerEmail: "buyer2@example.com",
+        railType: "sandbox_test",
+        grossMinor: 49900,
+        shareCode: "share_legacy_1",
+      })
+    ).rejects.toThrow();
+
+    await legacyDb.insert(verifiedReviews).values({
+      id: "rev_1",
+      workspaceId: "ws_legacy",
+      productId: "prod_legacy",
+      orderId: "ord_legacy",
+      buyerEmail: "buyer@example.com",
+      rating: 5,
+      quote: "Super clear guide!",
+    });
+
+    await expect(
+      legacyDb.insert(verifiedReviews).values({
+        id: "rev_dup",
+        workspaceId: "ws_legacy",
+        productId: "prod_legacy",
+        orderId: "ord_legacy",
+        buyerEmail: "buyer@example.com",
+        rating: 4,
+        quote: "Duplicate review",
+      })
+    ).rejects.toThrow();
+
+    await legacyDb.insert(analyticsEvents).values({
+      id: "evt_1",
+      workspaceId: "ws_legacy",
+      eventName: "checkout_payment_completed",
+      productId: "prod_legacy",
+      orderId: "ord_legacy",
+      metaJson: { grossMinor: 49900 },
+    });
+
+    const idxRes = await legacyDb.execute<{ indexname: string }>(
+      sql`SELECT indexname FROM pg_indexes WHERE tablename IN ('orders', 'verified_reviews', 'analytics_events')`
+    );
+    const idxNames = idxRes.rows.map((r) => r.indexname);
+    expect(idxNames).toContain("orders_share_code_idx");
+    expect(idxNames).toContain("verified_reviews_ws_status_idx");
+    expect(idxNames).toContain("analytics_events_ws_name_created_idx");
   });
 });
