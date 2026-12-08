@@ -1,9 +1,13 @@
 import { getInitializedDb } from "@/db";
-import { handleMcpHttpRequest } from "@/modules/mcp/server";
+import { handleMcpHttpRequest, internalMcpErrorResponse } from "@/modules/mcp/server";
 
 async function handle(req: Request): Promise<Response> {
-  const db = await getInitializedDb();
-  return handleMcpHttpRequest(db, req);
+  try {
+    const db = await getInitializedDb();
+    return await handleMcpHttpRequest(db, req);
+  } catch {
+    return internalMcpErrorResponse();
+  }
 }
 
 export async function GET(req: Request): Promise<Response> {

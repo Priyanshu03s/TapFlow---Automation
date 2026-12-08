@@ -249,14 +249,14 @@ export function McpPortalExplorer({ baseUrl }: McpPortalExplorerProps) {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search tools by name, description, or entity"
-              className="min-h-[44px] w-full rounded-xl border border-border bg-background pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground"
+              className="min-h-[44px] w-full rounded-xl border border-border bg-background pl-10 pr-12 text-sm text-foreground placeholder:text-muted-foreground"
             />
             {searchQuery ? (
               <button
                 type="button"
                 aria-label="Clear tool search"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-1.5 top-1/2 inline-flex min-h-[36px] min-w-[36px] -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
+                className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -350,17 +350,19 @@ export function McpPortalExplorer({ baseUrl }: McpPortalExplorerProps) {
                       <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Scope</dt>
-                          <dd className="break-all font-mono text-foreground">{tool.scopeLabel}</dd>
+                          <dd className="min-w-0 max-w-full break-all font-mono text-foreground">
+                            {tool.scopeLabel}
+                          </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Entities</dt>
-                          <dd className="font-mono text-foreground">
+                          <dd className="min-w-0 max-w-full break-words font-mono text-foreground">
                             {tool.targetEntities.join(", ")}
                           </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Inputs</dt>
-                          <dd className="break-words font-mono text-muted-foreground">
+                          <dd className="min-w-0 max-w-full break-words font-mono text-muted-foreground">
                             {tool.parametersSummary}
                           </dd>
                         </div>
@@ -401,15 +403,19 @@ export function McpPortalExplorer({ baseUrl }: McpPortalExplorerProps) {
                       <dl className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Route</dt>
-                          <dd className="font-mono text-foreground">{tool.routePath}</dd>
+                          <dd className="min-w-0 max-w-full break-words font-mono text-foreground">
+                            {tool.routePath}
+                          </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Safety Tier</dt>
-                          <dd className="font-mono text-foreground">{tool.riskLabel}</dd>
+                          <dd className="min-w-0 max-w-full break-words font-mono text-foreground">
+                            {tool.riskLabel}
+                          </dd>
                         </div>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <dt className="font-medium text-muted-foreground">Entities</dt>
-                          <dd className="font-mono text-foreground">
+                          <dd className="min-w-0 max-w-full break-words font-mono text-foreground">
                             {tool.targetEntities.join(", ")}
                           </dd>
                         </div>

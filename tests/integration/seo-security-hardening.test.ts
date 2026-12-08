@@ -22,6 +22,11 @@ import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { GET as getMcpMd } from "@/app/mcp.md/route";
 import { GET as getPricingMd } from "@/app/pricing.md/route";
 import { GET as getCompareMd } from "@/app/compare.md/route";
+import {
+  DELETE as deleteApiMcp,
+  GET as getApiMcp,
+  POST as postApiMcp,
+} from "@/app/api/mcp/route";
 
 vi.mock("@/db", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/db")>();
@@ -330,5 +335,46 @@ describe("Milestone 4 Task 4: Public /mcp Catalog, SEO/AEO Discovery Routes, & S
       id: null,
     });
     expect(JSON.stringify(payload)).not.toContain("secret_db_uri_leak");
+  });
+
+  it("/api/mcp route handlers (GET, POST, DELETE) return sanitized 500 JSON-RPC error with Cache-Control: no-store when getInitializedDb() fails", async () => {
+    const handlers = [
+      { method: "GET", fn: getApiMcp },
+      { method: "POST", fn: postApiMcp },
+      { method: "DELETE", fn: deleteApiMcp },
+    ] as const;
+
+    for (const { method, fn } of handlers) {
+      vi.mocked(dbModule.getInitializedDb).mockRejectedValueOnce(
+        new Error("Simulated DB init crash: postgres://user:top_secret_pw@db.internal/tapflow")
+      );
+
+      const req = new Request("http://localhost:3000/api/mcp", {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer tf_mcp_simulated_token_123456",
+        },
+        ...(method === "POST"
+          ? { body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) }
+          : {}),
+      });
+
+      const res = await fn(req);
+      expect(res.status).toBe(500);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+
+      const payload = (await res.json()) as {
+        jsonrpc: string;
+        error: { code: number; message: string };
+        id: null;
+      };
+      expect(payload).toEqual({
+        jsonrpc: "2.0",
+        error: { code: -32603, message: "Internal MCP server error" },
+        id: null,
+      });
+      expect(JSON.stringify(payload)).not.toContain("top_secret_pw");
+    }
   });
 });

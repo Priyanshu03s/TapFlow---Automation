@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
 
 describe("HTTP Security Headers (next.config.ts)", () => {
-  it("defines async headers() for /(.*), /api/(.*), and /dashboard/(.*) with hardened CSP and no-store rules", async () => {
+  it("defines async headers() for /(.*), /api/(.*), and /dashboard/:path* with hardened CSP and no-store rules", async () => {
     expect(typeof nextConfig.headers).toBe("function");
     const rules = await nextConfig.headers!();
     expect(rules).toHaveLength(3);
@@ -27,7 +27,7 @@ describe("HTTP Security Headers (next.config.ts)", () => {
       "no-store, max-age=0"
     );
 
-    const dashboardRule = rules.find((r) => r.source === "/dashboard/(.*)");
+    const dashboardRule = rules.find((r) => r.source === "/dashboard/:path*");
     expect(dashboardRule).toBeDefined();
     expect(new Map(dashboardRule!.headers.map((h) => [h.key, h.value])).get("Cache-Control")).toBe(
       "no-store, max-age=0"

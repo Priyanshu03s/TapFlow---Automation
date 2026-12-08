@@ -897,6 +897,26 @@ function withNoStore(response: Response): Response {
   });
 }
 
+/**
+ * Returns a sanitized 500 JSON-RPC error response with Cache-Control: no-store
+ * so internal DB or transport failures never leak details.
+ */
+export function internalMcpErrorResponse(): Response {
+  return withNoStore(
+    Response.json(
+      {
+        jsonrpc: "2.0",
+        error: {
+          code: -32603,
+          message: "Internal MCP server error",
+        },
+        id: null,
+      },
+      { status: 500 }
+    )
+  );
+}
+
 function checkMcpOrigin(req: Request): Response | null {
   const originHeader = req.headers.get("origin");
   if (originHeader === null) {
@@ -1054,18 +1074,6 @@ export async function handleMcpHttpRequest(
 
     return withNoStore(response);
   } catch {
-    return withNoStore(
-      Response.json(
-        {
-          jsonrpc: "2.0",
-          error: {
-            code: -32603,
-            message: "Internal MCP server error",
-          },
-          id: null,
-        },
-        { status: 500 }
-      )
-    );
+    return internalMcpErrorResponse();
   }
 }
