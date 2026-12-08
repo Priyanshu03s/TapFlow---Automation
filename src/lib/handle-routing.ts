@@ -12,7 +12,7 @@ export function parseStorefrontHandleParam(rawParam: string): string | null {
     return null;
   }
 
-  if (!decoded.startsWith("@")) {
+  if (!decoded.startsWith("@") || decoded.startsWith("@@")) {
     return null;
   }
 

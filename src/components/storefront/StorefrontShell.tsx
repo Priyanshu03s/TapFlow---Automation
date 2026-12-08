@@ -60,7 +60,7 @@ function getCreatorInitials(displayName: string): string {
 
 function isSafeImageUrl(url: string | null): url is string {
   if (!url) return false;
-  return url.startsWith("https://") || url.startsWith("/");
+  return url.startsWith("https://") || (url.startsWith("/") && !url.startsWith("//"));
 }
 
 export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
@@ -73,6 +73,7 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
   const [previewConfirmed, setPreviewConfirmed] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
   const pressedOutsideRef = useRef(false);
   const dialogHeadingId = useId();
   const emailInputId = useId();
@@ -87,6 +88,7 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
     if (!dialog) return;
     if (selectedProduct && !dialog.open) {
       dialog.showModal();
+      emailInputRef.current?.focus();
     }
   }, [selectedProduct]);
 
@@ -303,7 +305,7 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
           }
           pressedOutsideRef.current = false;
         }}
-        className="m-auto w-[min(92vw,30rem)] max-h-[88dvh] rounded-3xl border border-[var(--store-border)] bg-[var(--store-card)] p-0 text-[var(--store-ink)] shadow-xl"
+        className="m-auto w-[min(92vw,30rem)] max-h-[88dvh] overflow-y-auto rounded-3xl border border-[var(--store-border)] bg-[var(--store-card)] p-0 text-[var(--store-ink)] shadow-xl"
       >
         {selectedProduct ? (
           <div className="p-6">
@@ -364,6 +366,7 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
                     Email for instant access
                   </label>
                   <input
+                    ref={emailInputRef}
                     id={emailInputId}
                     type="email"
                     required

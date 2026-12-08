@@ -301,7 +301,7 @@ export function HeroSandbox() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-verified-surface px-3 py-1 text-xs font-semibold text-verified-ink">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">₹1,499 UPI Verified</span>
+                    <span className="font-mono tabular-nums">{preview.offerPrice} UPI Verified</span>
                   </div>
                   <span className="font-mono text-xs text-muted-foreground">
                     0% Fee Attribution · {preview.settlementRail}

@@ -236,7 +236,7 @@ export function PricingCalculator() {
                   step={rangeCfg.step}
                   value={monthlyGmv}
                   onChange={(e) => setMonthlyGmv(Number(e.target.value))}
-                  className="mt-3 h-2 w-full cursor-pointer accent-primary"
+                  className="mt-2 min-h-[44px] w-full cursor-pointer accent-primary"
                 />
                 <div className="mt-1 flex justify-between font-mono text-xs text-muted-foreground tabular-nums">
                   <span>{formatWholeCurrency(rangeCfg.min, currency)}</span>
@@ -330,20 +330,34 @@ export function PricingCalculator() {
                     {formatWholeCurrency(savings.competitorFee, currency)}/mo
                   </dd>
                 </div>
-                <div className="rounded-xl bg-verified-surface p-4">
+                <div
+                  className={
+                    savings.monthlySavings >= 0
+                      ? "rounded-xl bg-verified-surface p-4"
+                      : "rounded-xl border border-border bg-surface-subtle p-4"
+                  }
+                >
                   <div className="flex items-baseline justify-between gap-3">
                     <dt className="text-sm font-semibold text-foreground">
-                      Net Annual Savings on TapFlow
+                      {savings.monthlySavings >= 0
+                        ? "Net Annual Savings on TapFlow"
+                        : "Estimated Plan Difference"}
                     </dt>
-                    <dd className="font-mono text-2xl font-semibold tabular-nums text-verified-ink">
+                    <dd
+                      className={
+                        savings.monthlySavings >= 0
+                          ? "font-mono text-2xl font-semibold tabular-nums text-verified-ink"
+                          : "font-mono text-2xl font-semibold tabular-nums text-foreground"
+                      }
+                    >
                       {savings.annualSavings >= 0 ? "+" : ""}
                       {formatWholeCurrency(savings.annualSavings, currency)}/yr
                     </dd>
                   </div>
                   <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                    {savings.monthlySavings >= 0 ? "+" : ""}
-                    {formatWholeCurrency(savings.monthlySavings, currency)} saved every month vs a{" "}
-                    {competitorPct}% platform fee
+                    {savings.monthlySavings >= 0
+                      ? `+${formatWholeCurrency(savings.monthlySavings, currency)} saved every month vs a ${competitorPct}% platform fee`
+                      : `Sales volume is below this flat plan's break-even point — Starter (${formatWholeCurrency(0, currency)}/mo) keeps 100% of sales at zero fixed cost.`}
                   </p>
                 </div>
               </dl>

@@ -34,7 +34,11 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-40 border-b border-border/80">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-background/95 backdrop-blur-xs"
+      />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -82,9 +86,8 @@ export function Navbar() {
           </button>
 
           {mobileOpen ? (
-            <button
-              type="button"
-              aria-label="Dismiss navigation drawer"
+            <div
+              aria-hidden="true"
               onClick={() => setMobileOpen(false)}
               className="fixed inset-0 top-[69px] z-30 bg-foreground/25 md:hidden"
             />
@@ -101,7 +104,9 @@ export function Navbar() {
             <ul className="flex flex-col gap-1 md:mx-auto md:flex-row md:items-center md:gap-1 md:rounded-full md:border md:border-border/80 md:bg-[#f0f1f2] md:p-1">
               {NAV_ITEMS.map((item) => {
                 const isActive =
-                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                 return (
                   <li key={item.href}>

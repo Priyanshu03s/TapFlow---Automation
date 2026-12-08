@@ -89,6 +89,8 @@ describe("@handle Route Parsing & Claim Validation", () => {
     expect(parseStorefrontHandleParam("%40Ananya_Dev")).toBe("@Ananya_Dev");
 
     expect(parseStorefrontHandleParam("ananya")).toBeNull();
+    expect(parseStorefrontHandleParam("@@ananya")).toBeNull();
+    expect(parseStorefrontHandleParam("%40%40ananya")).toBeNull();
     expect(parseStorefrontHandleParam("%E0%A4%A")).toBeNull();
     expect(parseStorefrontHandleParam("@pricing")).toBeNull();
     expect(parseStorefrontHandleParam("%40api")).toBeNull();
