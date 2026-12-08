@@ -17,7 +17,13 @@ export type TapFlowDb =
   | PgliteDatabase<TapFlowSchema>
   | NeonHttpDatabase<TapFlowSchema>;
 
-const pgliteRegistry = new Map<string, PGlite>();
+const globalForPglite = globalThis as typeof globalThis & {
+  __tapflowPgliteRegistry?: Map<string, PGlite>;
+  __tapflowConstraintsAppliedDirs?: Set<string>;
+};
+
+const pgliteRegistry = (globalForPglite.__tapflowPgliteRegistry ??= new Map<string, PGlite>());
+const constraintsAppliedDirs = (globalForPglite.__tapflowConstraintsAppliedDirs ??= new Set<string>());
 
 const CORE_SQL_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS ba_user (id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, email_verified boolean NOT NULL DEFAULT false, image text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
@@ -103,4 +109,17 @@ export async function applyCoreSqlConstraints(db: TapFlowDb): Promise<void> {
   for (const stmt of CORE_SQL_STATEMENTS) {
     await db.execute(sqlTag.raw(stmt));
   }
+}
+
+/**
+ * Returns the shared runtime database instance and applies PGlite schema constraints once per data directory.
+ */
+export async function getInitializedDb(): Promise<TapFlowDb> {
+  const env = loadEnvConfig();
+  const db = await createDb();
+  if (env.dbDriver === "pglite" && !constraintsAppliedDirs.has(env.pgliteDataDir)) {
+    await applyCoreSqlConstraints(db);
+    constraintsAppliedDirs.add(env.pgliteDataDir);
+  }
+  return db;
 }

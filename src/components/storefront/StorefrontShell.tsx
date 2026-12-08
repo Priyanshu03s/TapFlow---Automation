@@ -23,6 +23,7 @@ import { resolveThemeVariables } from "@/modules/storefront/themes";
 interface StorefrontShellProps {
   workspace: PublicStorefrontWorkspace;
   products: PublicStorefrontProduct[];
+  previewMode?: boolean;
 }
 
 const KIND_LABELS: Record<string, string> = {
@@ -63,9 +64,14 @@ function isSafeImageUrl(url: string | null): url is string {
   return url.startsWith("https://") || (url.startsWith("/") && !url.startsWith("//"));
 }
 
-export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
+export function StorefrontShell({
+  workspace,
+  products,
+  previewMode = false,
+}: StorefrontShellProps) {
   const themeVars = resolveThemeVariables(workspace.themeConfigJson);
   const layoutMode = workspace.themeConfigJson?.layout === "bento_pro" ? "bento_pro" : "list";
+  const HeadingTag = previewMode ? "h2" : "h1";
 
   const [selectedProduct, setSelectedProduct] = useState<PublicStorefrontProduct | null>(null);
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -133,9 +139,19 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
   return (
     <div
       style={themeVars as CSSProperties}
-      className="min-h-dvh bg-[var(--store-bg)] text-[var(--store-ink)] transition-colors duration-150"
+      className={
+        previewMode
+          ? "min-h-[540px] rounded-[22px] bg-[var(--store-bg)] text-[var(--store-ink)] transition-colors duration-150"
+          : "min-h-dvh bg-[var(--store-bg)] text-[var(--store-ink)] transition-colors duration-150"
+      }
     >
-      <div className={`mx-auto ${containerWidthClass} px-4 pb-16 pt-12 sm:px-6 sm:pt-16`}>
+      <div
+        className={
+          previewMode
+            ? `mx-auto ${containerWidthClass} px-4 pb-10 pt-8`
+            : `mx-auto ${containerWidthClass} px-4 pb-16 pt-12 sm:px-6 sm:pt-16`
+        }
+      >
         <header className="flex flex-col items-center text-center">
           {isSafeImageUrl(workspace.avatarUrl) ? (
             <img
@@ -167,9 +183,9 @@ export function StorefrontShell({ workspace, products }: StorefrontShellProps) {
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--store-ink)] sm:text-4xl">
+          <HeadingTag className="mt-4 text-3xl font-semibold tracking-tight text-[var(--store-ink)] sm:text-4xl">
             {workspace.displayName}
-          </h1>
+          </HeadingTag>
 
           {workspace.bio ? (
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--store-muted)] sm:text-base">
