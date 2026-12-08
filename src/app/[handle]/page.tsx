@@ -1,21 +1,56 @@
+import crypto from "node:crypto";
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getInitializedDb } from "@/db";
+import { loadEnvConfig } from "@/lib/env";
 import { parseStorefrontHandleParam } from "@/lib/handle-routing";
+import { recordShareBonusVisit } from "@/modules/commerce/reviews-referrals";
 import { getPublicStorefrontByHandle } from "@/modules/storefront/queries";
 
 export const dynamic = "force-dynamic";
 
 interface HandlePageProps {
   params: Promise<{ handle: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
+
+const SHARE_CODE_REGEX = /^sh_[A-Za-z0-9_-]{4,60}$/;
 
 const getCachedStorefront = cache(async (decodedHandle: string) => {
   const db = await getInitializedDb();
   return getPublicStorefrontByHandle(db, decodedHandle);
 });
+
+async function recordReferralVisitIfPresent(rawRef: string | string[] | undefined, handle: string) {
+  const refValue = Array.isArray(rawRef) ? rawRef[0] : rawRef;
+  const cleanRef = typeof refValue === "string" ? refValue.trim() : "";
+  if (!SHARE_CODE_REGEX.test(cleanRef)) {
+    return;
+  }
+
+  try {
+    const [cookieStore, headerList, db] = await Promise.all([
+      cookies(),
+      headers(),
+      getInitializedDb(),
+    ]);
+    const visitorCookie = cookieStore.get("tf_visitor")?.value?.trim();
+    const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+    const ua = headerList.get("user-agent")?.trim() || "";
+    const rawVisitor = visitorCookie || `${ip}|${ua}|${handle}` || `anon:${cleanRef}`;
+    const visitorHash = crypto.createHash("sha256").update(rawVisitor, "utf8").digest("hex");
+
+    await recordShareBonusVisit(db, {
+      shareCode: cleanRef,
+      visitorHash,
+    });
+  } catch {
+    // Never fail public storefront rendering on invalid or expired ?ref= share codes.
+  }
+}
 
 export async function generateMetadata({ params }: HandlePageProps): Promise<Metadata> {
   const { handle } = await params;
@@ -46,8 +81,8 @@ export async function generateMetadata({ params }: HandlePageProps): Promise<Met
   };
 }
 
-export default async function PublicStorefrontPage({ params }: HandlePageProps) {
-  const { handle } = await params;
+export default async function PublicStorefrontPage({ params, searchParams }: HandlePageProps) {
+  const [{ handle }, resolvedSearchParams] = await Promise.all([params, searchParams]);
   const decoded = parseStorefrontHandleParam(handle);
   if (!decoded) {
     notFound();
@@ -58,6 +93,9 @@ export default async function PublicStorefrontPage({ params }: HandlePageProps) 
     notFound();
   }
 
+  await recordReferralVisitIfPresent(resolvedSearchParams.ref, storefront.workspace.handle);
+
+  const env = loadEnvConfig();
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://tapflow.bio").replace(/\/+$/, "");
   const profileUrl = `${baseUrl}/@${storefront.workspace.handle}`;
 
@@ -105,6 +143,9 @@ export default async function PublicStorefrontPage({ params }: HandlePageProps) 
       <StorefrontShell
         workspace={storefront.workspace}
         products={storefront.products}
+        paymentCapabilities={storefront.paymentCapabilities}
+        reviews={storefront.reviews}
+        allowSandboxFallback={env.nodeEnv !== "production"}
       />
     </>
   );

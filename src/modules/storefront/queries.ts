@@ -1,8 +1,16 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { TapFlowDb } from "@/db";
-import { products, workspaces } from "@/db/schema";
+import { paymentRails, products, workspaces } from "@/db/schema";
+import {
+  listPublishedReviewsForWorkspace,
+  type PublicVerifiedReviewDto,
+} from "@/modules/commerce/reviews-referrals";
 import { isReservedHandle, normalizeHandle } from "@/modules/workspaces/reserved-handles";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
+
+export type PublicGatewayRailType = "razorpay_byo" | "cashfree_byo" | "stripe_byo";
+
+const GATEWAY_RAIL_TYPES = new Set<string>(["razorpay_byo", "cashfree_byo", "stripe_byo"]);
 
 export interface PublicStorefrontWorkspace {
   id: string;
@@ -19,6 +27,11 @@ export interface PublicStorefrontWorkspace {
   planTier: string;
 }
 
+export interface PublicProductFulfillmentPreview {
+  bonusTitle?: string;
+  shareThreshold?: number;
+}
+
 export interface PublicStorefrontProduct {
   id: string;
   slug: string;
@@ -29,16 +42,48 @@ export interface PublicStorefrontProduct {
   compareAtMinor: number | null;
   currency: string;
   sortOrder: number;
+  geoPppUsdMinor?: number | null;
+  pwywMinMinor?: number | null;
+  taxRateBps?: number;
+  bumpProductId?: string | null;
+  bumpDiscountBps?: number;
+  fulfillmentJson?: PublicProductFulfillmentPreview;
 }
+
+export interface PublicPaymentCapabilities {
+  hasUpi: boolean;
+  hasGateway: boolean;
+  gatewayRailType: PublicGatewayRailType | null;
+  hasSandbox: boolean;
+}
+
+export type PublicReviewDto = PublicVerifiedReviewDto;
 
 export interface PublicStorefrontDto {
   workspace: PublicStorefrontWorkspace;
   products: PublicStorefrontProduct[];
+  paymentCapabilities: PublicPaymentCapabilities;
+  reviews: PublicReviewDto[];
+}
+
+function sanitizePublicFulfillment(
+  raw: { bonusTitle?: string; shareThreshold?: number } | null | undefined
+): PublicProductFulfillmentPreview {
+  if (!raw || typeof raw !== "object") return {};
+  const result: PublicProductFulfillmentPreview = {};
+  if (typeof raw.bonusTitle === "string" && raw.bonusTitle.trim()) {
+    result.bonusTitle = raw.bonusTitle.trim();
+  }
+  if (typeof raw.shareThreshold === "number" && Number.isInteger(raw.shareThreshold) && raw.shareThreshold > 0) {
+    result.shareThreshold = raw.shareThreshold;
+  }
+  return result;
 }
 
 /**
  * Queries a public storefront by handle using strict non-secret column projections.
- * Never queries or serializes payment rails, channel connections, owner IDs, or tax profiles.
+ * Never queries or serializes `payment_rails.encryptedSecrets`, channel connections, owner IDs,
+ * tax profiles, or private fulfillment asset keys/target URLs.
  */
 export async function getPublicStorefrontByHandle(
   db: TapFlowDb,
@@ -64,22 +109,76 @@ export async function getPublicStorefrontByHandle(
 
   if (!ws) return null;
 
-  const publishedProducts = await db
-    .select({
-      id: products.id,
-      slug: products.slug,
-      kind: products.kind,
-      title: products.title,
-      description: products.description,
-      priceMinor: products.priceMinor,
-      compareAtMinor: products.compareAtMinor,
-      currency: products.currency,
-      sortOrder: products.sortOrder,
-    })
-    .from(products)
-    .where(and(eq(products.workspaceId, ws.id), eq(products.status, "published")))
-    .orderBy(asc(products.sortOrder), asc(products.createdAt), asc(products.id))
-    .limit(50);
+  const [rawProducts, activeRails, reviews] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        slug: products.slug,
+        kind: products.kind,
+        title: products.title,
+        description: products.description,
+        priceMinor: products.priceMinor,
+        compareAtMinor: products.compareAtMinor,
+        currency: products.currency,
+        sortOrder: products.sortOrder,
+        geoPppUsdMinor: products.geoPppUsdMinor,
+        pwywMinMinor: products.pwywMinMinor,
+        taxRateBps: products.taxRateBps,
+        bumpProductId: products.bumpProductId,
+        bumpDiscountBps: products.bumpDiscountBps,
+        fulfillmentJson: products.fulfillmentJson,
+      })
+      .from(products)
+      .where(and(eq(products.workspaceId, ws.id), eq(products.status, "published")))
+      .orderBy(asc(products.sortOrder), asc(products.createdAt), asc(products.id))
+      .limit(50),
+    db
+      .select({
+        railType: paymentRails.railType,
+        isDefault: paymentRails.isDefault,
+        isLive: paymentRails.isLive,
+      })
+      .from(paymentRails)
+      .where(and(eq(paymentRails.workspaceId, ws.id), eq(paymentRails.isLive, true))),
+    listPublishedReviewsForWorkspace(db, ws.id),
+  ]);
 
-  return { workspace: ws, products: publishedProducts };
+  const publishedProducts: PublicStorefrontProduct[] = rawProducts.map((item) => ({
+    id: item.id,
+    slug: item.slug,
+    kind: item.kind,
+    title: item.title,
+    description: item.description,
+    priceMinor: item.priceMinor,
+    compareAtMinor: item.compareAtMinor,
+    currency: item.currency,
+    sortOrder: item.sortOrder,
+    geoPppUsdMinor: item.geoPppUsdMinor,
+    pwywMinMinor: item.pwywMinMinor,
+    taxRateBps: item.taxRateBps,
+    bumpProductId: item.bumpProductId,
+    bumpDiscountBps: item.bumpDiscountBps,
+    fulfillmentJson: sanitizePublicFulfillment(item.fulfillmentJson),
+  }));
+
+  const hasUpi = activeRails.some((rail) => rail.railType === "upi_direct");
+  const hasSandbox = activeRails.some((rail) => rail.railType === "sandbox_test");
+  const preferredGateway =
+    activeRails.find((rail) => GATEWAY_RAIL_TYPES.has(rail.railType) && rail.isDefault) ??
+    activeRails.find((rail) => GATEWAY_RAIL_TYPES.has(rail.railType)) ??
+    null;
+
+  return {
+    workspace: ws,
+    products: publishedProducts,
+    paymentCapabilities: {
+      hasUpi,
+      hasGateway: preferredGateway !== null,
+      gatewayRailType: preferredGateway
+        ? (preferredGateway.railType as PublicGatewayRailType)
+        : null,
+      hasSandbox,
+    },
+    reviews,
+  };
 }

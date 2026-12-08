@@ -4,6 +4,14 @@ import { getInitializedDb } from "@/db";
 import { loadEnvConfig } from "@/lib/env";
 import { UserFacingError } from "@/lib/errors";
 import { createCheckoutOrder, PAYMENT_RAIL_TYPES } from "@/modules/commerce/checkout";
+import {
+  getAttributionCookieName,
+  getOrderCookieName,
+  parseCookieHeader,
+  signOrderAccessToken,
+} from "@/modules/commerce/order-capability";
+
+const ORDER_CAPABILITY_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 const CheckoutRequestSchema = z.object({
   workspaceId: z.string().trim().min(1, "Workspace ID is required"),
@@ -48,7 +56,8 @@ function resolveCountryCode(
 
 /**
  * Public checkout initialization endpoint (`POST /api/checkout`).
- * Ignores all client-supplied totals and computes authoritative price, tax, and rail instructions server-side.
+ * Ignores all client-supplied totals, reads attribution token from body or `HttpOnly` cookie,
+ * computes authoritative price/tax/rail instructions server-side, and issues an order buyer capability.
  */
 export async function POST(req: Request): Promise<Response> {
   let rawBody: unknown;
@@ -62,6 +71,11 @@ export async function POST(req: Request): Promise<Response> {
     const parsed = CheckoutRequestSchema.parse(rawBody);
     const env = loadEnvConfig();
     const countryCode = resolveCountryCode(req, parsed.countryCode, env.nodeEnv);
+    const cookieAttributionToken = parseCookieHeader(
+      req.headers.get("cookie"),
+      getAttributionCookieName(parsed.workspaceId)
+    );
+    const attributionToken = parsed.attributionToken?.trim() || cookieAttributionToken;
 
     const db = await getInitializedDb();
     const result = await createCheckoutOrder(db, {
@@ -76,12 +90,23 @@ export async function POST(req: Request): Promise<Response> {
       pwywCustomMinor: parsed.pwywCustomMinor,
       buyerGstin: parsed.buyerGstin,
       buyerStateCode: parsed.buyerStateCode,
-      attributionToken: parsed.attributionToken,
+      attributionToken,
       bookingStartsAt: parsed.bookingStartsAt,
       bookingDurationMinutes: parsed.bookingDurationMinutes,
     });
 
-    return NextResponse.json(result, { status: 201 });
+    const accessToken = signOrderAccessToken(result.order.id, env.authSecret);
+    const response = NextResponse.json({ ...result, accessToken }, { status: 201 });
+
+    response.cookies.set(getOrderCookieName(result.order.id), accessToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: env.useSecureCookies,
+      path: "/",
+      maxAge: ORDER_CAPABILITY_COOKIE_MAX_AGE_SECONDS,
+    });
+
+    return response;
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
