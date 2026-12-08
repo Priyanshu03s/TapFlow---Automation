@@ -13,6 +13,7 @@ export interface PublicStorefrontWorkspace {
   themeConfigJson: {
     preset: StorePresetId;
     layout: StoreLayoutMode;
+    hideBrandBadge?: boolean;
   };
   currencyDefault: string;
   planTier: string;

@@ -4,7 +4,13 @@ import * as dbModule from "@/db";
 import { applyCoreSqlConstraints, createDb } from "@/db";
 import * as authModule from "@/lib/auth";
 import { session, user } from "@/db/auth-schema";
-import { channelConnections, mcpTokens, paymentRails, workspaceMembers } from "@/db/schema";
+import {
+  channelConnections,
+  mcpTokens,
+  paymentRails,
+  workspaceMembers,
+  workspaces,
+} from "@/db/schema";
 import { createWorkspaceForUser } from "@/modules/workspaces/rbac";
 import {
   createStarterWorkspaceAction,
@@ -161,6 +167,42 @@ describe("Storefront Service & RBAC Actions", () => {
       layout: "bento_pro",
     });
     expect(themed.workspace.bio).toBe("Strength systems and direct coaching.");
+  });
+
+  it("blocks Free tier from hiding TapFlow attribution while letting Pro white-label and preserve hideBrandBadge", async () => {
+    const { workspace } = await createStarterWorkspace(db, "u_owner", {
+      handle: "brand-guard",
+      displayName: "Brand Guard",
+    });
+
+    await expect(
+      updateStorefrontTheme(db, "u_owner", workspace.id, {
+        hideBrandBadge: true,
+      })
+    ).rejects.toThrow(/pro and agency/i);
+
+    await db
+      .update(workspaces)
+      .set({ planTier: "pro" })
+      .where(eq(workspaces.id, workspace.id));
+
+    const whiteLabeled = await updateStorefrontTheme(db, "u_owner", workspace.id, {
+      hideBrandBadge: true,
+    });
+    expect(whiteLabeled.workspace.themeConfigJson).toEqual({
+      preset: "studio_paper",
+      layout: "list",
+      hideBrandBadge: true,
+    });
+
+    const themeSwitched = await updateStorefrontTheme(db, "u_owner", workspace.id, {
+      preset: "sandstone_warm",
+    });
+    expect(themeSwitched.workspace.themeConfigJson).toEqual({
+      preset: "sandstone_warm",
+      layout: "list",
+      hideBrandBadge: true,
+    });
   });
 
   it("assigns non-colliding sortOrder values when generateStarterStore runs after existing custom products", async () => {

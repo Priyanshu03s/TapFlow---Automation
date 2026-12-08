@@ -34,6 +34,19 @@ export const metadata: Metadata = {
   },
   description:
     "Launch your @handle storefront, automate WhatsApp, Instagram & Telegram DMs, and settle payments straight to Direct UPI or your own gateway at 0% platform fee.",
+  openGraph: {
+    siteName: "TapFlow",
+    type: "website",
+    title: "TapFlow — Creator Storefronts, Native AutoDM & 0% Fee Payments",
+    description:
+      "Launch your @handle storefront, automate WhatsApp, Instagram & Telegram DMs, and settle payments straight to Direct UPI or your own gateway at 0% platform fee.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TapFlow — Creator Storefronts, Native AutoDM & 0% Fee Payments",
+    description:
+      "Launch your @handle storefront, automate WhatsApp, Instagram & Telegram DMs, and settle payments straight to Direct UPI or your own gateway at 0% platform fee.",
+  },
 };
 
 export default function RootLayout({

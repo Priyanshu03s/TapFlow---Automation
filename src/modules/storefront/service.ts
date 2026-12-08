@@ -12,6 +12,7 @@ import {
   type WorkspaceRole,
 } from "@/modules/workspaces/rbac";
 import { isReservedHandle, normalizeHandle } from "@/modules/workspaces/reserved-handles";
+import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { buildStarterStoreDraft } from "./prompt-to-store";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
 
@@ -64,6 +65,7 @@ const UpsertProductSchema = z.object({
 const UpdateThemeSchema = z.object({
   preset: z.enum(THEME_PRESET_IDS).optional(),
   layout: z.enum(LAYOUT_MODES).optional(),
+  hideBrandBadge: z.boolean().optional(),
   bio: z.string().trim().max(500).optional(),
   displayName: z.string().trim().min(1).max(80).optional(),
 });
@@ -106,6 +108,7 @@ export type DashboardWorkspace = {
   themeConfigJson: {
     preset: StorePresetId;
     layout: StoreLayoutMode;
+    hideBrandBadge?: boolean;
   };
   currencyDefault: string;
   planTier: string;
@@ -596,9 +599,29 @@ export async function updateStorefrontTheme(
 
   const ws = await fetchWorkspaceProjection(db, workspaceId);
 
-  const nextTheme = {
+  if (input.hideBrandBadge === true) {
+    const attribution = resolveBrandAttribution({
+      planTier: ws.planTier,
+      hideBrandBadge: true,
+    });
+    if (!attribution.canHideBadge) {
+      throw new UserFacingError(
+        "White-label footer removal is available on Pro and Agency plans."
+      );
+    }
+  }
+
+  const nextHideBrandBadge =
+    input.hideBrandBadge !== undefined
+      ? input.hideBrandBadge
+      : ws.themeConfigJson.hideBrandBadge;
+
+  const nextTheme: DashboardWorkspace["themeConfigJson"] = {
     preset: input.preset ?? ws.themeConfigJson.preset,
     layout: input.layout ?? ws.themeConfigJson.layout,
+    ...(typeof nextHideBrandBadge === "boolean"
+      ? { hideBrandBadge: nextHideBrandBadge }
+      : {}),
   };
 
   await db

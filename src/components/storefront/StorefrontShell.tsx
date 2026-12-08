@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { FormEvent, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { formatMinorCurrency } from "@/lib/pricing";
+import { resolveBrandAttribution } from "@/lib/brand-identity";
+import { BrandMark } from "@/components/brand/BrandLogo";
 import type {
   PublicStorefrontProduct,
   PublicStorefrontWorkspace,
@@ -284,21 +286,34 @@ export function StorefrontShell({
         </MainTag>
 
         <footer className="mt-14 flex flex-col items-center gap-2 border-t border-[var(--store-border)] pt-6 text-center text-xs text-[var(--store-muted)]">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center font-medium text-[var(--store-ink)] hover:underline"
-            >
-              Powered by TapFlow
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link
-              href="/signup"
-              className="inline-flex min-h-[44px] items-center font-medium text-[var(--store-accent)] hover:underline"
-            >
-              Create your own @handle
-            </Link>
-          </div>
+          {resolveBrandAttribution({
+            planTier: workspace.planTier,
+            hideBrandBadge: workspace.themeConfigJson.hideBrandBadge,
+          }).showBadge ? (
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/"
+                className="inline-flex min-h-[44px] items-center gap-2 font-medium text-[var(--store-ink)] hover:underline"
+              >
+                <BrandMark
+                  size={20}
+                  variant={workspace.themeConfigJson.preset === "midnight_slate" ? "ice" : "badge"}
+                />
+                <span>Powered by TapFlow</span>
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link
+                href="/signup"
+                className="inline-flex min-h-[44px] items-center font-medium text-[var(--store-accent)] hover:underline"
+              >
+                Create your own @handle
+              </Link>
+            </div>
+          ) : (
+            <p className="font-medium text-[var(--store-muted)]">
+              {workspace.displayName} · Direct Checkout
+            </p>
+          )}
         </footer>
       </div>
 

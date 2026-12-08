@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
+import { BrandMark } from "@/components/brand/BrandLogo";
+import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { formatMinorCurrency } from "@/lib/pricing";
 import {
   exportWorkspaceJsonAction,
@@ -203,6 +205,7 @@ export function StorefrontBuilder({
   async function handleThemeChange(update: {
     preset?: StorePresetId;
     layout?: StoreLayoutMode;
+    hideBrandBadge?: boolean;
     bio?: string;
     displayName?: string;
   }) {
@@ -575,6 +578,63 @@ export function StorefrontBuilder({
                   </button>
                 </div>
               </div>
+
+              {(() => {
+                const brandAttribution = resolveBrandAttribution({
+                  planTier: workspace.planTier,
+                  hideBrandBadge: workspace.themeConfigJson.hideBrandBadge,
+                });
+                const isWhiteLabel = !brandAttribution.showBadge;
+
+                return (
+                  <div className="rounded-2xl border border-border bg-surface-subtle p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <BrandMark
+                          size={24}
+                          variant={
+                            workspace.themeConfigJson.preset === "midnight_slate" ? "ice" : "badge"
+                          }
+                        />
+                        <div>
+                          <p className="text-xs font-semibold text-foreground">
+                            Storefront Co-Branding
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {brandAttribution.canHideBadge
+                              ? isWhiteLabel
+                                ? "White-label mode active: TapFlow footer badge hidden."
+                                : "Showing theme-matched TapFlow 0% Fee badge."
+                              : "Free plan displays the theme-matched TapFlow 0% Fee trust badge."}
+                          </p>
+                        </div>
+                      </div>
+
+                      {brandAttribution.canHideBadge ? (
+                        <button
+                          type="button"
+                          disabled={!canEdit || busyAction !== null}
+                          aria-pressed={isWhiteLabel}
+                          onClick={() =>
+                            handleThemeChange({ hideBrandBadge: !isWhiteLabel })
+                          }
+                          className={
+                            isWhiteLabel
+                              ? "min-h-[44px] rounded-full border-2 border-primary bg-background px-4 text-xs font-semibold text-foreground"
+                              : "min-h-[44px] rounded-full border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
+                          }
+                        >
+                          {isWhiteLabel ? "White-Label On" : "Hide TapFlow Badge"}
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-medium text-muted-foreground">
+                          Pro · White-Label Unlock
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <form onSubmit={handleProfileSubmit} className="space-y-3 border-t border-border pt-4">
                 <div>

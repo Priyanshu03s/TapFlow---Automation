@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const NAV_ITEMS = [
   { href: "/", label: "Product" },
@@ -42,29 +43,9 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full pr-2 text-foreground transition-opacity duration-150 hover:opacity-85"
+          className="inline-flex min-h-[44px] shrink-0 items-center rounded-full pr-2 text-foreground transition-opacity duration-150 hover:opacity-85"
         >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M3 4.5H13M8 4.5V12.5M10.5 9.5L13 12.5M13 12.5H10"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span className="text-[17px] font-semibold tracking-tight">TapFlow</span>
+          <BrandLogo size="md" variant="badge" />
         </Link>
 
         <nav aria-label="Primary" className="flex items-center md:flex-1 md:justify-between">

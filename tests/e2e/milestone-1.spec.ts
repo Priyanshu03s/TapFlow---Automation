@@ -38,6 +38,18 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     expect(homeResponse?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await assertPageHealth(page);
 
+    const iconRes = await page.request.get("/icon.svg");
+    expect(iconRes.status()).toBe(200);
+    expect(await iconRes.text()).toContain("#001389");
+
+    const appleIconRes = await page.request.get("/apple-icon");
+    expect(appleIconRes.status()).toBe(200);
+    expect(appleIconRes.headers()["content-type"]).toContain("image/png");
+
+    const rootOgRes = await page.request.get("/opengraph-image");
+    expect(rootOgRes.status()).toBe(200);
+    expect(rootOgRes.headers()["content-type"]).toContain("image/png");
+
     await page.goto("/pricing");
     await assertPageHealth(page);
 
@@ -106,6 +118,8 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     const svgContent = fs.readFileSync(svgPath!, "utf-8");
     expect(svgContent).toContain("<svg");
     expect(svgContent).toContain("@e2ecreator");
+    expect(svgContent).toContain("TapFlow · 0% Platform Fee");
+    expect(svgContent).toContain("M 56.47 43.49");
 
     // 5. Export Workspace JSON download
     const jsonDownloadPromise = page.waitForEvent("download");
@@ -133,6 +147,10 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     await page.getByRole("button", { name: /7-Day High-Protein Meal Guide/i }).click();
     await expect(page.getByRole("button", { name: "Close quick checkout preview" })).toBeVisible();
     await page.getByRole("button", { name: "Close quick checkout preview" }).click();
+
+    const handleOgRes = await page.request.get("/@e2ecreator/opengraph-image");
+    expect(handleOgRes.status()).toBe(200);
+    expect(handleOgRes.headers()["content-type"]).toContain("image/png");
 
     // 7. Overview + Sign Out + Sign In verification
     await page.goto("/dashboard");

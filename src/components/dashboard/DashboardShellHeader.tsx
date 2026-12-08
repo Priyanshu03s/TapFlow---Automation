@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, LayoutGrid, LogOut, Store } from "lucide-react";
 import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { switchActiveWorkspaceAction } from "@/modules/storefront/actions";
 import type { AccessibleWorkspaceSummary } from "@/modules/storefront/service";
 
@@ -71,29 +72,9 @@ export function DashboardShellHeader({
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <Link
             href="/dashboard"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full pr-2 text-foreground transition-opacity hover:opacity-85"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full pr-2 text-foreground transition-opacity hover:opacity-85"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M3 4.5H13M8 4.5V12.5M10.5 9.5L13 12.5M13 12.5H10"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="text-[16px] font-semibold tracking-tight">TapFlow</span>
+            <BrandLogo size="md" variant="badge" />
           </Link>
 
           <nav aria-label="Dashboard" className="flex flex-wrap items-center gap-1.5">

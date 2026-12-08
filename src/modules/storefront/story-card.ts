@@ -1,3 +1,10 @@
+import {
+  TAPFLOW_COLORS,
+  escapeBrandXml,
+  renderTapFlowBadgeSvgString,
+  sanitizeHexColor,
+} from "@/lib/brand-identity";
+
 export interface StoryOfferCardInput {
   brandHandle: string;
   title: string;
@@ -5,26 +12,7 @@ export interface StoryOfferCardInput {
   accentHex?: string;
 }
 
-const DEFAULT_ACCENT_HEX = "#2F45FF";
-const SAFE_HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-
-/**
- * Escapes all XML special characters in creator-supplied text before SVG interpolation.
- */
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-function sanitizeAccentHex(accentHex?: string): string {
-  if (!accentHex) return DEFAULT_ACCENT_HEX;
-  const trimmed = accentHex.trim();
-  return SAFE_HEX_COLOR_RE.test(trimmed) ? trimmed : DEFAULT_ACCENT_HEX;
-}
+const DEFAULT_ACCENT_HEX = TAPFLOW_COLORS.cobaltPrimary;
 
 function truncateWithEllipsis(value: string, maxChars: number): string {
   if (value.length <= maxChars) return value;
@@ -78,22 +66,29 @@ function wrapTitleLines(rawTitle: string, maxCharsPerLine = 22, maxLines = 3): s
  * Free of emojis, gradients, and external network assets.
  */
 export function renderStoryOfferSvg(input: StoryOfferCardInput): string {
-  const safeAccent = sanitizeAccentHex(input.accentHex);
+  const safeAccent = sanitizeHexColor(input.accentHex, DEFAULT_ACCENT_HEX);
   const handleDisplay = normalizeHandleDisplay(input.brandHandle);
-  const escapedHandle = escapeXml(handleDisplay);
+  const escapedHandle = escapeBrandXml(handleDisplay);
   const handlePillWidth = Math.max(260, Math.min(824, handleDisplay.length * 18 + 64));
-  const escapedLinkPill = escapeXml(`tapflow.bio/${handleDisplay}`);
-  const escapedPrice = escapeXml(input.priceFormatted.trim() || "Free");
+  const escapedLinkPill = escapeBrandXml(`tapflow.bio/${handleDisplay}`);
+  const escapedPrice = escapeBrandXml(input.priceFormatted.trim() || "Free");
 
   const titleLines = wrapTitleLines(input.title);
   const titleLineElements = titleLines
     .map((line, index) => {
       const y = 760 + index * 96;
-      return `    <text x="128" y="${y}" fill="#141418" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="72" font-weight="600" letter-spacing="-1.5">${escapeXml(line)}</text>`;
+      return `    <text x="128" y="${y}" fill="#141418" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="72" font-weight="600" letter-spacing="-1.5">${escapeBrandXml(line)}</text>`;
     })
     .join("\n");
 
   const priceBlockY = 760 + titleLines.length * 96 + 72;
+  const brandFooterBadge = renderTapFlowBadgeSvgString({
+    x: 378,
+    y: 1704,
+    size: 28,
+    bgHex: TAPFLOW_COLORS.cobaltDeep,
+    glyphHex: TAPFLOW_COLORS.iceLight,
+  });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" role="img" aria-label="${escapedHandle} offer card">
   <rect width="1080" height="1920" fill="#F8F8FA"/>
@@ -109,6 +104,8 @@ ${titleLineElements}
   <text x="176" y="${priceBlockY + 126}" fill="#141418" font-family="JetBrains Mono, ui-monospace, monospace" font-size="56" font-weight="600">${escapedPrice}</text>
   <rect x="128" y="1520" width="824" height="112" rx="56" fill="${safeAccent}"/>
   <text x="540" y="1588" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="34" font-weight="600">${escapedLinkPill}</text>
-  <text x="540" y="1696" text-anchor="middle" fill="#636675" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">Tap link or reply in DM to get instant access</text>
+  <text x="540" y="1672" text-anchor="middle" fill="#636675" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">Tap link or reply in DM to get instant access</text>
+  ${brandFooterBadge}
+  <text x="418" y="1726" fill="#434955" font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">TapFlow · 0% Platform Fee</text>
 </svg>`;
 }

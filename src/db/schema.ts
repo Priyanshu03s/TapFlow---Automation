@@ -26,6 +26,7 @@ export const workspaces = pgTable(
       .$type<{
         preset: "studio_paper" | "minimal_mono" | "sandstone_warm" | "midnight_slate";
         layout: "list" | "bento_pro";
+        hideBrandBadge?: boolean;
       }>()
       .notNull()
       .default({ preset: "studio_paper", layout: "list" }),

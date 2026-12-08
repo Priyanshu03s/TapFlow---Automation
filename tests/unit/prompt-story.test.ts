@@ -5,6 +5,7 @@ import {
   type StarterCopyEnhancer,
 } from "@/modules/storefront/prompt-to-store";
 import { renderStoryOfferSvg } from "@/modules/storefront/story-card";
+import { TAPFLOW_MARK_PATHS } from "@/lib/brand-identity";
 
 const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
 
@@ -108,6 +109,8 @@ describe("Prompt-to-Store & Story Promo Card", () => {
     expect(svg).toContain("@rohan");
     expect(svg).toContain("tapflow.bio/@rohan");
     expect(svg).toContain("₹499");
+    expect(svg).toContain("TapFlow · 0% Platform Fee");
+    expect(svg).toContain(TAPFLOW_MARK_PATHS[0]);
     expect(EMOJI_REGEX.test(svg)).toBe(false);
   });
 

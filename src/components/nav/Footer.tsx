@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export function Footer() {
   return (
@@ -8,29 +9,9 @@ export function Footer() {
           <div className="md:col-span-2">
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center gap-2.5 text-base font-semibold tracking-tight text-foreground"
+              className="inline-flex min-h-[44px] items-center rounded-full pr-2 text-foreground transition-opacity hover:opacity-85"
             >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M3 4.5H13M8 4.5V12.5M10.5 9.5L13 12.5M13 12.5H10"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span>TapFlow</span>
+              <BrandLogo size="sm" variant="badge" />
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
               Creator storefronts, native WhatsApp and Instagram AutoDM, and direct settlement at
