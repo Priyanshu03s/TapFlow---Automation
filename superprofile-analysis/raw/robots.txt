@@ -1,0 +1,12 @@
+# OpenAI ChatGPT Ads: OAI-AdsBot is required for landing-page review; OAI-SearchBot recommended (2026-09-03)
+User-agent: OAI-AdsBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: *
+Disallow:
+
+Sitemap: https://superprofile.bio/sitemap.xml
+Sitemap: https://superprofile.bio/blog/sitemap.xml

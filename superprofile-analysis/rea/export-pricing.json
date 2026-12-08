@@ -1,0 +1,697 @@
+{
+  "evidence_id": "ev_7ca44b6fe28597b74996f8e40f8c83d86730577bacdb4ec4040e3c9482f1a522",
+  "subject": {
+    "name": "in-pricing.json",
+    "digest": {
+      "sha256": "e08ffa71e3e30f9af9ea4179d44286afeff92c49ed550ee13303da2925f65a28"
+    },
+    "local_path": "c:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\captures\\in-pricing.json",
+    "format": "file",
+    "architecture": null
+  },
+  "provider": {
+    "id": "rea-web-script-export",
+    "name": "REA captured script export",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.web-script-export",
+  "operation": "export_web_scripts",
+  "parameters": {
+    "capture_path": "c:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\captures\\in-pricing.json",
+    "output_directory": "c:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-pricing"
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "capture_path": "c:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\captures\\in-pricing.json",
+    "capture_sha256": "e08ffa71e3e30f9af9ea4179d44286afeff92c49ed550ee13303da2925f65a28",
+    "capture_kind": "browser-scenario",
+    "source_evidence_id": "ev_87b6e4c95b56c56bb5b7aac7cbaaa8f4260e9889a342b573424e3582af1f83d3",
+    "capture_completeness": {
+      "status": "incomplete",
+      "equality_eligible": false,
+      "missing_sections": [
+        "events"
+      ],
+      "truncated_sections": []
+    },
+    "output_directory": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-pricing",
+    "analysis_input": {
+      "input_path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-pricing\\files",
+      "format": "directory"
+    },
+    "scripts": [
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-2",
+          "request_sequence": 4,
+          "response_sequence": 106,
+          "status": 200
+        },
+        "url": "https://www.googletagmanager.com/gtag/js?id=G-WFD7LMD71V",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-1-22e04721511f01e62034d14ddd4f389fe8df42adf6a20353162b0ebd77dc4573.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "d82ca0cbedf568c455a3fa397e6b0536328fa13041a24da540d74997e88bed1b",
+          "bytes": 613564,
+          "media_type": "application/javascript; charset=UTF-8",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-3",
+          "request_sequence": 5,
+          "response_sequence": 50,
+          "status": 200
+        },
+        "url": "https://analytics.ahrefs.com/analytics.js",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/d8eaa6f79a4eee8f3080fdbbcb89aef8f414a3292e263418d6a7bd489c7b6d27/analytics.js",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "3e1c5806bc995ef3d23a83f861a93720ec3aca580c25b672d9e5b55f9d1eb15b",
+          "bytes": 7274,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-4",
+          "request_sequence": 6,
+          "response_sequence": 89,
+          "status": 200
+        },
+        "url": "https://events.framer.com/script?v=2",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-3-7b184f67626d522dc7f3eae229b767f8e477670f2c7bb94c4590175b56b2903e.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "def06a45d0b1e17a9f5df231188e9075fd81528f2fe172d5d662f14e62389528",
+          "bytes": 31438,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-7",
+          "request_sequence": 9,
+          "response_sequence": 42,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/rolldown-runtime.Bi-D_2cA.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/rolldown-runtime.Bi-D_2cA.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "7d48d4b615c3c358e8f680a9f3c18dbde02e565848e8986462f8259b8f7c7daa",
+          "bytes": 244,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-8",
+          "request_sequence": 10,
+          "response_sequence": 44,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/react.Bf__MeMg.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/react.Bf__MeMg.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "d5cfded9acd57e93e5607de02998676f00686757b9dd5bbac3155a8e51b995e8",
+          "bytes": 145089,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-9",
+          "request_sequence": 11,
+          "response_sequence": 54,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/framer.D7HPYoUd.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/framer.D7HPYoUd.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "c3901b59766c1330d8f7896aad79255ff34f46ef3e2c2510a02822ed54620122",
+          "bytes": 432640,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-10",
+          "request_sequence": 12,
+          "response_sequence": 48,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/motion.B26ocIx_.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/motion.B26ocIx_.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "683abcdd99fd43123399c3bec5a778f742d24b88b1dc57c80210cb5db3e9f3e2",
+          "bytes": 168502,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-11",
+          "request_sequence": 13,
+          "response_sequence": 68,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/K84Esy2_uIsA7uYZvSziGoiqKkoPlt4lYtRqtQBQkMA.JjgBkEzX.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/K84Esy2_uIsA7uYZvSziGoiqKkoPlt4lYtRqtQBQkMA.JjgBkEzX.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "84b62d558be6251ebf58b1cd828e3dae893421c160d5abb30673ea0c18e21b2f",
+          "bytes": 137156,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-12",
+          "request_sequence": 14,
+          "response_sequence": 70,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/cxiMCWQ79.DMRlt1Qf.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/cxiMCWQ79.DMRlt1Qf.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "ea531b800d8b9c6889d4b53bf69e899bc836aa2d9b0220c8689fba21077be5fd",
+          "bytes": 32979,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-13",
+          "request_sequence": 15,
+          "response_sequence": 64,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/NtHMn6a3k.D43UYOE8.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/NtHMn6a3k.D43UYOE8.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "0f41ec8b0c0da4a9bfbeb8b0cca95c53df6d83fa65ddd152ec2eb6bfdd9b507b",
+          "bytes": 40798,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-14",
+          "request_sequence": 16,
+          "response_sequence": 46,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/Z9Rr0XBWA.BKlG785A.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/Z9Rr0XBWA.BKlG785A.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "3d15cecc15335eb635800fe11b03ddd5aafb07cd006a6e897352c2d79e097ac7",
+          "bytes": 18995,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-15",
+          "request_sequence": 17,
+          "response_sequence": 52,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/pcdxzzDU6.gid93r5S.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/pcdxzzDU6.gid93r5S.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "79d36acfd58135065bc8d5b624082a9ce8acefaedc2dad098d33cf53e4e8cc7f",
+          "bytes": 118224,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-16",
+          "request_sequence": 18,
+          "response_sequence": 56,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/sUw94VNkB.C-g04cyt.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/sUw94VNkB.C-g04cyt.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "9ce3069a3284943a31414aa81ae6815ebfd6fdbc2e65be30b5548918fa831c24",
+          "bytes": 16848,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-17",
+          "request_sequence": 19,
+          "response_sequence": 62,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/RgwfR6LE3.DCIuE9tt.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/RgwfR6LE3.DCIuE9tt.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "51dcffac113b4d46e44617997029886677b923ad9d0b2aaf16cbd8cccacf17bc",
+          "bytes": 953,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-18",
+          "request_sequence": 20,
+          "response_sequence": 66,
+          "status": 200
+        },
+        "url": "https://framerusercontent.com/sites/7ipz45VBUEhxqQNyKdCnx2/script_main.Bjb12DqM.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/58eba275e1b509cff4339ac0b361a2c8121888e30fef17db301373949ab9b069/sites/7ipz45VBUEhxqQNyKdCnx2/script_main.Bjb12DqM.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "4a48d7861948aab0f2ffffcd9167eb3adf3ee722932a1b81f946005c2738e419",
+          "bytes": 10383,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-19",
+          "request_sequence": 21,
+          "response_sequence": null,
+          "status": null
+        },
+        "url": "https://connect.facebook.net/en_US/fbevents.js",
+        "content": {
+          "state": "unavailable",
+          "reason": "response-content-not-retained",
+          "message": "No selected, completed script response bytes were retained for this request."
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-20",
+          "request_sequence": 22,
+          "response_sequence": 137,
+          "status": 200
+        },
+        "url": "https://www.clarity.ms/tag/v8vvkum8wp",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-17-835886f9fcc8560aebcd79908d40b02aef3ec1a617211823999d2f4cdb39cc9b.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "f9ab4c3711eb70248bf78f13bfb2e4a139d3c2b596ef3868120866e13f85119e",
+          "bytes": 731,
+          "media_type": "application/x-javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-21",
+          "request_sequence": 23,
+          "response_sequence": 131,
+          "status": 200
+        },
+        "url": "https://www.clarity.ms/tag/rxskkpt7rr",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-18-723d18a19e1c5d3e317236715b229078f9fbe636271a533f399029583e606d29.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "acda04f8e780c00b87236380dfaf80c525b57bcb73f21d7c7dbd3dabae4227de",
+          "bytes": 731,
+          "media_type": "application/x-javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-22",
+          "request_sequence": 24,
+          "response_sequence": 120,
+          "status": 200
+        },
+        "url": "https://www.clarity.ms/tag/px68kq9tu8",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-19-41c71433563cc84a55b040ee517ba3b775fdaa1a6859c830b7174af13b6fc777.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "e1093f2500f5d8f8208867fd94b91d42e522821c1f170fd00e920f2d3c325371",
+          "bytes": 731,
+          "media_type": "application/x-javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-23",
+          "request_sequence": 25,
+          "response_sequence": 123,
+          "status": 200
+        },
+        "url": "https://www.clarity.ms/tag/txq8jl421i",
+        "content": {
+          "state": "exported",
+          "relative_path": "isolated/source-20-4fba590d40bfa86f98dcdc916bb22724c1082662d320d46cc2feab26967ac8e9.js",
+          "layout": "isolated",
+          "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+          "sha256": "f6a542960a54741171a7b040a0807f1de9d1c095715cbd11a16855e5edd63a08",
+          "bytes": 731,
+          "media_type": "application/x-javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-36",
+          "request_sequence": 140,
+          "response_sequence": 141,
+          "status": 200
+        },
+        "url": "https://framer.com/edit/init.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/3d4f2de09d5dc1dd114d0bcacd67c52ba2143d49a8250e40535a790b2774d087/edit/init.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "ccf0dec576f4323a46897d1a20b970d295b98879f62e5dc3fdd83a2ed2a1f95a",
+          "bytes": 8456,
+          "media_type": "text/javascript; charset=utf-8",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-40",
+          "request_sequence": 146,
+          "response_sequence": 150,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/chunk-RYY4FSEL.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/chunk-RYY4FSEL.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "b3c0c5f821efdbb9f7b908e73dd927efbae40fd6d0481db39175e60318157ae6",
+          "bytes": 4022,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-41",
+          "request_sequence": 148,
+          "response_sequence": 161,
+          "status": 200
+        },
+        "url": "https://scripts.clarity.ms/0.8.82-beta/clarity.js",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/79bb460b480e598663a3a6c0858e68db60156bf1c4dc2afa7deb134ba3234343/0.8.82-beta/clarity.js",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "1c4cd64e037adfa8b32f7691c7a27001c9fdf23cbfa7896dcfdb276a6a61f868",
+          "bytes": 74256,
+          "media_type": "application/javascript;charset=utf-8",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-48",
+          "request_sequence": 186,
+          "response_sequence": 209,
+          "status": 200
+        },
+        "url": "https://framer.com/bootstrap.5aea8a3f7071f78891ee3bfbac8dde65ff163027.js",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/3d4f2de09d5dc1dd114d0bcacd67c52ba2143d49a8250e40535a790b2774d087/bootstrap.5aea8a3f7071f78891ee3bfbac8dde65ff163027.js",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "143109c0eeed04eb9bc237ef82c70907ad7965174b6438709025f01e7f5245f9",
+          "bytes": 1343,
+          "media_type": "application/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-49",
+          "request_sequence": 187,
+          "response_sequence": 201,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/chunk-XBNBJMVK.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/chunk-XBNBJMVK.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "a96d768ee1c6b28d1f7d276c827c1b5aebb705e6f9899f7f5a09e8d2cfa8977a",
+          "bytes": 1798,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-50",
+          "request_sequence": 188,
+          "response_sequence": 199,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/chunk-GLASEPUO.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/chunk-GLASEPUO.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "40c4ff82d7d1a7997914182dbfe74f5152865371c0b68ad49d8bbdfe25c4ab7e",
+          "bytes": 772,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-51",
+          "request_sequence": 189,
+          "response_sequence": 194,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/chunk-4VRG2DZJ.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/chunk-4VRG2DZJ.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "3e7bc037bee61a51217b471e6f308eda100e6b3027488bd4cadfc4aac1ae13be",
+          "bytes": 209,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-52",
+          "request_sequence": 190,
+          "response_sequence": 203,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/chunk-WLHSDIGQ.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/chunk-WLHSDIGQ.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "1e48053e96ee0c95360c3af0b4e6b8f3e824036d02df6776e641b80e98b57235",
+          "bytes": 3858,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      },
+      {
+        "source": {
+          "kind": "scenario-response",
+          "transaction_id": "request-53",
+          "request_sequence": 191,
+          "response_sequence": 197,
+          "status": 200
+        },
+        "url": "https://app.framerstatic.com/editorbar.X3ZARPTX.mjs",
+        "content": {
+          "state": "exported",
+          "relative_path": "origins/fc8ff9ac74b4c8b406f2867b9aae06ec3e45d76a6be065f126b77ea784725c22/editorbar.X3ZARPTX.mjs",
+          "layout": "url-path",
+          "layout_reason": null,
+          "sha256": "1a8e4612d63643c7b6dcfdb5ef9bb9373fdfc28c7ebebafa329e40be646ca870",
+          "bytes": 2300,
+          "media_type": "text/javascript",
+          "redacted": false,
+          "representation": "playwright-response-body-bytes"
+        }
+      }
+    ],
+    "limitations": [
+      "Event sequence records provider receipt order; simultaneous browser causality is not inferred.",
+      "Network content is retained only when selected; Playwright response-body bytes are API results and are not guaranteed to match wire bytes.",
+      "Request bytes are limited to what Playwright exposes; not_exposed does not establish body absence or multipart file coverage.",
+      "Network content reads settle within 5 seconds each and the observer does not request bodies from unfinished responses.",
+      "Captured response-body bytes are the result of Playwright's Response.body() API. Playwright may satisfy that API with a credentialed follow-up load of the request URL when CDP has no body, so transaction and event links do not verify that retained bytes came from the original network transaction.",
+      "Playwright scenario events do not expose request initiator stacks; receipt order does not prove causality.",
+      "Storage values are hashed only after declared-secret redaction.",
+      "Some selected network content was unavailable; per-transaction content states retain the reason.",
+      "Only script bytes retained in this capture are exported. Sources are not refetched or executed, and a response or Debugger source does not prove execution.",
+      "Ordinary unambiguous URL paths preserve relative module layouts by origin, including case-distinct spellings. Query variants, exact path collisions, file/directory prefixes, inline sources, and unrepresentable paths are isolated. A case-distinct pair is isolated only when the destination filesystem cannot store both spellings; the record names that pair. Browser module relationships of isolated paths remain unknown.",
+      "Local JavaScript analysis does not implement browser import maps, root-relative URL resolution, remote URL loading, or browser runtime behavior. It may strip import queries and fragments; isolated variants are not canonical targets.",
+      "Source-map declarations are retained as metadata. No source maps or missing dependencies are fetched or reconstructed.",
+      "Scenario response bytes preserve the output of Playwright's Response.body() API; any source-body provenance caveat from the capture is retained in this manifest. Debugger sources are the exposed text encoded as UTF-8. Redacted bytes are exported exactly as retained, and may no longer parse as JavaScript."
+    ],
+    "manifest": {
+      "path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-pricing\\manifest.json",
+      "sha256": "c5addb6b62805a85bdb6167cba089eda43ddfa08d290e08b0eb7d42b5eaffa2d",
+      "bytes": 25813
+    }
+  },
+  "confidence": "derived",
+  "authority": "historical-reference",
+  "environment": null,
+  "limitations": [
+    "Event sequence records provider receipt order; simultaneous browser causality is not inferred.",
+    "Network content is retained only when selected; Playwright response-body bytes are API results and are not guaranteed to match wire bytes.",
+    "Request bytes are limited to what Playwright exposes; not_exposed does not establish body absence or multipart file coverage.",
+    "Network content reads settle within 5 seconds each and the observer does not request bodies from unfinished responses.",
+    "Captured response-body bytes are the result of Playwright's Response.body() API. Playwright may satisfy that API with a credentialed follow-up load of the request URL when CDP has no body, so transaction and event links do not verify that retained bytes came from the original network transaction.",
+    "Playwright scenario events do not expose request initiator stacks; receipt order does not prove causality.",
+    "Storage values are hashed only after declared-secret redaction.",
+    "Some selected network content was unavailable; per-transaction content states retain the reason.",
+    "Only script bytes retained in this capture are exported. Sources are not refetched or executed, and a response or Debugger source does not prove execution.",
+    "Ordinary unambiguous URL paths preserve relative module layouts by origin, including case-distinct spellings. Query variants, exact path collisions, file/directory prefixes, inline sources, and unrepresentable paths are isolated. A case-distinct pair is isolated only when the destination filesystem cannot store both spellings; the record names that pair. Browser module relationships of isolated paths remain unknown.",
+    "Local JavaScript analysis does not implement browser import maps, root-relative URL resolution, remote URL loading, or browser runtime behavior. It may strip import queries and fragments; isolated variants are not canonical targets.",
+    "Source-map declarations are retained as metadata. No source maps or missing dependencies are fetched or reconstructed.",
+    "Scenario response bytes preserve the output of Playwright's Response.body() API; any source-body provenance caveat from the capture is retained in this manifest. Debugger sources are the exposed text encoded as UTF-8. Redacted bytes are exported exactly as retained, and may no longer parse as JavaScript."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-pricing\\manifest.json"
+    }
+  ],
+  "evidence_links": [
+    "ev_87b6e4c95b56c56bb5b7aac7cbaaa8f4260e9889a342b573424e3582af1f83d3"
+  ]
+}

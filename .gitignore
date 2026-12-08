@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.pglite/
+.superpowers/
+uploads/
+playwright-report/
+test-results/
+superprofile-analysis/rea/scripts-*/

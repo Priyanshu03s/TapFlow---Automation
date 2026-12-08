@@ -1,0 +1,2423 @@
+{
+  "bySection": {
+    "home": {
+      "total": 3,
+      "ok": 2,
+      "wordsSum": 4364,
+      "stacks": {
+        "Framer": 2
+      }
+    },
+    "/blog": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 426,
+      "stacks": {
+        "Webflow": 1
+      }
+    },
+    "/about": {
+      "total": 3,
+      "ok": 3,
+      "wordsSum": 24574,
+      "stacks": {
+        "StaticHTML_Notion": 2,
+        "StaticHTML_Standalone": 1
+      }
+    },
+    "pricing": {
+      "total": 2,
+      "ok": 2,
+      "wordsSum": 1433,
+      "stacks": {
+        "Framer": 2
+      }
+    },
+    "/auto-dm": {
+      "total": 13,
+      "ok": 13,
+      "wordsSum": 12695,
+      "stacks": {
+        "CustomStaticFeatures": 13
+      }
+    },
+    "/products": {
+      "total": 13,
+      "ok": 13,
+      "wordsSum": 11394,
+      "stacks": {
+        "CustomStaticFeatures": 13
+      }
+    },
+    "/mcp": {
+      "total": 18,
+      "ok": 18,
+      "wordsSum": 28771,
+      "stacks": {
+        "CustomStaticFeatures": 18
+      }
+    },
+    "/instagram-dm-automation": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 1373,
+      "stacks": {
+        "CustomStaticFeatures": 1
+      }
+    },
+    "/verified-meta-business-partner": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 1203,
+      "stacks": {
+        "CustomStaticFeatures": 1
+      }
+    },
+    "/announcement": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 658,
+      "stacks": {
+        "CustomStaticFeatures": 1
+      }
+    },
+    "/guides": {
+      "total": 76,
+      "ok": 76,
+      "wordsSum": 94251,
+      "stacks": {
+        "CustomStaticFeatures": 76
+      }
+    },
+    "/compare": {
+      "total": 10,
+      "ok": 10,
+      "wordsSum": 10818,
+      "stacks": {
+        "CustomStaticFeatures": 10
+      }
+    },
+    "/superads": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 899,
+      "stacks": {
+        "CustomStandaloneJS": 1
+      }
+    },
+    "/for-creators": {
+      "total": 7,
+      "ok": 7,
+      "wordsSum": 8469,
+      "stacks": {
+        "CustomStaticFeatures": 7
+      }
+    },
+    "in_other": {
+      "total": 2,
+      "ok": 2,
+      "wordsSum": 2400,
+      "stacks": {
+        "Framer": 2
+      }
+    },
+    "/partner-program": {
+      "total": 1,
+      "ok": 1,
+      "wordsSum": 607,
+      "stacks": {
+        "Framer": 1
+      }
+    },
+    "changelog": {
+      "total": 36,
+      "ok": 36,
+      "wordsSum": 16634,
+      "stacks": {
+        "Framer": 36
+      }
+    },
+    "/signup": {
+      "total": 1,
+      "ok": 0,
+      "wordsSum": 0,
+      "stacks": {}
+    },
+    "/signin": {
+      "total": 1,
+      "ok": 0,
+      "wordsSum": 0,
+      "stacks": {}
+    }
+  },
+  "byStack": {
+    "Framer": 43,
+    "Webflow": 1,
+    "StaticHTML_Notion": 2,
+    "CustomStaticFeatures": 140,
+    "CustomStandaloneJS": 1,
+    "StaticHTML_Standalone": 1
+  },
+  "secByStack": {
+    "Framer": {
+      "count": 43,
+      "hsts": 43,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 43,
+      "rp": 0,
+      "pp": 0
+    },
+    "Webflow": {
+      "count": 1,
+      "hsts": 1,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 1,
+      "rp": 0,
+      "pp": 0
+    },
+    "StaticHTML_Notion": {
+      "count": 2,
+      "hsts": 2,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 0,
+      "rp": 0,
+      "pp": 0
+    },
+    "CustomStaticFeatures": {
+      "count": 140,
+      "hsts": 140,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 0,
+      "rp": 0,
+      "pp": 0
+    },
+    "CustomStandaloneJS": {
+      "count": 1,
+      "hsts": 1,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 0,
+      "rp": 0,
+      "pp": 0
+    },
+    "StaticHTML_Standalone": {
+      "count": 1,
+      "hsts": 1,
+      "csp": 0,
+      "xfo": 0,
+      "xcto": 0,
+      "rp": 0,
+      "pp": 0
+    }
+  },
+  "seoIssuesMain": {
+    "shortTitles": [
+      {
+        "url": "https://superprofile.bio/about/terms-and-conditions.html",
+        "len": 20,
+        "title": "Terms and Conditions"
+      },
+      {
+        "url": "https://superprofile.bio/about/privacy-policy.html",
+        "len": 14,
+        "title": "Privacy Policy"
+      },
+      {
+        "url": "https://superprofile.bio/about",
+        "len": 18,
+        "title": "About SuperProfile"
+      }
+    ],
+    "longTitles": [
+      {
+        "url": "https://superprofile.bio/blog",
+        "len": 73,
+        "title": "Creatorpreneur Insider | Your Guide to Building & Monetizing as a Creator"
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/collect-emails",
+        "len": 68,
+        "title": "Collect emails from Instagram DMs to Kit or Mailchimp | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/products/digital-products",
+        "len": 67,
+        "title": "Sell Digital Products Online in India (UPI Checkout) | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/mcp/instagram-auto-dm",
+        "len": 80,
+        "title": "Instagram DM automation MCP server for Claude, ChatGPT and Cursor | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/verified-meta-business-partner",
+        "len": 82,
+        "title": "SuperProfile is a Badged Meta Business Partner and Instagram Champion Award winner"
+      },
+      {
+        "url": "https://superprofile.bio/guides/paid-telegram-channel",
+        "len": 74,
+        "title": "How to start a paid Telegram channel in India (UPI Autopay) | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-courses-online-india",
+        "len": 76,
+        "title": "How to sell online courses in India: create, price and launch | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/compare/manychat",
+        "len": 66,
+        "title": "SuperProfile vs ManyChat (2026): features, India payments, Auto-DM"
+      },
+      {
+        "url": "https://superprofile.bio/compare/linktree",
+        "len": 66,
+        "title": "SuperProfile vs Linktree (2026): features, India payments, Auto-DM"
+      },
+      {
+        "url": "https://superprofile.bio/compare/stan-store",
+        "len": 68,
+        "title": "SuperProfile vs Stan Store (2026): features, India payments, Auto-DM"
+      },
+      {
+        "url": "https://superprofile.bio/guides",
+        "len": 75,
+        "title": "Creator guides: Instagram automation, paid Telegram, courses | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/products/instagram-scheduler",
+        "len": 73,
+        "title": "Instagram scheduler: auto-publish posts, Reels and Stories | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/products/facebook-scheduler",
+        "len": 77,
+        "title": "Facebook Page scheduler: auto-publish posts, Reels and Stories | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/guides/hide-spam-comments-instagram",
+        "len": 71,
+        "title": "How to Hide Spam, Links and Abusive Comments on Instagram Automatically"
+      },
+      {
+        "url": "https://superprofile.bio/mcp/instagram-scheduler",
+        "len": 69,
+        "title": "Instagram scheduling MCP server for Claude and ChatGPT | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/compare/instagram-schedulers",
+        "len": 93,
+        "title": "Instagram scheduler comparison (2026): SuperProfile vs Later vs Buffer vs Meta Business Suite"
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/reply-without-keyword",
+        "len": 83,
+        "title": "Instagram auto DM without a keyword: reply when the comment means it | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/instagram-dm-menu",
+        "len": 66,
+        "title": "Instagram Persistent Menu, Ice Breakers & Story Mention Auto-Reply"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-auto-reply",
+        "len": 68,
+        "title": "How to Set Auto Reply on Instagram: Comments, DMs and Stories (2026)"
+      },
+      {
+        "url": "https://superprofile.bio/guides/schedule-instagram-post-with-auto-dm",
+        "len": 69,
+        "title": "Schedule an Instagram Post, Reel or Story with Auto-DM (Step by Step)"
+      },
+      {
+        "url": "https://superprofile.bio/for-creators/educators",
+        "len": 76,
+        "title": "Platform for teachers and tutors to sell courses and batches online in India"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+        "len": 103,
+        "title": "Lead Qualifier: answer Instagram DM enquiries and sort leads Hot, Warm or Cold | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+        "len": 99,
+        "title": "Schedule Facebook Page posts, Reels and Stories, with Auto-DM in Messenger | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+        "len": 89,
+        "title": "Brand Collab: never miss a paid brand deal in your Instagram DMs | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+        "len": 113,
+        "title": "Comment moderation: hide or delete spam, links and abuse on your Instagram automatically | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+        "len": 98,
+        "title": "Auto-DM AI: reply when a comment means your keyword, and Rewrite your DMs | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+        "len": 94,
+        "title": "Auto-DM: send links exactly as typed, with a Track link clicks toggle | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+        "len": 96,
+        "title": "Schedule Instagram posts, Reels and Stories, with Auto-DM on every post | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+        "len": 131,
+        "title": "Run your SuperProfile store from Claude, ChatGPT, Gemini and any AI assistant: the SuperProfile MCP server | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+        "len": 110,
+        "title": "AutoDM Gets Personal: Smarter Targeting, New DM Formats, Now Across Multiple Accounts | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+        "len": 96,
+        "title": "Schedule LinkedIn posts, photos, videos and PDFs from the same calendar | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026",
+        "len": 103,
+        "title": "Lead Qualifier: answer Instagram DM enquiries and sort leads Hot, Warm or Cold | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026",
+        "len": 96,
+        "title": "Schedule LinkedIn posts, photos, videos and PDFs from the same calendar | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+        "len": 102,
+        "title": "Instagram DM menu, ice breakers and Story mention replies, on every paid plan | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026",
+        "len": 102,
+        "title": "Instagram DM menu, ice breakers and Story mention replies, on every paid plan | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026",
+        "len": 99,
+        "title": "Schedule Facebook Page posts, Reels and Stories, with Auto-DM in Messenger | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026",
+        "len": 89,
+        "title": "Brand Collab: never miss a paid brand deal in your Instagram DMs | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026",
+        "len": 113,
+        "title": "Comment moderation: hide or delete spam, links and abuse on your Instagram automatically | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026",
+        "len": 98,
+        "title": "Auto-DM AI: reply when a comment means your keyword, and Rewrite your DMs | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+        "len": 94,
+        "title": "Auto-DM: send links exactly as typed, with a Track link clicks toggle | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+        "len": 96,
+        "title": "Schedule Instagram posts, Reels and Stories, with Auto-DM on every post | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+        "len": 131,
+        "title": "Run your SuperProfile store from Claude, ChatGPT, Gemini and any AI assistant: the SuperProfile MCP server | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+        "len": 110,
+        "title": "AutoDM Gets Personal: Smarter Targeting, New DM Formats, Now Across Multiple Accounts | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/products/linkedin-scheduler",
+        "len": 68,
+        "title": "LinkedIn post scheduler: text, images, video and PDFs | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-profile-picture-size",
+        "len": 74,
+        "title": "Instagram Profile Picture Size 2026: 320x320 or 400x400? What's Documented"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-insights-meaning",
+        "len": 71,
+        "title": "Instagram Insights Explained: Metrics, Eligibility and How to View Them"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-trial-reels",
+        "len": 67,
+        "title": "Instagram Trial Reels: Eligibility, How to Post and Schedule (2026)"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+        "len": 74,
+        "title": "Schedule Instagram trial reels from your calendar | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026",
+        "len": 74,
+        "title": "Schedule Instagram trial reels from your calendar | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+        "len": 76,
+        "title": "Write up to 10 caption options for a scheduled post | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026",
+        "len": 76,
+        "title": "Write up to 10 caption options for a scheduled post | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+        "len": 76,
+        "title": "LinkedIn Ads tracking for your products and courses | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026",
+        "len": 76,
+        "title": "LinkedIn Ads tracking for your products and courses | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+        "len": 90,
+        "title": "Super AI public beta: ask about your business and get things done | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026",
+        "len": 90,
+        "title": "Super AI public beta: ask about your business and get things done | SuperProfile changelog"
+      },
+      {
+        "url": "https://superprofile.bio/guides/booking-page-for-coaches-and-consultants-india",
+        "len": 71,
+        "title": "Booking Page for Coaches and Consultants in India (2026) | SuperProfile"
+      },
+      {
+        "url": "https://superprofile.bio/guides/not-everyone-can-message-this-account",
+        "len": 67,
+        "title": "“Not Everyone Can Message This Account”: What It Means on Instagram"
+      },
+      {
+        "url": "https://superprofile.bio/guides/we-suspect-automated-behavior-instagram",
+        "len": 69,
+        "title": "\"We Suspect Automated Behavior on Your Account\": What It Means (2026)"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-action-blocked",
+        "len": 67,
+        "title": "Instagram \"Action Blocked\": Why It Happens and How to Fix It (2026)"
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-broadcast-channel",
+        "len": 75,
+        "title": "Instagram Broadcast Channel: How It Works, Eligibility and How to Start One"
+      }
+    ],
+    "missingDesc": [],
+    "shortDesc": [
+      {
+        "url": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026",
+        "len": 57,
+        "desc": "What's new in SuperProfile: product updates for creators."
+      }
+    ],
+    "longDesc": [
+      {
+        "url": "https://superprofile.bio/blog",
+        "len": 191
+      },
+      {
+        "url": "https://superprofile.bio/pricing",
+        "len": 171
+      },
+      {
+        "url": "https://superprofile.bio/in/pricing",
+        "len": 171
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases",
+        "len": 176
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/sell-products",
+        "len": 176
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/messenger",
+        "len": 174
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/discount-code",
+        "len": 234
+      },
+      {
+        "url": "https://superprofile.bio/products",
+        "len": 189
+      },
+      {
+        "url": "https://superprofile.bio/mcp/claude",
+        "len": 188
+      },
+      {
+        "url": "https://superprofile.bio/mcp/claude-code",
+        "len": 169
+      },
+      {
+        "url": "https://superprofile.bio/mcp/codex",
+        "len": 170
+      },
+      {
+        "url": "https://superprofile.bio/mcp/perplexity",
+        "len": 168
+      },
+      {
+        "url": "https://superprofile.bio/mcp/windsurf",
+        "len": 166
+      },
+      {
+        "url": "https://superprofile.bio/mcp/vscode",
+        "len": 182
+      },
+      {
+        "url": "https://superprofile.bio/mcp/muse",
+        "len": 170
+      },
+      {
+        "url": "https://superprofile.bio/mcp/creator-commerce",
+        "len": 193
+      },
+      {
+        "url": "https://superprofile.bio/mcp/instagram-auto-dm",
+        "len": 252
+      },
+      {
+        "url": "https://superprofile.bio/mcp/docs",
+        "len": 195
+      },
+      {
+        "url": "https://superprofile.bio/mcp/faq",
+        "len": 175
+      },
+      {
+        "url": "https://superprofile.bio/mcp/tools",
+        "len": 190
+      },
+      {
+        "url": "https://superprofile.bio/instagram-dm-automation",
+        "len": 224
+      },
+      {
+        "url": "https://superprofile.bio/verified-meta-business-partner",
+        "len": 221
+      },
+      {
+        "url": "https://superprofile.bio/announcement/cosmofeed-is-now-superprofile",
+        "len": 203
+      },
+      {
+        "url": "https://superprofile.bio/guides/paid-telegram-channel",
+        "len": 166
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-digital-products-india",
+        "len": 173
+      },
+      {
+        "url": "https://superprofile.bio/guides/what-is-a-digital-product",
+        "len": 167
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-courses-online-india",
+        "len": 182
+      },
+      {
+        "url": "https://superprofile.bio/compare/manychat",
+        "len": 177
+      },
+      {
+        "url": "https://superprofile.bio/compare/linktree",
+        "len": 177
+      },
+      {
+        "url": "https://superprofile.bio/compare/topmate",
+        "len": 176
+      },
+      {
+        "url": "https://superprofile.bio/compare/stan-store",
+        "len": 179
+      },
+      {
+        "url": "https://superprofile.bio/guides",
+        "len": 172
+      },
+      {
+        "url": "https://superprofile.bio/products/instagram-scheduler",
+        "len": 176
+      },
+      {
+        "url": "https://superprofile.bio/products/facebook-scheduler",
+        "len": 171
+      },
+      {
+        "url": "https://superprofile.bio/guides/facebook-post-size",
+        "len": 198
+      },
+      {
+        "url": "https://superprofile.bio/guides/hide-spam-comments-instagram",
+        "len": 208
+      },
+      {
+        "url": "https://superprofile.bio/guides/schedule-instagram-posts",
+        "len": 182
+      },
+      {
+        "url": "https://superprofile.bio/mcp/instagram-scheduler",
+        "len": 228
+      },
+      {
+        "url": "https://superprofile.bio/compare/instagram-schedulers",
+        "len": 211
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/reply-without-keyword",
+        "len": 184
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/comment-moderation",
+        "len": 229
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/brand-collab",
+        "len": 193
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/lead-qualifier",
+        "len": 202
+      },
+      {
+        "url": "https://superprofile.bio/auto-dm/use-cases/instagram-dm-menu",
+        "len": 180
+      },
+      {
+        "url": "https://superprofile.bio/guides/reply-to-brand-collaboration-dms",
+        "len": 182
+      },
+      {
+        "url": "https://superprofile.bio/for-creators/educators",
+        "len": 187
+      },
+      {
+        "url": "https://superprofile.bio/for-creators/makeup-artists",
+        "len": 184
+      },
+      {
+        "url": "https://superprofile.bio/for-creators/musicians",
+        "len": 204
+      },
+      {
+        "url": "https://superprofile.bio/guides/how-to-become-a-ugc-creator-india",
+        "len": 203
+      },
+      {
+        "url": "https://superprofile.bio/about",
+        "len": 201
+      },
+      {
+        "url": "https://superprofile.bio/products/linkedin-scheduler",
+        "len": 168
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-profile-picture-size",
+        "len": 198
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-insights-meaning",
+        "len": 215
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-trial-reels",
+        "len": 170
+      },
+      {
+        "url": "https://superprofile.bio/compare/manychat-alternatives",
+        "len": 171
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-notes-online-india",
+        "len": 173
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-music-online-india",
+        "len": 180
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-notion-templates-india",
+        "len": 177
+      },
+      {
+        "url": "https://superprofile.bio/guides/best-time-to-post-on-linkedin-india",
+        "len": 192
+      },
+      {
+        "url": "https://superprofile.bio/guides/booking-page-for-coaches-and-consultants-india",
+        "len": 187
+      },
+      {
+        "url": "https://superprofile.bio/guides/not-everyone-can-message-this-account",
+        "len": 202
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-story-size",
+        "len": 201
+      },
+      {
+        "url": "https://superprofile.bio/guides/send-pdf-on-instagram-dm",
+        "len": 208
+      },
+      {
+        "url": "https://superprofile.bio/guides/passive-income-digital-products-india",
+        "len": 184
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-dm-limits",
+        "len": 234
+      },
+      {
+        "url": "https://superprofile.bio/guides/we-suspect-automated-behavior-instagram",
+        "len": 273
+      },
+      {
+        "url": "https://superprofile.bio/guides/payment-link-for-creators-india",
+        "len": 173
+      },
+      {
+        "url": "https://superprofile.bio/guides/sell-exclusive-content-link-india",
+        "len": 169
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-story-reply-automation",
+        "len": 178
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-action-blocked",
+        "len": 246
+      },
+      {
+        "url": "https://superprofile.bio/guides/ig-me-link",
+        "len": 194
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-highlights",
+        "len": 169
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-collab-post-not-working",
+        "len": 175
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-broadcast-channel",
+        "len": 176
+      },
+      {
+        "url": "https://superprofile.bio/guides/instagram-se-paise-kaise-kamaye",
+        "len": 213
+      }
+    ],
+    "dupTitles": [
+      [
+        "SuperProfile - Complete Toolkit for Creators In India",
+        [
+          "https://superprofile.bio/",
+          "https://superprofile.bio/in"
+        ]
+      ],
+      [
+        "SuperProfile Changelog — What’s New for Creators",
+        [
+          "https://superprofile.bio/changelog",
+          "https://superprofile.bio/in/changelog"
+        ]
+      ],
+      [
+        "Lead Qualifier: answer Instagram DM enquiries and sort leads Hot, Warm or Cold | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+          "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026"
+        ]
+      ],
+      [
+        "Schedule Facebook Page posts, Reels and Stories, with Auto-DM in Messenger | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026"
+        ]
+      ],
+      [
+        "Brand Collab: never miss a paid brand deal in your Instagram DMs | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026"
+        ]
+      ],
+      [
+        "Comment moderation: hide or delete spam, links and abuse on your Instagram automatically | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026"
+        ]
+      ],
+      [
+        "Auto-DM AI: reply when a comment means your keyword, and Rewrite your DMs | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+          "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026"
+        ]
+      ],
+      [
+        "Auto-DM: send links exactly as typed, with a Track link clicks toggle | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+          "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026"
+        ]
+      ],
+      [
+        "Schedule Instagram posts, Reels and Stories, with Auto-DM on every post | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026"
+        ]
+      ],
+      [
+        "Run your SuperProfile store from Claude, ChatGPT, Gemini and any AI assistant: the SuperProfile MCP server | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+          "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026"
+        ]
+      ],
+      [
+        "Auto-DM now works on Facebook Messenger | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026",
+          "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026"
+        ]
+      ],
+      [
+        "AutoDM Gets Personal: Smarter Targeting, New DM Formats, Now Across Multiple Accounts | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+          "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025"
+        ]
+      ],
+      [
+        "Schedule LinkedIn posts, photos, videos and PDFs from the same calendar | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026"
+        ]
+      ],
+      [
+        "Instagram DM menu, ice breakers and Story mention replies, on every paid plan | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        ]
+      ],
+      [
+        "Schedule Instagram trial reels from your calendar | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026"
+        ]
+      ],
+      [
+        "Write up to 10 caption options for a scheduled post | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+          "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026"
+        ]
+      ],
+      [
+        "Auto-DM on scheduled Instagram Stories | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026",
+          "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026"
+        ]
+      ],
+      [
+        "LinkedIn Ads tracking for your products and courses | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+          "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026"
+        ]
+      ],
+      [
+        "Super AI public beta: ask about your business and get things done | SuperProfile changelog",
+        [
+          "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+          "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026"
+        ]
+      ]
+    ],
+    "dupDescs": [
+      [
+        "Grow your reach, earn more, and save time so you can focus on what matters: delivering real value to your audience.",
+        [
+          "https://superprofile.bio/",
+          "https://superprofile.bio/in"
+        ]
+      ],
+      [
+        "SuperProfile offers flexible plans to support every stage of your creator journey. Get access to powerful tools and features for growth and monetization Get started today.",
+        [
+          "https://superprofile.bio/pricing",
+          "https://superprofile.bio/in/pricing"
+        ]
+      ],
+      [
+        "See all the latest SuperProfile product updates, new features, and improvements across AutoDM, Stores, Courses, and more.",
+        [
+          "https://superprofile.bio/changelog",
+          "https://superprofile.bio/in/changelog"
+        ]
+      ],
+      [
+        "What's new in SuperProfile: product updates for creators.",
+        [
+          "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+          "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+          "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+          "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+          "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+          "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+          "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+          "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+          "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026",
+          "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+          "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026",
+          "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026",
+          "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026",
+          "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026",
+          "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026",
+          "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+          "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026",
+          "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+          "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+          "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026",
+          "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+          "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026",
+          "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026",
+          "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026",
+          "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+          "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026",
+          "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+          "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026"
+        ]
+      ]
+    ],
+    "zeroH1": [],
+    "multiH1": [
+      {
+        "url": "https://superprofile.bio/",
+        "count": 12,
+        "h1s": [
+          "The complete creator toolkit",
+          "to Grow and Monetize",
+          "Try SuperProfile today"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/about/privacy-policy.html",
+        "count": 2,
+        "h1s": [
+          "Cosmofeed Privacy Policy",
+          "SuperProfile Privacy Policy"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/pricing",
+        "count": 5,
+        "h1s": [
+          "Plans & Pricing",
+          "Why Pay for Multiple Tools? 💰",
+          "Compare our plans"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/in/pricing",
+        "count": 3,
+        "h1s": [
+          "Plans & Pricing",
+          "Compare our plans"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/in",
+        "count": 12,
+        "h1s": [
+          "The complete creator toolkit",
+          "to Grow and Monetize",
+          "Try SuperProfile today"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/in/auto-dm",
+        "count": 7,
+        "h1s": [
+          "T u r n E n g a g e m e n t I n t o C o n v e r s i o n s",
+          "Try AutoDM today"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/partner-program",
+        "count": 8,
+        "h1s": [
+          "The Most Generous Referral Program on the Internet",
+          "Earn 20% recurring commissions for lifetime by simply sharing SuperProfile",
+          "Join thousands earning monthly passive income as SuperProfile partners",
+          "How it Works"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/changelog",
+        "count": 2,
+        "h1s": [
+          "Changelog"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog",
+        "count": 2,
+        "h1s": [
+          "Changelog"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/in/partner-program",
+        "count": 8,
+        "h1s": [
+          "Partner with SuperProfile",
+          "Earn up to 50% recurring commissions for lifetime by simply sharing SuperProfile",
+          "Join thousands earning monthly passive income as SuperProfile partners",
+          "How it Works"
+        ]
+      }
+    ],
+    "missingCanon": [],
+    "canonMismatch": [],
+    "missingOg": [
+      "https://superprofile.bio/about/terms-and-conditions.html",
+      "https://superprofile.bio/about/privacy-policy.html",
+      "https://superprofile.bio/about"
+    ],
+    "missingSchema": [
+      "https://superprofile.bio/about/terms-and-conditions.html",
+      "https://superprofile.bio/about/privacy-policy.html"
+    ],
+    "imgMissingAltPages": [
+      {
+        "url": "https://superprofile.bio/",
+        "missingAlt": 90,
+        "totalImgs": 124
+      },
+      {
+        "url": "https://superprofile.bio/blog",
+        "missingAlt": 1,
+        "totalImgs": 34
+      },
+      {
+        "url": "https://superprofile.bio/about/terms-and-conditions.html",
+        "missingAlt": 1,
+        "totalImgs": 1
+      },
+      {
+        "url": "https://superprofile.bio/about/privacy-policy.html",
+        "missingAlt": 1,
+        "totalImgs": 1
+      },
+      {
+        "url": "https://superprofile.bio/pricing",
+        "missingAlt": 9,
+        "totalImgs": 9
+      },
+      {
+        "url": "https://superprofile.bio/in/pricing",
+        "missingAlt": 5,
+        "totalImgs": 5
+      },
+      {
+        "url": "https://superprofile.bio/in",
+        "missingAlt": 90,
+        "totalImgs": 124
+      },
+      {
+        "url": "https://superprofile.bio/in/auto-dm",
+        "missingAlt": 41,
+        "totalImgs": 47
+      },
+      {
+        "url": "https://superprofile.bio/partner-program",
+        "missingAlt": 23,
+        "totalImgs": 23
+      },
+      {
+        "url": "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+        "missingAlt": 6,
+        "totalImgs": 6
+      },
+      {
+        "url": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+        "missingAlt": 6,
+        "totalImgs": 6
+      },
+      {
+        "url": "https://superprofile.bio/in/partner-program",
+        "missingAlt": 23,
+        "totalImgs": 23
+      }
+    ],
+    "imgMissingDimsPages": [
+      {
+        "url": "https://superprofile.bio/",
+        "missingDims": 2,
+        "totalImgs": 124
+      },
+      {
+        "url": "https://superprofile.bio/blog",
+        "missingDims": 33,
+        "totalImgs": 34
+      },
+      {
+        "url": "https://superprofile.bio/about/terms-and-conditions.html",
+        "missingDims": 1,
+        "totalImgs": 1
+      },
+      {
+        "url": "https://superprofile.bio/about/privacy-policy.html",
+        "missingDims": 1,
+        "totalImgs": 1
+      },
+      {
+        "url": "https://superprofile.bio/superads",
+        "missingDims": 1,
+        "totalImgs": 16
+      },
+      {
+        "url": "https://superprofile.bio/in",
+        "missingDims": 2,
+        "totalImgs": 124
+      }
+    ],
+    "orphanMainPages": [
+      "https://superprofile.bio/superads",
+      "https://superprofile.bio/partner-program",
+      "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+      "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+      "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+      "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026",
+      "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+      "https://superprofile.bio/in/partner-program"
+    ],
+    "longTitlesCount": 60,
+    "longDescCount": 75,
+    "imgMissingDimsCount": 6
+  },
+  "hreflangAudit": [
+    {
+      "url": "https://superprofile.bio/",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/pricing",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/pricing",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/pricing"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/pricing"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/pricing"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/pricing",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/pricing",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/pricing"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/pricing"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/pricing"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/auto-dm",
+      "stack": "CustomStaticFeatures",
+      "canonical": "https://superprofile.bio/auto-dm",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/auto-dm"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/auto-dm"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/auto-dm"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/auto-dm",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/auto-dm",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/auto-dm"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/auto-dm"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/auto-dm"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/partner-program",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/partner-program",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/partner-program"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/partner-program"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/partner-program"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/autodm-update-8th-november-2025",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-update-8th-november-2025"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-update-8th-november-2025"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-lead-qualifier-november-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-lead-qualifier-november-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/linkedin-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/linkedin-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-dm-menu-ice-breakers-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/facebook-page-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/facebook-page-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-brand-collab-inbox-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-brand-collab-inbox-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-comment-moderation-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-comment-moderation-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-ai-intent-matching-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-ai-intent-matching-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-track-link-clicks-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/superprofile-mcp-server-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/superprofile-mcp-server-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/facebook-messenger-autodm-june-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/facebook-messenger-autodm-june-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/autodm-update-8th-november-2025"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/autodm-update-8th-november-2025"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/autodm-update-8th-november-2025"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/partner-program",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/partner-program",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/partner-program"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/partner-program"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/partner-program"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/instagram-trial-reels-scheduler-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/instagram-trial-reels-scheduler-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/schedule-caption-options-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/schedule-caption-options-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/schedule-caption-options-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/schedule-caption-options-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/schedule-caption-options-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/schedule-caption-options-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/schedule-instagram-story-auto-dm-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/schedule-instagram-story-auto-dm-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/linkedin-ads-tracking-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/linkedin-ads-tracking-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026"
+        }
+      ]
+    },
+    {
+      "url": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026",
+      "stack": "Framer",
+      "canonical": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026",
+      "hreflangs": [
+        {
+          "hreflang": "en",
+          "href": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026"
+        },
+        {
+          "hreflang": "en-IN",
+          "href": "https://superprofile.bio/in/changelog/super-ai-public-beta-october-2026"
+        },
+        {
+          "hreflang": "x-default",
+          "href": "https://superprofile.bio/changelog/super-ai-public-beta-october-2026"
+        }
+      ]
+    }
+  ],
+  "blogStats": {
+    "total": 376,
+    "ok": 376,
+    "non200": [],
+    "stacks": {
+      "Webflow": 376
+    },
+    "avgWords": 2373,
+    "minWords": 634,
+    "maxWords": 6062,
+    "thinUnder300": [],
+    "missingDesc": [],
+    "zeroH1": [],
+    "multiH1": [
+      {
+        "url": "https://superprofile.bio/blog/building-a-brand-from-corporate-to-entrepreneurship-meet-anamika-who-now-has-218k-followers",
+        "h1": [
+          "Building a Brand, From Corporate to Entrepreneurship: Meet Anamika, who now has 218k Followers",
+          "Career & Challenges Faced",
+          "Future Outlook"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/building-your-creator-brand",
+        "h1": [
+          "Building Your Creator Brand: Standing Out in a Crowded Market",
+          "Building Your Creator Brand: Standing Out in a Crowded Market"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/from-ca-at-the-age-of-23-to-being-a-mompreneur-know-krushnalis-journey-of-empowering-moms-in-small-towns",
+        "h1": [
+          "From CA at the age of 23 to being a Mompreneur: Know Krushnali’s Journey of Empowering Moms in Small Towns",
+          "Her Life back in Wardha",
+          "Why CA?",
+          "Mompreneur",
+          "Why Cosmofeed ?",
+          "Advice for Aspring Creators"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/from-endometriosis-to-yoga-guru-sunaums-journey-of-healing-and-growth",
+        "h1": [
+          "From Endometriosis to Yoga Guru: Sunaum’s Journey of Healing and Growth",
+          "Dreams",
+          "Yoga",
+          "Content Creation",
+          "Way Forward"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/from-zero-to-earning-in-6-figure-as-a-digital-coach-heres-how-rajinder-soni-did-it",
+        "h1": [
+          "From Zero to Earning in 6-Figure as a Digital Coach: Here’s how Rajinder Soni did it!",
+          "Middle Class Roots & Dreams",
+          "The Pivotal Moment and Finding His Niche",
+          "Content Creation to Digital Coach",
+          "Navigating through the Challenges",
+          "Finding the Perfect Pitch: Why Cosmofeed?",
+          "The Winning Shot: Calculated Risks and Breaking",
+          "Beyond the Scoreboard: Inspiring Others",
+          "The Final Wicket: Key Takeaways"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/how-he-made-it-to-the-big-screen-from-a-stammering-student-to-shikhar-theaterwala",
+        "h1": [
+          "How he made it to the Big Screen: From a stammering student to Shikhar Theaterwala",
+          "Atal: A Dream Come True",
+          "Social Media & Theatrewala"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/instagram-micro-influencer",
+        "h1": [
+          "Instagram Micro Influencers 2025: 30 Top US Creators with High Engagement Rates",
+          "Fashion & Lifestyle Micro Influencers"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-25-instagram-investing-influencers",
+        "h1": [
+          "Top Instagram Investing Influencers 2025 | Stock Market Educators",
+          "Top Instagram Investing Influencers 2025"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-authors-on-instagram",
+        "h1": [
+          "Top Authors on Instagram 2025",
+          "MEGA-TIER AUTHORS (3M+ Followers)",
+          "BESTSELLING AUTHORS (1M-3M Followers)",
+          "YA & CONTEMPORARY FICTION AUTHORS",
+          "POETRY & INSTAGRAM POETS",
+          "DIVERSE VOICES & CONTEMPORARY AUTHORS"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-dtc-brand-founders-on-instagram",
+        "h1": [
+          "Top DTC Brand Founders on Instagram",
+          "Top 24 DTC Brand Founders on Instagram 2025"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-instagram-real-estate-investing-influencers",
+        "h1": [
+          "Top Instagram Real Estate Investing Influencers 2025",
+          "‍"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-instagram-sustainable-living-influencers",
+        "h1": [
+          "Top Instagram Sustainable Living Influencers 2025",
+          "What Makes Instagram Sustainable Living Influencers Stand Out?"
+        ]
+      },
+      {
+        "url": "https://superprofile.bio/blog/top-instagram-video-creator",
+        "h1": [
+          "Top Instagram Video Creators 2025",
+          "MEGA-TIER VIDEO CREATORS (20M+ Followers)",
+          "ESTABLISHED VIDEO CREATORS (5M-20M Followers)",
+          "MID-TIER VIDEO SPECIALISTS (1M-5M Followers)",
+          "EDUCATIONAL & SPECIALTY CONTENT CREATORS",
+          "FOOD & ENTERTAINMENT CREATORS",
+          "TECHNICAL & VISUAL EFFECTS CREATORS",
+          "FASHION & LIFESTYLE VIDEO CREATORS",
+          "FITNESS & WELLNESS VIDEO CREATORS",
+          "COMEDY & ENTERTAINMENT CREATORS",
+          "NICHE & SPECIALTY CREATORS"
+        ]
+      }
+    ],
+    "missingCanon": [],
+    "canonMismatch": [],
+    "dupTitles": [
+      [
+        "How an Independent Illustrator Turned their Passion into a Lucrative Digital Art Business",
+        [
+          "https://superprofile.bio/blog/how-an-independent-illustrator-turned-their-passion-into-a-lucrative-digital-art-business",
+          "https://superprofile.bio/blog/how-an-independent-illustrator-turned-their-passion-into-a-lucrative-digital-art-business-63a66"
+        ]
+      ]
+    ],
+    "dupDescs": [
+      [
+        "Discover strategic advertising and public relations initiatives for creating awareness and promoting community engagement and discussion.",
+        [
+          "https://superprofile.bio/blog/creating-awareness",
+          "https://superprofile.bio/blog/million-dollar-business"
+        ]
+      ],
+      [
+        "Are you an aspiring creator seeking to monetize your content and achieve financial independence? Cosmofeed is here to support you on your journey.",
+        [
+          "https://superprofile.bio/blog/how-an-independent-illustrator-turned-their-passion-into-a-lucrative-digital-art-business",
+          "https://superprofile.bio/blog/how-an-independent-illustrator-turned-their-passion-into-a-lucrative-digital-art-business-63a66"
+        ]
+      ]
+    ],
+    "missingSchema": 0,
+    "schemaTypes": {
+      "BlogPosting": 376
+    },
+    "totalImg": 6871,
+    "totalImgMissingAlt": 30
+  }
+}

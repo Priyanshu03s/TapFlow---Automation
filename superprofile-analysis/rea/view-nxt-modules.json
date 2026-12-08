@@ -1,0 +1,383 @@
+{
+  "evidence_id": "ev_bbfca4dc050e8f2f0f7ba2374da8519e4d18c0559d5ad81ac15028548cb34975",
+  "subject": {
+    "name": "files",
+    "digest": {
+      "sha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+    },
+    "local_path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-nextjs-auth\\files",
+    "format": "directory",
+    "architecture": null
+  },
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.analysis-view",
+  "operation": "inspect_analysis_view",
+  "parameters": {
+    "parent_evidence_id": "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "view": {
+      "kind": "page",
+      "collection": "modules",
+      "offset": 0,
+      "limit": 50
+    }
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "kind": "page",
+    "view": {
+      "kind": "page",
+      "collection": "modules",
+      "offset": 0,
+      "limit": 50
+    },
+    "items": [
+      {
+        "node_id": "jag_node_04723e718c365da4005907d5b0b4b44acb5c1c2029f1e204ccebcc497140e6c4",
+        "kind": "javascript-module",
+        "path": "pages/signin-5d8fc341d3854506.js"
+      },
+      {
+        "node_id": "jag_node_04f1548c029a6e75efc81b2af166831adb0061b9df3b94301b6cfdfbf68c8cc2",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_0533c6f75f370124d856c978f8596e4053af837df28a70fc03d62a933bbf5329",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_05c900da47043c1e57eaa3c07198a55af19636b2b767a8185c7e4790a57515a5",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_071a66858b3c6b5fb58a0c032628739fe080a3982080d4acbc7ab099791ab76a",
+        "kind": "javascript-module",
+        "path": "11760.4a123c6ce9a00de3.js"
+      },
+      {
+        "node_id": "jag_node_09390e1855e7b4dbd70b03983ed87e0b301e0e83fc899a65c7ec45965377c0f8",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_0ed022c3b76b8f9652d07b80eece8d3aaf8f176c336f32acf482f6df85534e38",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_10a1e357d7e72dd4d47ea5553f8c4c13d08b3c4cffe98359d1dee36ab2f73dfe",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_1178c0ee8440dd6f6dcbdb09f6a423aa81f54abec93286276d1a9f99763a7ac0",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_11e218caa09944d490e669653e9e147369bef7aff52dffeb07eb32d31bda6e8c",
+        "kind": "javascript-module",
+        "path": "53271-3be9c453ff566c0d.js"
+      },
+      {
+        "node_id": "jag_node_12fa1659d509524b41ab5c8a798b3c7c8af484fab2a87ad198c2985a2af705a8",
+        "kind": "javascript-asset",
+        "path": "67279-619567b5eb787ae4.js"
+      },
+      {
+        "node_id": "jag_node_1360bec23734d5b35cae8ca52f9fcc02c997bc6fef394db2df9603a42865cfec",
+        "kind": "javascript-module",
+        "path": "34730-b682f48f7bd3bc07.js"
+      },
+      {
+        "node_id": "jag_node_142150c6bcf8870213b9f0f015d00be19b306c2bed87c8bccb5107dd40ace878",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_14820626545277bd2f49a4d580654ceaef1da3bda9bcba2351947466672228d8",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_14a095ac126f323f979d825d9adb79570a69ee1285eaab562319933b0925ad29",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_14b668130738fa4659bf3d7e433dee30b9e1b910fd0f2b9491fe15663804f3af",
+        "kind": "javascript-module",
+        "path": "34730-b682f48f7bd3bc07.js"
+      },
+      {
+        "node_id": "jag_node_14c4e9a0838012ea264be4b35f2cf92098be41336bd99ed90bac438f7e41695c",
+        "kind": "javascript-module",
+        "path": "pages/signin-5d8fc341d3854506.js"
+      },
+      {
+        "node_id": "jag_node_156dc23da51eb378f813e50c4efbf32f60ce0b285dc5a8b3e35e09a9179046b6",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_159ced9f6359c20e262f6ab50368a09274efc39f869987785fbee3ceeebb424a",
+        "kind": "javascript-module",
+        "path": "_buildManifest.js"
+      },
+      {
+        "node_id": "jag_node_160afe033337cc1037d8643f9172cafb8bc93631a9b2b55b227defb58033003b",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_16cfbd1990c6bc1aaf674beb963c7a5a7089eec3bc68a81b299ae7e7c4a7ba5f",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_1843ef75138bc8e9c24d41c055899e2314e21c3a28d54e804ecfa3802aa6af9a",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_188629a0305fd5c291b82e597f1b01c7b8087d5d4b0e3c41472e86a235f51d07",
+        "kind": "javascript-asset",
+        "path": "webpack-b45785ebd0bcb592.js"
+      },
+      {
+        "node_id": "jag_node_199b8beac71caaed48ad5c40710ae335a2f273c3faac800d892328d1f0ca762f",
+        "kind": "javascript-module",
+        "path": "11760.4a123c6ce9a00de3.js"
+      },
+      {
+        "node_id": "jag_node_1c892036e3ffa8429975cb24b40ed919fab1a031a2e1b47d029239a6ef04fd6d",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_1cc2efa4738ea6de70e6f60ad6a2649df3027d9865cf165b789038712e71d9f8",
+        "kind": "javascript-module",
+        "path": "11760.4a123c6ce9a00de3.js"
+      },
+      {
+        "node_id": "jag_node_1d2cf9115912d202742d464cb2b360e1945c9ae26e9e4fc9bc6535b31f9d0201",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_1d6e48a691475fb7e9503b9a5a48da79a7804073263d32d9b5c74bd2ff23c4f4",
+        "kind": "javascript-module",
+        "path": "34730-b682f48f7bd3bc07.js"
+      },
+      {
+        "node_id": "jag_node_1da41f8b944c47076b6b60b0d58033c11d1501b2f188ecb3ff315f8acdd72ed5",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_1de64ae045c671539d442785fd45ff6cb4ca2ae3718f9726d3faf7c41af7f24d",
+        "kind": "javascript-asset",
+        "path": "pages/_app-722c442a3b233174.js"
+      },
+      {
+        "node_id": "jag_node_1dfedfc939eb3e5472ee2f610c838decaa347628d3ed75865b6b1f4cec65f6e2",
+        "kind": "javascript-module",
+        "path": "73334-5ef5b5a544199c10.js"
+      },
+      {
+        "node_id": "jag_node_1e1307fe8bbe539161ab2e7234e4ee3d0696cfccba56d6893892bf47bab57a58",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_1ed33659d15b5b545945de763ba2303f91aaccd76afb075cc2060258a296266e",
+        "kind": "javascript-module",
+        "path": "53271-3be9c453ff566c0d.js"
+      },
+      {
+        "node_id": "jag_node_1fde9d307767162007246cbf906298e026f70eba0a3dc802433a208be5cf45c8",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_23cae43e8adec4ee4960e558c85c82d4da33db83df307306bee929232ac92c7b",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_24bd977a8d3546a3522a89edcf6c114072dacc0feb5a1734e31442c1ab93b7e7",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_26fc6391c43efda17771d9f03f45a0a5f60f1216d31cb30954d5add8737e11f5",
+        "kind": "javascript-module",
+        "path": "34730-b682f48f7bd3bc07.js"
+      },
+      {
+        "node_id": "jag_node_2a31429c96d4ed6a89f809be08692b5f39650061b0c3085da5d27421c61bb44f",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_2bf29c65cdcc758654b9915f84dfadcc6a5b3fe067799b6abb4ca4792c4d231b",
+        "kind": "javascript-module",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_2d1ed4efe4710baf85e54eaa22ff98a9679add895882464b2c988be0bb562ad6",
+        "kind": "javascript-module",
+        "path": "67279-619567b5eb787ae4.js"
+      },
+      {
+        "node_id": "jag_node_2febc7d37544a851222dccfa311c0b8960f145ec840f16db93485b8281c16eaf",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_3040c3d86559440618ad538103ab4157b543041f9adb7e7465e2c2732d42beed",
+        "kind": "javascript-module",
+        "path": "84423.6ebe0b042619e713.js"
+      },
+      {
+        "node_id": "jag_node_30e34b6caa5750d2229b18568fadea5159476080288572f432c1d0be7ff643a0",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_31dd5e228149f97db74276b824181499d1904c1f965f5a86f2844bf863ded7a8",
+        "kind": "javascript-module",
+        "path": "73334-5ef5b5a544199c10.js"
+      },
+      {
+        "node_id": "jag_node_32284e153bdef8ce023ca553ef7b0192a3ca061843598b4cc81e1ad4b15db564",
+        "kind": "javascript-asset",
+        "path": "pages/signup-40689d01a8dbe072.js"
+      },
+      {
+        "node_id": "jag_node_32b70724f2341d8713d2a823b8c7080602aed8a425a1a22f4ad7fa6d89e0552c",
+        "kind": "javascript-module",
+        "path": "11760.4a123c6ce9a00de3.js"
+      },
+      {
+        "node_id": "jag_node_33efb98dbebf7f5d288cb65bf6975e4559a15f7b157991bac1d32b7fa7258d6c",
+        "kind": "javascript-module",
+        "path": "11760.4a123c6ce9a00de3.js"
+      },
+      {
+        "node_id": "jag_node_3515286c1f2408db81667fe30920a97d9fd2b4c5644ad65f25e1256ca0c183ec",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_35a99917a63189087849335c6a44dc2cafde6c6a625544b739dfe9e97a4eceb0",
+        "kind": "javascript-module",
+        "path": "89729.877bf4c9d8fd452a.js"
+      },
+      {
+        "node_id": "jag_node_35b16c8500062fc1298bf3f4464865d218b8fdef5017b2db1f38d34500881463",
+        "kind": "javascript-asset",
+        "path": "73334-5ef5b5a544199c10.js"
+      }
+    ],
+    "parent_evidence_id": "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "parent_operation": "analyze_javascript_application",
+    "parent_digest": "81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "view_digest": "c2d1116b080741254f7fd437753267fd10f7e7e7dd32cb3c1705f9727ce54c18",
+    "artifact": {
+      "path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-nextjs-auth\\files",
+      "sha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+    },
+    "coverage": {
+      "status": "page",
+      "examined": 50,
+      "total": 250,
+      "next_offset": 50,
+      "exhausted": false
+    },
+    "limitations": [
+      "Boundary extraction covers unshadowed JSON/global coercions plus parse and validation method candidates.",
+      "Caller-selected source analysis leaves 4 inventoried files outside analysis scope. Inventory identity covers the complete artifact; relationships through unselected sources remain unknown.",
+      "Child-process extraction covers asynchronous node:child_process creation, literal argv/env/stdio options, exit/error listeners, and kill signals.",
+      "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+      "Configuration extraction covers process.env, process.argv, node:fs reads, and direct logical defaults.",
+      "Event extraction covers EventEmitter-style literal registrations, removals, and dispatch candidates; dynamic names remain unknown.",
+      "Function fingerprints are static candidates; equal digests can remain ambiguous and do not prove behavioral equivalence.",
+      "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+      "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+      "Local data flow does not claim control-flow-sensitive reaching definitions or arbitrary dynamic property resolution.",
+      "Promise ownership covers explicit unshadowed Promise construction, static factories, aggregation, chaining, and await syntax only.",
+      "Request extraction covers fetch, WebSocket, node:http/node:https construction, direct option fields, and exact local response consumers.",
+      "Resource extraction covers built-in filesystem/network acquisition and exact local close/destroy/end handles.",
+      "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+      "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+      "The semantic graph contains static syntax observations and conservative relationship candidates; it does not claim runtime execution.",
+      "Timer extraction covers global or node:timers scheduling and exact local-handle cancellation.",
+      "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+    ],
+    "unknowns": [
+      "11497 semantic graph unknowns remain in the parent Evidence.",
+      "4 application graph unknowns remain in the parent Evidence.",
+      "Boundary extraction covers unshadowed JSON/global coercions plus parse and validation method candidates.",
+      "Caller-selected source analysis leaves 4 inventoried files outside analysis scope. Inventory identity covers the complete artifact; relationships through unselected sources remain unknown.",
+      "Child-process extraction covers asynchronous node:child_process creation, literal argv/env/stdio options, exit/error listeners, and kill signals.",
+      "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+      "Configuration extraction covers process.env, process.argv, node:fs reads, and direct logical defaults.",
+      "Event extraction covers EventEmitter-style literal registrations, removals, and dispatch candidates; dynamic names remain unknown.",
+      "Function fingerprints are static candidates; equal digests can remain ambiguous and do not prove behavioral equivalence.",
+      "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+      "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+      "Local data flow does not claim control-flow-sensitive reaching definitions or arbitrary dynamic property resolution.",
+      "Promise ownership covers explicit unshadowed Promise construction, static factories, aggregation, chaining, and await syntax only.",
+      "Request extraction covers fetch, WebSocket, node:http/node:https construction, direct option fields, and exact local response consumers.",
+      "Resource extraction covers built-in filesystem/network acquisition and exact local close/destroy/end handles.",
+      "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+      "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+      "The semantic graph contains static syntax observations and conservative relationship candidates; it does not claim runtime execution.",
+      "Timer extraction covers global or node:timers scheduling and exact local-handle cancellation.",
+      "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code.",
+      "graph.coverage.status is partial",
+      "semantic_graph.coverage.status is partial"
+    ]
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Boundary extraction covers unshadowed JSON/global coercions plus parse and validation method candidates.",
+    "Caller-selected source analysis leaves 4 inventoried files outside analysis scope. Inventory identity covers the complete artifact; relationships through unselected sources remain unknown.",
+    "Child-process extraction covers asynchronous node:child_process creation, literal argv/env/stdio options, exit/error listeners, and kill signals.",
+    "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+    "Configuration extraction covers process.env, process.argv, node:fs reads, and direct logical defaults.",
+    "Event extraction covers EventEmitter-style literal registrations, removals, and dispatch candidates; dynamic names remain unknown.",
+    "Function fingerprints are static candidates; equal digests can remain ambiguous and do not prove behavioral equivalence.",
+    "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+    "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+    "Local data flow does not claim control-flow-sensitive reaching definitions or arbitrary dynamic property resolution.",
+    "Promise ownership covers explicit unshadowed Promise construction, static factories, aggregation, chaining, and await syntax only.",
+    "Request extraction covers fetch, WebSocket, node:http/node:https construction, direct option fields, and exact local response consumers.",
+    "Resource extraction covers built-in filesystem/network acquisition and exact local close/destroy/end handles.",
+    "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+    "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+    "The semantic graph contains static syntax observations and conservative relationship candidates; it does not claim runtime execution.",
+    "Timer extraction covers global or node:timers scheduling and exact local-handle cancellation.",
+    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "C:\\Users\\priyanshu.rajput\\Downloads\\New folder\\Super profile\\superprofile-analysis\\rea\\scripts-nextjs-auth\\files"
+    }
+  ],
+  "evidence_links": [
+    "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+  ]
+}

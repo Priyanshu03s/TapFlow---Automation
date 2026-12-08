@@ -1,0 +1,5065 @@
+{
+  "oauthStatus": 200,
+  "oauth": {
+    "issuer": "https://mcp.superprofile.bio",
+    "authorization_endpoint": "https://mcp.superprofile.bio/authorize",
+    "token_endpoint": "https://mcp.superprofile.bio/token",
+    "registration_endpoint": "https://mcp.superprofile.bio/register",
+    "revocation_endpoint": "https://mcp.superprofile.bio/revoke",
+    "response_types_supported": [
+      "code"
+    ],
+    "grant_types_supported": [
+      "authorization_code",
+      "refresh_token"
+    ],
+    "token_endpoint_auth_methods_supported": [
+      "none"
+    ],
+    "revocation_endpoint_auth_methods_supported": [
+      "none"
+    ],
+    "code_challenge_methods_supported": [
+      "S256"
+    ],
+    "scopes_supported": [
+      "courses:read",
+      "courses:write",
+      "courses:publish",
+      "courses:delete",
+      "courses:customers:read",
+      "courses:analytics:read",
+      "courses:store:read",
+      "courses:store:write",
+      "courses:email:read",
+      "courses:email:write",
+      "courses:email:publish",
+      "locked_content:read",
+      "locked_content:write",
+      "locked_content:publish",
+      "locked_content:delete",
+      "locked_content:customers:read",
+      "locked_content:analytics:read",
+      "locked_content:store:read",
+      "locked_content:store:write",
+      "locked_content:email:read",
+      "locked_content:email:write",
+      "locked_content:email:publish",
+      "lead_magnets:read",
+      "lead_magnets:write",
+      "lead_magnets:publish",
+      "lead_magnets:delete",
+      "lead_magnets:customers:read",
+      "lead_magnets:analytics:read",
+      "lead_magnets:store:read",
+      "lead_magnets:store:write",
+      "lead_magnets:email:read",
+      "lead_magnets:email:write",
+      "lead_magnets:email:publish",
+      "courses:assessments:read",
+      "courses:assessments:write",
+      "courses:assessments:grade",
+      "webinars:read",
+      "webinars:write",
+      "webinars:publish",
+      "webinars:delete",
+      "webinars:customers:read",
+      "webinars:analytics:read",
+      "webinars:checkin:write",
+      "webinars:email:read",
+      "webinars:email:write",
+      "webinars:email:publish",
+      "webinars:store:read",
+      "webinars:store:write",
+      "webinars:connections:write",
+      "bookings:read",
+      "bookings:write",
+      "bookings:publish",
+      "bookings:delete",
+      "bookings:customers:read",
+      "bookings:analytics:read",
+      "telegram_communities:read",
+      "telegram_communities:write",
+      "telegram_communities:publish",
+      "telegram_communities:delete",
+      "telegram_communities:members:read",
+      "telegram_communities:members:write",
+      "telegram_communities:analytics:read",
+      "telegram_communities:connections:write",
+      "instagram_schedule:read",
+      "instagram_schedule:write",
+      "instagram_schedule:publish",
+      "moderation:read",
+      "moderation:write",
+      "brand_collab:read",
+      "brand_collab:write",
+      "leads:read",
+      "leads:write",
+      "product_email:read",
+      "product_email:write",
+      "product_email:publish",
+      "products:read",
+      "products:write",
+      "products:publish",
+      "products:delete",
+      "product_assets:read",
+      "product_assets:write",
+      "product_store:read",
+      "product_store:write",
+      "product_customers:read",
+      "product_analytics:read",
+      "assets:read",
+      "accounts:read",
+      "accounts:connect",
+      "autodm:read",
+      "autodm:write",
+      "autodm:activate",
+      "autodm:delete",
+      "assets:write",
+      "integrations:read",
+      "integrations:write",
+      "analytics:read",
+      "diagnostics:read",
+      "agency:read",
+      "agency:autodm:write",
+      "agency:autodm:activate",
+      "agency:posting:write",
+      "agency:team:write",
+      "agency:reports:write",
+      "agency:agents:write"
+    ]
+  },
+  "openapiStatus": 200,
+  "openapiBytes": 1397980,
+  "openapiVersion": "3.1.0",
+  "info": {
+    "title": "SuperProfile creator tools",
+    "version": "0.5.0",
+    "description": "Creator tool schemas. Agents connect through https://mcp.superprofile.bio/mcp with creator OAuth consent and use MCP tool discovery. Media bytes use the private presigned PUT URL returned by prepare_asset_upload, outside MCP."
+  },
+  "securitySchemes": {
+    "creatorOAuth": {
+      "type": "oauth2",
+      "flows": {
+        "authorizationCode": {
+          "authorizationUrl": "https://mcp.superprofile.bio/authorize",
+          "tokenUrl": "https://mcp.superprofile.bio/token",
+          "scopes": {
+            "courses:read": "View configuration and drafts for course",
+            "courses:write": "Create drafts and edit permitted settings for course",
+            "courses:publish": "Publish, unpublish and change content affecting customers for course",
+            "courses:delete": "Delete eligible products for course",
+            "courses:customers:read": "View customer or response records and contact information for course",
+            "courses:analytics:read": "View performance and sales reports for course",
+            "courses:store:read": "View store placement for course",
+            "courses:store:write": "Change store placement for course",
+            "courses:email:read": "Read email rules and templates for course",
+            "courses:email:write": "Create inactive email rules for course",
+            "courses:email:publish": "Activate, edit, pause and delete future email rules for course",
+            "locked_content:read": "View configuration and drafts for locked content",
+            "locked_content:write": "Create drafts and edit permitted settings for locked content",
+            "locked_content:publish": "Publish, unpublish and change content affecting customers for locked content",
+            "locked_content:delete": "Delete eligible products for locked content",
+            "locked_content:customers:read": "View customer or response records and contact information for locked content",
+            "locked_content:analytics:read": "View performance and sales reports for locked content",
+            "locked_content:store:read": "View store placement for locked content",
+            "locked_content:store:write": "Change store placement for locked content",
+            "locked_content:email:read": "Read email rules and templates for locked content",
+            "locked_content:email:write": "Create inactive email rules for locked content",
+            "locked_content:email:publish": "Activate, edit, pause and delete future email rules for locked content",
+            "lead_magnets:read": "View configuration and drafts for lead magnet",
+            "lead_magnets:write": "Create drafts and edit permitted settings for lead magnet",
+            "lead_magnets:publish": "Publish, unpublish and change content affecting customers for lead magnet",
+            "lead_magnets:delete": "Delete eligible products for lead magnet",
+            "lead_magnets:customers:read": "View customer or response records and contact information for lead magnet",
+            "lead_magnets:analytics:read": "View performance and sales reports for lead magnet",
+            "lead_magnets:store:read": "View store placement for lead magnet",
+            "lead_magnets:store:write": "Change store placement for lead magnet",
+            "lead_magnets:email:read": "Read email rules and templates for lead magnet",
+            "lead_magnets:email:write": "Create inactive email rules for lead magnet",
+            "lead_magnets:email:publish": "Activate, edit, pause and delete future email rules for lead magnet",
+            "courses:assessments:read": "Read course quizzes and assignment settings",
+            "courses:assessments:write": "Create and edit owned quizzes and assignments",
+            "courses:assessments:grade": "Grade learner assignments and affect completion results",
+            "webinars:read": "View webinar configuration, sessions and tickets",
+            "webinars:write": "Create webinar drafts and edit permitted settings",
+            "webinars:publish": "Publish, unpublish and change webinars affecting attendees",
+            "webinars:delete": "Delete or cancel eligible webinars",
+            "webinars:customers:read": "View webinar attendees, guests, answers and contact information",
+            "webinars:analytics:read": "View webinar registrations and performance",
+            "webinars:checkin:write": "Check in attendees and undo check-ins",
+            "webinars:email:read": "Read webinar purchase and abandoned-cart email rules",
+            "webinars:email:write": "Create inactive webinar email rules",
+            "webinars:email:publish": "Activate, change, pause and delete webinar email rules",
+            "webinars:store:read": "View webinar placement in the store",
+            "webinars:store:write": "Change webinar placement in the store",
+            "webinars:connections:write": "Start creator consent for a Zoom connection",
+            "bookings:read": "View 1:1 sessions, availability schedules, coupons and booking page settings",
+            "bookings:write": "Create inactive 1:1 sessions and edit session drafts and settings",
+            "bookings:publish": "Publish, unpublish and change live sessions, coupons and booking page settings",
+            "bookings:delete": "Delete 1:1 sessions and coupons",
+            "bookings:customers:read": "View bookings, attendee contact details, answers and reviews",
+            "bookings:analytics:read": "View booking counts, earnings counters, visits and review analytics",
+            "telegram_communities:read": "View paid Telegram communities, their plans, coupons and settings, and the connected Telegram accounts",
+            "telegram_communities:write": "Create and edit paid Telegram communities, plans, coupons, questions and settings",
+            "telegram_communities:publish": "Publish a paid Telegram community (creates or links a real Telegram group) and start or stop its sales",
+            "telegram_communities:delete": "Delete Telegram communities and coupons, and remove members",
+            "telegram_communities:members:read": "View Telegram community members and their contact details, see who paid, and export member and sales lists by email",
+            "telegram_communities:members:write": "Add, change and remove Telegram community members, resend invites and cancel a member’s autopay",
+            "telegram_communities:analytics:read": "View Telegram community sales, earnings and visit reports, without the buyers’ contact details",
+            "telegram_communities:connections:write": "Ask the creator to connect a Telegram account on SuperProfile",
+            "instagram_schedule:read": "View scheduled Instagram posts and which accounts can publish them",
+            "instagram_schedule:write": "Create and edit scheduled-post drafts, upload their media, unschedule and cancel posts",
+            "instagram_schedule:publish": "Schedule posts that will publish to your Instagram account at the chosen time",
+            "moderation:read": "View comment moderation settings and the comments it hid or deleted",
+            "moderation:write": "Change comment moderation settings, unhide comments and delete hidden comments",
+            "brand_collab:read": "View Brand Collab setup and the brand collaboration requests it sorted",
+            "brand_collab:write": "Change Brand Collab setup and record feedback on brand collaboration requests",
+            "product_email:read": "Read product purchase and abandoned-cart email rules and templates",
+            "product_email:write": "Create inactive product email rules and templates",
+            "product_email:publish": "Activate, change, pause and remove product email rules for future messages",
+            "products:read": "View digital products, payment pages and their settings",
+            "products:write": "Create drafts and edit authorized product settings",
+            "products:publish": "Publish, unpublish and change products that may affect buyers",
+            "products:delete": "Delete products without sales",
+            "product_assets:read": "View owned product covers and private delivery asset references",
+            "product_assets:write": "Upload product covers and private delivery files",
+            "product_store:read": "View payment-page placement in your store",
+            "product_store:write": "Add, hide, reorder and customize payment pages in your store",
+            "product_customers:read": "View payment-page customers and their contact information",
+            "product_analytics:read": "View product sales and performance reports",
+            "assets:read": "View your verified automation media library",
+            "accounts:read": "View authorized Instagram accounts, Messenger Pages and content",
+            "accounts:connect": "Connect or reconnect authorized Instagram accounts and Messenger Pages",
+            "autodm:read": "View automations and prepare previews",
+            "autodm:write": "Save drafts, edit and pause automations",
+            "autodm:activate": "Publish automations that can send messages",
+            "autodm:delete": "Delete automations",
+            "assets:write": "Upload verified media for automations",
+            "integrations:read": "View connected email providers and destinations",
+            "integrations:write": "Choose where captured contacts are sent",
+            "analytics:read": "View Auto-DM performance reports",
+            "diagnostics:read": "View automation health and recent operation results"
+          }
+        }
+      }
+    }
+  },
+  "schemaCount": 0,
+  "pathCount": 254,
+  "operationCount": 254,
+  "methods": {
+    "POST": 254
+  },
+  "tagCounts": {
+    "untagged": 254
+  },
+  "samplePathsByTag": [
+    {
+      "tag": "untagged",
+      "count": 254,
+      "examples": [
+        "POST /tools/get_course_context (get_course_context)",
+        "POST /tools/list_courses (list_courses)",
+        "POST /tools/get_course (get_course)",
+        "POST /tools/prepare_course (prepare_course)",
+        "POST /tools/save_course_draft (save_course_draft)"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/tools/get_course_context",
+      "operationId": "get_course_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_courses",
+      "operationId": "list_courses",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course",
+      "operationId": "get_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_course",
+      "operationId": "prepare_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_course_draft",
+      "operationId": "save_course_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_course_edit",
+      "operationId": "apply_course_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_course",
+      "operationId": "publish_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write",
+            "courses:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_course",
+      "operationId": "unpublish_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write",
+            "courses:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_course",
+      "operationId": "delete_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write",
+            "courses:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_course",
+      "operationId": "duplicate_course",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content_context",
+      "operationId": "get_locked_content_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_locked_content",
+      "operationId": "list_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content",
+      "operationId": "get_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_locked_content",
+      "operationId": "prepare_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_locked_content_draft",
+      "operationId": "save_locked_content_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_locked_content_edit",
+      "operationId": "apply_locked_content_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_locked_content",
+      "operationId": "publish_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write",
+            "locked_content:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_locked_content",
+      "operationId": "unpublish_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write",
+            "locked_content:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_locked_content",
+      "operationId": "delete_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write",
+            "locked_content:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_locked_content",
+      "operationId": "duplicate_locked_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet_context",
+      "operationId": "get_lead_magnet_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_lead_magnets",
+      "operationId": "list_lead_magnets",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet",
+      "operationId": "get_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_lead_magnet",
+      "operationId": "prepare_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_lead_magnet_draft",
+      "operationId": "save_lead_magnet_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_lead_magnet_edit",
+      "operationId": "apply_lead_magnet_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_lead_magnet",
+      "operationId": "publish_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write",
+            "lead_magnets:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_lead_magnet",
+      "operationId": "unpublish_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write",
+            "lead_magnets:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_lead_magnet",
+      "operationId": "delete_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write",
+            "lead_magnets:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_lead_magnet",
+      "operationId": "duplicate_lead_magnet",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_emails",
+      "operationId": "get_course_emails",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_course_email",
+      "operationId": "create_course_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read",
+            "courses:email:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_course_email",
+      "operationId": "edit_course_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read",
+            "courses:email:write",
+            "courses:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_course_email",
+      "operationId": "activate_course_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read",
+            "courses:email:write",
+            "courses:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_course_email",
+      "operationId": "pause_course_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read",
+            "courses:email:write",
+            "courses:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_course_email",
+      "operationId": "delete_course_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:email:read",
+            "courses:email:write",
+            "courses:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet_emails",
+      "operationId": "get_lead_magnet_emails",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_lead_magnet_email",
+      "operationId": "create_lead_magnet_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read",
+            "lead_magnets:email:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_lead_magnet_email",
+      "operationId": "edit_lead_magnet_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read",
+            "lead_magnets:email:write",
+            "lead_magnets:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_lead_magnet_email",
+      "operationId": "activate_lead_magnet_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read",
+            "lead_magnets:email:write",
+            "lead_magnets:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_lead_magnet_email",
+      "operationId": "pause_lead_magnet_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read",
+            "lead_magnets:email:write",
+            "lead_magnets:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_lead_magnet_email",
+      "operationId": "delete_lead_magnet_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:email:read",
+            "lead_magnets:email:write",
+            "lead_magnets:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content_emails",
+      "operationId": "get_locked_content_emails",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_locked_content_email",
+      "operationId": "create_locked_content_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read",
+            "locked_content:email:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_locked_content_email",
+      "operationId": "edit_locked_content_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read",
+            "locked_content:email:write",
+            "locked_content:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_locked_content_email",
+      "operationId": "activate_locked_content_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read",
+            "locked_content:email:write",
+            "locked_content:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_locked_content_email",
+      "operationId": "pause_locked_content_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read",
+            "locked_content:email:write",
+            "locked_content:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_locked_content_email",
+      "operationId": "delete_locked_content_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:email:read",
+            "locked_content:email:write",
+            "locked_content:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_store_placement",
+      "operationId": "get_course_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:store:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_course_store_placement",
+      "operationId": "set_course_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:store:read",
+            "courses:store:write",
+            "courses:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content_store_placement",
+      "operationId": "get_locked_content_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:store:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_locked_content_store_placement",
+      "operationId": "set_locked_content_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:store:read",
+            "locked_content:store:write",
+            "locked_content:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet_store_placement",
+      "operationId": "get_lead_magnet_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:store:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_lead_magnet_store_placement",
+      "operationId": "set_lead_magnet_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:store:read",
+            "lead_magnets:store:write",
+            "lead_magnets:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_lead_magnet_templates",
+      "operationId": "list_lead_magnet_templates",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet_template",
+      "operationId": "get_lead_magnet_template",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/clone_lead_magnet_template",
+      "operationId": "clone_lead_magnet_template",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_assessment_insights",
+      "operationId": "get_course_assessment_insights",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_assessments",
+      "operationId": "list_course_assessments",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_assessment",
+      "operationId": "get_course_assessment",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_course_assessment",
+      "operationId": "save_course_assessment",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_assessment_submissions",
+      "operationId": "list_course_assessment_submissions",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:read",
+            "courses:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_assessment_submission",
+      "operationId": "get_course_assessment_submission",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:read",
+            "courses:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/grade_course_assignment",
+      "operationId": "grade_course_assignment",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:assessments:grade",
+            "courses:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_modules",
+      "operationId": "list_course_modules",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_lessons",
+      "operationId": "list_course_lessons",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_lesson",
+      "operationId": "get_course_lesson",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_course_curriculum",
+      "operationId": "prepare_course_curriculum",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_sales",
+      "operationId": "get_course_sales",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_analytics",
+      "operationId": "get_course_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_customers",
+      "operationId": "list_course_customers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/export_course_data",
+      "operationId": "export_course_data",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content_sales",
+      "operationId": "get_locked_content_sales",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_locked_content_analytics",
+      "operationId": "get_locked_content_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_locked_content_customers",
+      "operationId": "list_locked_content_customers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read",
+            "locked_content:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/export_locked_content_data",
+      "operationId": "export_locked_content_data",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "locked_content:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_lead_magnet_analytics",
+      "operationId": "get_lead_magnet_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_lead_magnet_responses",
+      "operationId": "list_lead_magnet_responses",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read",
+            "lead_magnets:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/export_lead_magnet_data",
+      "operationId": "export_lead_magnet_data",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "lead_magnets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_learning_asset_upload",
+      "operationId": "prepare_learning_asset_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_assets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_resources",
+      "operationId": "list_course_resources",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_course_bump_offers",
+      "operationId": "list_course_bump_offers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_course_bump_offer",
+      "operationId": "get_course_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_course_bump_offer",
+      "operationId": "create_course_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_course_bump_offer",
+      "operationId": "edit_course_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "courses:read",
+            "courses:write",
+            "products:publish",
+            "courses:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_context",
+      "operationId": "get_webinar_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_webinars",
+      "operationId": "list_webinars",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar",
+      "operationId": "get_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_analytics",
+      "operationId": "get_webinar_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_insights",
+      "operationId": "get_webinar_insights",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_webinar",
+      "operationId": "prepare_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_webinar_draft",
+      "operationId": "save_webinar_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_webinar_edit",
+      "operationId": "apply_webinar_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_webinar",
+      "operationId": "publish_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write",
+            "webinars:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_webinar",
+      "operationId": "unpublish_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write",
+            "webinars:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_webinar",
+      "operationId": "delete_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write",
+            "webinars:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/cancel_webinar",
+      "operationId": "cancel_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write",
+            "webinars:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_webinar",
+      "operationId": "duplicate_webinar",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_emails",
+      "operationId": "get_webinar_emails",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_webinar_email",
+      "operationId": "create_webinar_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read",
+            "webinars:email:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_webinar_email",
+      "operationId": "edit_webinar_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read",
+            "webinars:email:write",
+            "webinars:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_webinar_email",
+      "operationId": "activate_webinar_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read",
+            "webinars:email:write",
+            "webinars:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_webinar_email",
+      "operationId": "pause_webinar_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read",
+            "webinars:email:write",
+            "webinars:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_webinar_email",
+      "operationId": "delete_webinar_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:email:read",
+            "webinars:email:write",
+            "webinars:email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_store_placement",
+      "operationId": "get_webinar_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:store:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_webinar_store_placement",
+      "operationId": "set_webinar_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:store:read",
+            "webinars:store:write",
+            "webinars:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/remove_webinar_store_placement",
+      "operationId": "remove_webinar_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:store:read",
+            "webinars:store:write",
+            "webinars:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/verify_webinar_checkin",
+      "operationId": "verify_webinar_checkin",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/check_in_webinar_attendee",
+      "operationId": "check_in_webinar_attendee",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:checkin:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/undo_webinar_checkin",
+      "operationId": "undo_webinar_checkin",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:checkin:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_webinar_resources",
+      "operationId": "list_webinar_resources",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_webinar_bump_offers",
+      "operationId": "list_webinar_bump_offers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_bump_offer",
+      "operationId": "get_webinar_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_webinar_bump_offer",
+      "operationId": "create_webinar_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_webinar_bump_offer",
+      "operationId": "edit_webinar_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write",
+            "products:publish",
+            "webinars:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_provider_operation",
+      "operationId": "get_webinar_provider_operation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/recover_webinar_provider_operation",
+      "operationId": "recover_webinar_provider_operation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/begin_webinar_zoom_connection",
+      "operationId": "begin_webinar_zoom_connection",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:connections:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_webinar_attendees",
+      "operationId": "list_webinar_attendees",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_attendee",
+      "operationId": "get_webinar_attendee",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_webinar_guests",
+      "operationId": "list_webinar_guests",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_webinar_guest",
+      "operationId": "get_webinar_guest",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "webinars:read",
+            "webinars:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking_context",
+      "operationId": "get_booking_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_booking_sessions",
+      "operationId": "list_booking_sessions",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking_session",
+      "operationId": "get_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking_settings",
+      "operationId": "get_booking_settings",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_booking_schedules",
+      "operationId": "list_booking_schedules",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_bookings",
+      "operationId": "list_bookings",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking",
+      "operationId": "get_booking",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_booking_responses",
+      "operationId": "list_booking_responses",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking_analytics",
+      "operationId": "get_booking_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_booking_response_analytics",
+      "operationId": "get_booking_response_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_booking_session",
+      "operationId": "prepare_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_booking_session_draft",
+      "operationId": "save_booking_session_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_booking_session_edit",
+      "operationId": "apply_booking_session_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_booking_session",
+      "operationId": "publish_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_booking_session",
+      "operationId": "unpublish_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_booking_session",
+      "operationId": "delete_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_booking_session",
+      "operationId": "duplicate_booking_session",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/reorder_booking_sessions",
+      "operationId": "reorder_booking_sessions",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/update_booking_settings",
+      "operationId": "update_booking_settings",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_booking_coupon",
+      "operationId": "create_booking_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_booking_coupon",
+      "operationId": "edit_booking_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_booking_coupon",
+      "operationId": "delete_booking_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "bookings:read",
+            "bookings:write",
+            "bookings:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_telegram_community_context",
+      "operationId": "get_telegram_community_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_telegram_groups",
+      "operationId": "list_telegram_groups",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_telegram_communities",
+      "operationId": "list_telegram_communities",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_telegram_community",
+      "operationId": "get_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_telegram_community",
+      "operationId": "prepare_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_telegram_community",
+      "operationId": "publish_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write",
+            "telegram_communities:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/update_telegram_community_details",
+      "operationId": "update_telegram_community_details",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_telegram_community",
+      "operationId": "unpublish_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write",
+            "telegram_communities:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/republish_telegram_community",
+      "operationId": "republish_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write",
+            "telegram_communities:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/manage_telegram_community_plan",
+      "operationId": "manage_telegram_community_plan",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_telegram_community_coupon",
+      "operationId": "create_telegram_community_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_telegram_community_coupon",
+      "operationId": "edit_telegram_community_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_telegram_community_coupon",
+      "operationId": "delete_telegram_community_coupon",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write",
+            "telegram_communities:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/manage_telegram_community_question",
+      "operationId": "manage_telegram_community_question",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/update_telegram_community_settings",
+      "operationId": "update_telegram_community_settings",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_telegram_community_affiliate",
+      "operationId": "set_telegram_community_affiliate",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_telegram_community_store_placement",
+      "operationId": "get_telegram_community_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_telegram_community_store_placement",
+      "operationId": "set_telegram_community_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_telegram_community_members",
+      "operationId": "list_telegram_community_members",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/add_telegram_community_member",
+      "operationId": "add_telegram_community_member",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_telegram_community_member",
+      "operationId": "edit_telegram_community_member",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/remove_telegram_community_member",
+      "operationId": "remove_telegram_community_member",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:write",
+            "telegram_communities:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/resend_telegram_community_invite",
+      "operationId": "resend_telegram_community_invite",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/cancel_telegram_community_autopay",
+      "operationId": "cancel_telegram_community_autopay",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_telegram_community_sales",
+      "operationId": "get_telegram_community_sales",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_telegram_community_analytics",
+      "operationId": "get_telegram_community_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/export_telegram_community_data",
+      "operationId": "export_telegram_community_data",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:members:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_telegram_community",
+      "operationId": "delete_telegram_community",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:write",
+            "telegram_communities:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/begin_telegram_connection",
+      "operationId": "begin_telegram_connection",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "telegram_communities:read",
+            "telegram_communities:connections:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_instagram_schedule_context",
+      "operationId": "get_instagram_schedule_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_scheduled_posts",
+      "operationId": "list_scheduled_posts",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_scheduled_post",
+      "operationId": "get_scheduled_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_scheduled_post_insights",
+      "operationId": "get_scheduled_post_insights",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_scheduled_post",
+      "operationId": "prepare_scheduled_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_scheduled_post_media_upload",
+      "operationId": "prepare_scheduled_post_media_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/confirm_scheduled_post_media",
+      "operationId": "confirm_scheduled_post_media",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/schedule_post",
+      "operationId": "schedule_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write",
+            "instagram_schedule:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/cancel_scheduled_post",
+      "operationId": "cancel_scheduled_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_scheduled_post",
+      "operationId": "duplicate_scheduled_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/reschedule_scheduled_posts",
+      "operationId": "reschedule_scheduled_posts",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write",
+            "instagram_schedule:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_instagram_grid_preview",
+      "operationId": "get_instagram_grid_preview",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_saved_captions",
+      "operationId": "list_saved_captions",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_caption",
+      "operationId": "create_caption",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/update_caption",
+      "operationId": "update_caption",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_caption",
+      "operationId": "delete_caption",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/attach_auto_dm_to_scheduled_post",
+      "operationId": "attach_auto_dm_to_scheduled_post",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "instagram_schedule:read",
+            "instagram_schedule:write",
+            "autodm:write",
+            "autodm:activate"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_analytics",
+      "operationId": "get_product_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "product_analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_product_customers",
+      "operationId": "list_product_customers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "product_customers:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_items",
+      "operationId": "get_product_items",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_product_item",
+      "operationId": "prepare_product_item",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_context",
+      "operationId": "get_product_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_products",
+      "operationId": "list_products",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product",
+      "operationId": "get_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_product_asset_uploads",
+      "operationId": "list_product_asset_uploads",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_assets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/cancel_product_asset_upload",
+      "operationId": "cancel_product_asset_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_assets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_product_assets",
+      "operationId": "list_product_assets",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_assets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_product_asset_upload",
+      "operationId": "prepare_product_asset_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_assets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_product",
+      "operationId": "prepare_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_product_draft",
+      "operationId": "save_product_draft",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/apply_product_edit",
+      "operationId": "apply_product_edit",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/publish_product",
+      "operationId": "publish_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:write",
+            "products:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unpublish_product",
+      "operationId": "unpublish_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:write",
+            "products:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_product",
+      "operationId": "duplicate_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_product",
+      "operationId": "delete_product",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:write",
+            "products:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_product_resources",
+      "operationId": "list_product_resources",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_sales",
+      "operationId": "get_product_sales",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "product_analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_product_bump_offers",
+      "operationId": "list_product_bump_offers",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_bump_offer",
+      "operationId": "get_product_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_product_bump_offer",
+      "operationId": "create_product_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "products:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_product_bump_offer",
+      "operationId": "edit_product_bump_offer",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "products:write",
+            "products:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_store_placement",
+      "operationId": "get_product_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "product_store:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_product_store_placement",
+      "operationId": "set_product_store_placement",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read",
+            "product_store:read",
+            "product_store:write",
+            "products:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/export_product_data",
+      "operationId": "export_product_data",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "products:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_product_emails",
+      "operationId": "get_product_emails",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/create_product_email",
+      "operationId": "create_product_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read",
+            "product_email:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/edit_product_email",
+      "operationId": "edit_product_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read",
+            "product_email:write",
+            "product_email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_product_email",
+      "operationId": "activate_product_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read",
+            "product_email:write",
+            "product_email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_product_email",
+      "operationId": "pause_product_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read",
+            "product_email:write",
+            "product_email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_product_email",
+      "operationId": "delete_product_email",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "product_email:read",
+            "product_email:write",
+            "product_email:publish"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/report_missing_capability",
+      "operationId": "report_missing_capability",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": []
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_asset_uploads",
+      "operationId": "list_asset_uploads",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "assets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/cancel_asset_upload",
+      "operationId": "cancel_asset_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "assets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_assets",
+      "operationId": "list_assets",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "assets:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_destinations",
+      "operationId": "list_destinations",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "integrations:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_asset_upload",
+      "operationId": "prepare_asset_upload",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "assets:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_context",
+      "operationId": "get_context",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "accounts:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/begin_account_connection",
+      "operationId": "begin_account_connection",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "accounts:connect"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_content",
+      "operationId": "list_content",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "accounts:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_automations",
+      "operationId": "list_automations",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_automation",
+      "operationId": "get_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/prepare_automation",
+      "operationId": "prepare_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/suggest_autodm_text_variations",
+      "operationId": "suggest_autodm_text_variations",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_comment_moderation",
+      "operationId": "get_comment_moderation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "moderation:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_comment_moderation",
+      "operationId": "set_comment_moderation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "moderation:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_moderated_comments",
+      "operationId": "list_moderated_comments",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "moderation:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/unhide_moderated_comment",
+      "operationId": "unhide_moderated_comment",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "moderation:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_moderated_comment",
+      "operationId": "delete_moderated_comment",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "moderation:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_brand_collab_setup",
+      "operationId": "get_brand_collab_setup",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "brand_collab:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/set_brand_collab_setup",
+      "operationId": "set_brand_collab_setup",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "brand_collab:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/list_brand_collab_requests",
+      "operationId": "list_brand_collab_requests",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "brand_collab:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/record_brand_collab_feedback",
+      "operationId": "record_brand_collab_feedback",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "brand_collab:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/save_auto_dm_automation",
+      "operationId": "save_auto_dm_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/duplicate_automation",
+      "operationId": "duplicate_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/activate_automation",
+      "operationId": "activate_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:write",
+            "autodm:activate"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/pause_automation",
+      "operationId": "pause_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:write"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/delete_automation",
+      "operationId": "delete_automation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "autodm:delete"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_operation",
+      "operationId": "get_operation",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": []
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_analytics",
+      "operationId": "get_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/compare_analytics",
+      "operationId": "compare_analytics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "analytics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    },
+    {
+      "method": "POST",
+      "path": "/tools/get_diagnostics",
+      "operationId": "get_diagnostics",
+      "summary": null,
+      "tags": [
+        "untagged"
+      ],
+      "security": [
+        {
+          "creatorOAuth": [
+            "diagnostics:read"
+          ]
+        }
+      ],
+      "paramCount": 0,
+      "hasRequestBody": true
+    }
+  ]
+}

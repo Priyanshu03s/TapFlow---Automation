@@ -1,0 +1,624 @@
+[
+  {
+    "file": "90440-74ebf6e9321db94f.js",
+    "status": 200,
+    "bytes": 252997,
+    "apis": [
+      "\"/creator/schedule\"",
+      "\"/creator/mozart/\""
+    ],
+    "hosts": [
+      "https://prod.api.cosmofeed.com",
+      "https://fonts.googleapis.com",
+      "https://fonts.gstatic.com"
+    ],
+    "gateways": [
+      "instagram",
+      "WhatsApp",
+      "INSTAGRAM",
+      "Instagram",
+      "Stripe",
+      "stripe",
+      "Meta",
+      "meta"
+    ]
+  },
+  {
+    "file": "85268-f7aa184e80461be9.js",
+    "status": 200,
+    "bytes": 43452,
+    "apis": [
+      "\"/course/\"",
+      "\"/products/\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "instagram",
+      "Instagram",
+      "meta",
+      "Meta"
+    ]
+  },
+  {
+    "file": "91146-6ed0fa6b9c9ed108.js",
+    "status": 200,
+    "bytes": 191279,
+    "apis": [],
+    "hosts": [],
+    "gateways": [
+      "Meta",
+      "meta",
+      "Razorpay",
+      "razorpay",
+      "Whatsapp",
+      "whatsapp",
+      "Instagram",
+      "instagram"
+    ]
+  },
+  {
+    "file": "80151-8bb403342a299672.js",
+    "status": 200,
+    "bytes": 215563,
+    "apis": [
+      "\"/creator/audience\"",
+      "\"/creator/settings\"",
+      "\"/creator/auto-dm\"",
+      "\"/creator\"",
+      "\"/user/update_user_journey\"",
+      "\"/user/verifyOTP\"",
+      "\"/user/update_support_contacts\"",
+      "\"/creator/superai\"",
+      "\"/creator/referral-program\"",
+      "\"/creator/agent-access\"",
+      "\"/creator/learn\"",
+      "\"/creator/wallet\"",
+      "\"/creator/mozart\"",
+      "\"/creator/payments\"",
+      "\"/creator/super-ads\"",
+      "\"/creator/whatsapp\"",
+      "\"/creator/super-links\"",
+      "\"/creator/email-marketing\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://forms.gle",
+      "https://help.cosmofeed.com",
+      "https://help.superprofile.bio"
+    ],
+    "gateways": [
+      "Stripe",
+      "INSTAGRAM",
+      "instagram",
+      "WHATSAPP",
+      "whatsapp",
+      "Instagram",
+      "WhatsApp"
+    ]
+  },
+  {
+    "file": "3432-77b3887cc066f019.js",
+    "status": 200,
+    "bytes": 46847,
+    "apis": [
+      "\"/user/update_nudge_click\"",
+      "\"/user/authenticate\"",
+      "\"/user/generate_otp\"",
+      "\"/user/rso\"",
+      "\"/user/verify_otp\"",
+      "\"/user/verificationOTP\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://media-cdn.cosmofeed.com",
+      "https://picasso.cosmofeed.com"
+    ],
+    "gateways": [
+      "WHATSAPP",
+      "whatsApp",
+      "turnstile",
+      "Turnstile",
+      "Stripe"
+    ]
+  },
+  {
+    "file": "pages__creator-c130770672ed39b7.js",
+    "status": 200,
+    "bytes": 233155,
+    "apis": [
+      "\"/creator\"",
+      "\"/creator/schedule\"",
+      "\"/user/profile_c_settings\"",
+      "\"/user/get_leads_count\"",
+      "\"/site/get_creator_success_content\"",
+      "\"/user/get_meta_data\""
+    ],
+    "hosts": [
+      "https://static.hotjar.com",
+      "https://www.clarity.ms"
+    ],
+    "gateways": [
+      "Whatsapp",
+      "meta",
+      "Stripe",
+      "stripe",
+      "Meta",
+      "whatsapp",
+      "Instagram",
+      "instagram"
+    ]
+  },
+  {
+    "file": "pages__creator__auto-dm-f29d34279fcb719f.js",
+    "status": 200,
+    "bytes": 50680,
+    "apis": [
+      "\"/creator/auto-dm\"",
+      "\"/creator/super-ads\"",
+      "\"/creator/schedule\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://shivam-uat.cosmofeed.com"
+    ],
+    "gateways": [
+      "Instagram",
+      "whatsapp",
+      "WhatsApp",
+      "INSTAGRAM",
+      "WHATSAPP",
+      "meta",
+      "instagram",
+      "META",
+      "Meta",
+      "Whatsapp"
+    ]
+  },
+  {
+    "file": "pages__creator__mozart-619f4ad206eec428.js",
+    "status": 200,
+    "bytes": 22816,
+    "apis": [
+      "\"/creator/mozart\"",
+      "\"/creator/mozart/dashboard\"",
+      "\"/creator/mozart/onboarding\"",
+      "\"/creator\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "instagram",
+      "meta",
+      "Instagram",
+      "WhatsApp"
+    ]
+  },
+  {
+    "file": "pages__creator__mozart__onboarding-7205c5ee32e601f8.js",
+    "status": 200,
+    "bytes": 48411,
+    "apis": [
+      "\"/creator/mozart/onboarding\"",
+      "\"/creator/mozart\"",
+      "\"/creator/mozart/goals-knowledge\"",
+      "\"/creator/mozart/dashboard\"",
+      "\"/creator\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "meta",
+      "Instagram",
+      "instagram",
+      "Meta"
+    ]
+  },
+  {
+    "file": "pages__creator__superai-891f5ed845f3e728.js",
+    "status": 200,
+    "bytes": 1369,
+    "apis": [
+      "\"/creator/superai\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__agent-access-e00a5f6c366cf4ac.js",
+    "status": 200,
+    "bytes": 39215,
+    "apis": [
+      "\"/creator/agent-access\"",
+      "\"/agent-platform/browser/telegram-connections\"",
+      "\"/agent-platform/browser/complete-telegram-connection\"",
+      "\"/agent-platform/browser/webinar-zoom-connections\"",
+      "\"/agent-platform/browser\"",
+      "\"/creator/agent-assets\"",
+      "\"/creator/auto-dm\"",
+      "\"/creator\""
+    ],
+    "hosts": [
+      "https://zoom.us"
+    ],
+    "gateways": [
+      "instagram",
+      "Instagram",
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__agent-assets-e8a7fa08c1fde323.js",
+    "status": 200,
+    "bytes": 31956,
+    "apis": [
+      "\"/creator/agent-assets\"",
+      "\"/agent-platform/browser/assets/\"",
+      "\"/agent-platform/browser/product-assets\"",
+      "\"/agent-platform/browser\"",
+      "\"/agent-platform/browser/assets\"",
+      "\"/creator/schedule\"",
+      "\"/creator/agent-access\"",
+      "\"/creator\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__payments-1e950d05806e8071.js",
+    "status": 200,
+    "bytes": 195538,
+    "apis": [
+      "\"/creator/payments\"",
+      "\"/creator/schedule\"",
+      "\"/user/get_active_review_step\"",
+      "\"/wallet/withdrawals/overview\"",
+      "\"/user/add_payment_integration\"",
+      "\"/user/generate_paypal_authorisation_url\"",
+      "\"/creator/settings?tab=payments\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "stripe",
+      "Stripe",
+      "meta",
+      "Meta"
+    ]
+  },
+  {
+    "file": "pages__creator__settlement-0a430881ddabd0fb.js",
+    "status": 200,
+    "bytes": 125755,
+    "apis": [
+      "\"/creator/settlement\"",
+      "\"/wallet/kyc_redo\"",
+      "\"/user/cosmoSettings\"",
+      "\"/wallet/generateBillingInvoice\"",
+      "\"/site/send_invoice_by_orderId\"",
+      "\"/creator/schedule\"",
+      "\"/agent-platform/browser/assets/\"",
+      "\"/agent-platform/browser/product-assets\"",
+      "\"/user/feedback\"",
+      "\"/creator/analytics\"",
+      "\"/wallet/get_settlement_details\"",
+      "\"/wallet/withdrawals/overview\"",
+      "\"/user/get_active_review_step\"",
+      "\"/wallet/payouts\"",
+      "\"/wallet/createPaymentDetails\"",
+      "\"/wallet/updatePaymentDetails\"",
+      "\"/user/get_account_summary\"",
+      "\"/wallet/Earnings/enterprise\"",
+      "\"/creator/settings?tab=payments\"",
+      "\"/wallet/export_payouts\"",
+      "\"/wallet/payoutDetail\"",
+      "\"/user/get_meta_data\""
+    ],
+    "hosts": [
+      "https://superprofile.bio",
+      "https://instagram.com",
+      "https://twitter.com",
+      "https://facebook.com",
+      "https://youtube.com",
+      "https://www.tiktok.com",
+      "https://linkedin.com",
+      "https://threads.net",
+      "https://behance.com",
+      "https://dribbble.com",
+      "https://wa.me",
+      "https://help.cosmofeed.com"
+    ],
+    "gateways": [
+      "cashfree",
+      "CASHFREE",
+      "PAYU",
+      "payu",
+      "PHONEPE",
+      "phonepe",
+      "STRIPE",
+      "stripe",
+      "Instagram",
+      "instagram",
+      "Whatsapp",
+      "whatsapp",
+      "WhatsApp",
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__analytics-29e8f985d4aabd97.js",
+    "status": 200,
+    "bytes": 1783,
+    "apis": [
+      "\"/creator/analytics\""
+    ],
+    "hosts": [],
+    "gateways": [
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__super-links-fbeb62bce34c2da1.js",
+    "status": 200,
+    "bytes": 187037,
+    "apis": [
+      "\"/creator/super-links\"",
+      "\"/creator/schedule\""
+    ],
+    "hosts": [
+      "http://www.w3.org"
+    ],
+    "gateways": [
+      "meta",
+      "Stripe",
+      "stripe",
+      "Meta",
+      "whatsapp"
+    ]
+  },
+  {
+    "file": "pages__creator__super-ads-216a96f9c5e4a4e3.js",
+    "status": 200,
+    "bytes": 1833473,
+    "apis": [
+      "\"/creator/super-ads\"",
+      "\"/course/\"",
+      "\"/discord/\"",
+      "\"/creator/auto-dm?\"",
+      "\"/creator/auto-dm\"",
+      "\"/bookings/\"",
+      "\"/creator/manage\"",
+      "\"/creator/whatsapp\"",
+      "\"/creator/super-ads?tab=settings\"",
+      "\"/creator/payments\"",
+      "\"/creator\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://www.youtube.com",
+      "https://business.facebook.com",
+      "https://connect.facebook.net",
+      "https://www.facebook.com",
+      "https://prod.api.cosmofeed.com",
+      "https://calendly.com",
+      "https://adsmanager.facebook.com",
+      "https://your-link.com",
+      "https://yourpage.com",
+      "https://superprofile.bio"
+    ],
+    "gateways": [
+      "instagram",
+      "whatsapp",
+      "Instagram",
+      "meta",
+      "META",
+      "Meta",
+      "Whatsapp",
+      "WhatsApp",
+      "Stripe",
+      "stripe",
+      "meTa",
+      "Razorpay",
+      "razorpay"
+    ]
+  },
+  {
+    "file": "pages__creator__email-marketing-3145ed740f922763.js",
+    "status": 200,
+    "bytes": 135628,
+    "apis": [
+      "\"/creator/email-marketing\"",
+      "\"/user/verifyOTP\"",
+      "\"/creator/schedule\"",
+      "\"/agent-platform/browser/assets/\"",
+      "\"/agent-platform/browser/product-assets\"",
+      "\"/user/profile_c_settings\""
+    ],
+    "hosts": [
+      "https://superprofile.bio",
+      "https://instagram.com",
+      "https://twitter.com",
+      "https://facebook.com",
+      "https://youtube.com",
+      "https://www.tiktok.com",
+      "https://linkedin.com",
+      "https://threads.net",
+      "https://behance.com",
+      "https://dribbble.com",
+      "https://wa.me",
+      "https://amazon.com",
+      "https://play.google.com",
+      "https://apps.apple.com",
+      "https://music.apple.com",
+      "https://podcasts.apple.com",
+      "https://clubhouse.com",
+      "https://discord.gg",
+      "https://open.spotify.com",
+      "https://patreon.com",
+      "https://pinterest.com",
+      "https://snapchat.com",
+      "https://t.me",
+      "https://soundcloud.com",
+      "https://substack.com",
+      "https://twitch.tv",
+      "https://github.com",
+      "https://youtu.be",
+      "https://ping-bes-orchestration-service.cosmofeed.com"
+    ],
+    "gateways": [
+      "instagram",
+      "Instagram",
+      "whatsapp",
+      "Whatsapp",
+      "WhatsApp",
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__creator__audience-b04c2f2e0407afe1.js",
+    "status": 200,
+    "bytes": 478364,
+    "apis": [
+      "\"/creator/audience\"",
+      "\"/creator/auto-dm?tab=mustHaves&leadQualifier=leads\"",
+      "\"/creator/audience?audienceType=followers\"",
+      "\"/creator/super-ads?\"",
+      "\"/creator/auto-dm?tab=agents\"",
+      "\"/creator/auto-dm?tab=automations\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://instagram.com",
+      "https://cargo-bulk-service.cosmofeed.com",
+      "https://www.spf.bio",
+      "https://www.youtube.com",
+      "https://superprofile.bio",
+      "https://unpkg.com"
+    ],
+    "gateways": [
+      "instagram",
+      "Instagram",
+      "whatsapp",
+      "WhatsApp",
+      "Whatsapp",
+      "Meta",
+      "stripe",
+      "meta",
+      "Stripe"
+    ]
+  },
+  {
+    "file": "pages__creator__settings-ee657eec0c6a64b5.js",
+    "status": 200,
+    "bytes": 245264,
+    "apis": [
+      "\"/creator/settings\"",
+      "\"/user/verifyOTP\"",
+      "\"/user/has_setup_bookings\"",
+      "\"/wallet/generateBillingInvoice\"",
+      "\"/user/get_payment_methods\"",
+      "\"/user/billing_history\"",
+      "\"/user/profile_c_settings\"",
+      "\"/user/add_payment_integration\"",
+      "\"/user/delete_payment_integration\"",
+      "\"/user/update_active_gateway\"",
+      "\"/user/save_paypal_authorisation_details\"",
+      "\"/user/generate_paypal_authorisation_url\"",
+      "\"/user/get_platform_fee_invoice_for_month\"",
+      "\"/user/get_active_review_step\"",
+      "\"/user/get_account_summary\"",
+      "\"/wallet/withdrawals/overview\"",
+      "\"/wallet/createPaymentDetails\"",
+      "\"/wallet/updatePaymentDetails\"",
+      "\"/user/get_all_payment_integrations\"",
+      "\"/user/check_gateway_integration\"",
+      "\"/user/get_last_four_month_invoice\"",
+      "\"/creator/settings?tab=payments\"",
+      "\"/user/get_user_integrations\"",
+      "\"/creator/settings?tab=integrations\"",
+      "\"/user/disconnect_user_integration\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://superprofile.bio",
+      "https://instagram.com",
+      "https://twitter.com",
+      "https://facebook.com",
+      "https://youtube.com",
+      "https://www.tiktok.com",
+      "https://linkedin.com",
+      "https://threads.net",
+      "https://behance.com",
+      "https://dribbble.com",
+      "https://wa.me",
+      "https://amazon.com",
+      "https://play.google.com",
+      "https://apps.apple.com",
+      "https://music.apple.com",
+      "https://podcasts.apple.com",
+      "https://clubhouse.com",
+      "https://discord.gg",
+      "https://open.spotify.com",
+      "https://patreon.com",
+      "https://pinterest.com",
+      "https://snapchat.com",
+      "https://t.me",
+      "https://soundcloud.com",
+      "https://substack.com",
+      "https://twitch.tv",
+      "https://github.com",
+      "https://youtu.be",
+      "https://zapier.com",
+      "https://app.kit.com",
+      "https://help.klaviyo.com",
+      "https://www.pabbly.com",
+      "https://prod.api.cosmofeed.com"
+    ],
+    "gateways": [
+      "instagram",
+      "whatsapp",
+      "Instagram",
+      "Whatsapp",
+      "WhatsApp",
+      "Meta",
+      "phonepe",
+      "stripe",
+      "Stripe",
+      "STRIPE",
+      "meta"
+    ]
+  },
+  {
+    "file": "pages__store__[username]-444aef91973ac5fe.js",
+    "status": 200,
+    "bytes": 1634,
+    "apis": [],
+    "hosts": [],
+    "gateways": []
+  },
+  {
+    "file": "pages__bookings__[username]-88e8aeecaebc0529.js",
+    "status": 200,
+    "bytes": 122980,
+    "apis": [
+      "\"/user/get_meta_data\"",
+      "\"/course/\"",
+      "\"/discord/\"",
+      "\"/bookings/\""
+    ],
+    "hosts": [
+      "http://www.w3.org",
+      "https://media-cdn.cosmofeed.com",
+      "https://picasso.cosmofeed.com",
+      "https://superprofile.bio",
+      "https://schema.org"
+    ],
+    "gateways": [
+      "instagram",
+      "whatsapp",
+      "meta",
+      "Razorpay",
+      "razorpay"
+    ]
+  }
+]

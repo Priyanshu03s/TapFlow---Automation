@@ -1,0 +1,10 @@
+URL: https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026
+FINAL_URL: https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026
+STATUS: 200
+TITLE: Auto-DM: send links exactly as typed, with a Track link clicks toggle | SuperProfile changelog
+META_DESC: What's new in SuperProfile: product updates for creators.
+CANONICAL: https://superprofile.bio/changelog/autodm-track-link-clicks-october-2026
+H1: Auto-DM: send links exactly as typed, with a Track link clicks toggle
+H2: 
+
+Home AutoDM Pricing Learn Sign In Start for Free Home AutoDM Pricing Learn Start for Free Get Started ‹ Changelog listing ‹ Go back to listing Auto-DM: send links exactly as typed, with a Track link clicks toggle Oct 8, 2026 Every Instagram and Messenger automation now has a Track link clicks toggle, on by default. Turn it off and every link goes out exactly as you typed it: no redirect, nothing added to the URL. Affiliate links just work Amazon and Flipkart links are always sent as typed, even with tracking on, so your affiliate commission and the shopping app open keep working. 👉 Where: Auto-DM → open any automation → under the DM's buttons. More in Auto-DM . With tracking off, click counts and “link not clicked” follow-ups don't run for that automation; the editor tells you before you combine them. ‹ Previous Next › Pricing Terms & Conditions Privacy Policy Help Partner Program Changelog © 2026 SuperProfile by Cosmofeed Technologies Pvt. Ltd. (formerly Stella Shared Spaces Pvt. Ltd.) Terms & Conditions Privacy Policy Partner Program Changelog © 2026 SuperProfile by Cosmofeed Technologies Pvt. Ltd. (formerly Stella Shared Spaces Pvt. Ltd.) Pricing Terms & Conditions Privacy Policy Help Partner Program Changelog © 2026 SuperProfile by Cosmofeed Technologies Pvt. Ltd. (formerly Stella Shared Spaces Pvt. Ltd.)

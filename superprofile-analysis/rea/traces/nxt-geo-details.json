@@ -1,0 +1,76 @@
+{
+  "evidence_id": "ev_62bc8e161274ac4ba84e858dae8a9602b68edd6a450d727b94bd175f55a410f1",
+  "subject": null,
+  "provider": {
+    "id": "rea-javascript-application-workflows",
+    "name": "REA JavaScript application workflows",
+    "version": "1"
+  },
+  "analysis_profile": null,
+  "predicate_type": "rea.application-feature-trace",
+  "operation": "trace_application_feature",
+  "parameters": {
+    "application_evidence_id": "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "native_evidence_ids": [],
+    "seed": {
+      "kind": "string",
+      "value": "get_geo_details",
+      "match": "contains",
+      "case_sensitive": false
+    },
+    "direction": "both"
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "trace_id": "jatr_409230250693b46ddb2813f3b7a2e8c06723fa3ae5c058290a7bad8c9f83bbea",
+    "source_evidence_id": "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "source_graph_id": "jag_d3fc6fd03ad46a42f145e06d52d138a2980413655593461c312d62899fd9cd7a",
+    "seed": {
+      "kind": "string",
+      "value": "get_geo_details",
+      "match": "contains",
+      "case_sensitive": false
+    },
+    "direction": "both",
+    "seed_matches": [],
+    "graph": null,
+    "paths": [],
+    "native_handoffs": [],
+    "summary": {
+      "matched_seeds": 0,
+      "traced_nodes": 0,
+      "traced_edges": 0,
+      "terminal_paths": 0,
+      "native_handoffs": 0,
+      "observed_facts": 0,
+      "inferred_facts": 0,
+      "unknown_facts": 0,
+      "unavailable_facts": 0
+    },
+    "coverage": {
+      "status": "no-match",
+      "source_graph_status": "partial",
+      "total_seed_matches": 0
+    },
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitations": [
+      "No graph entity matched the literal seed; this is not evidence that the feature is absent.",
+      "The source application graph is incomplete; unmatched seeds and frontiers remain unknown."
+    ]
+  },
+  "confidence": "inferred",
+  "authority": "analyst-inference",
+  "environment": null,
+  "limitations": [
+    "Artifact identity is unavailable for this observation.",
+    "No graph entity matched the literal seed; this is not evidence that the feature is absent.",
+    "The source application graph is incomplete; unmatched seeds and frontiers remain unknown."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": [
+    "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+  ]
+}

@@ -1,0 +1,1403 @@
+{
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "geoDetectionEndpoint": "GET https://prod.api.cosmofeed.com/api/site/get_geo_details",
+  "indiaVsGlobalRouting": {
+    "indiaBranchCondition": "countryIso === \"IN\"",
+    "indiaLocalStorageFlag": {
+      "key": "superprofile_origin",
+      "value": "india",
+      "sha256": "fb54e9062429a93785559529beda15c55f62c29be22267811c0e8346c14846d3"
+    },
+    "indiaDefaultAuthFlow": "phoneNumber (+91) OTP via /user/authenticate",
+    "globalDefaultAuthFlow": "emailId OTP via lazy chunk 11398",
+    "globalPartnerReferralPaywallRule": "hideSkipButton = isGlobalCreator && referredBy?.userId && queryParams?.referralType === \"partnerReferral\"",
+    "domesticSaasBranchFlag": "userDetails.needToPurchaseSaasForDomesticOnboardingCreator"
+  },
+  "indiaPricingSummary": {
+    "currency": "INR",
+    "paymentGateway": "Razorpay",
+    "plansSource": "superprofile.bio/in/pricing",
+    "tiers": [
+      {
+        "name": "Starter",
+        "price": "FREE Forever",
+        "features": [
+          "Link-in-bio Store",
+          "Unlimited AutoDMs on Reels & Posts",
+          "Up to 10 Leads with Lead Magnets",
+          "Monetization apps"
+        ]
+      },
+      {
+        "name": "Creator",
+        "badge": "MOST POPULAR",
+        "introPrice": "INR 99 first month",
+        "recurringPrice": "INR 499/mo",
+        "features": [
+          "Unlimited AutoDM across posts, stories & lives",
+          "Up to 5 Instagram accounts",
+          "Unlimited Leads via Lead Magnets",
+          "Digital products, courses, bookings, events",
+          "IG & FB scheduler, AI replies, comment moderation, Brand Collab"
+        ]
+      },
+      {
+        "name": "Pro",
+        "price": "Let's talk",
+        "features": [
+          "Custom Landing Pages",
+          "Dedicated Growth Manager",
+          "Dedicated Ads Manager",
+          "Dedicated WhatsApp Group for Support"
+        ]
+      }
+    ]
+  },
+  "globalPricingSummary": {
+    "currency": "USD",
+    "plansSource": "superprofile.bio/pricing",
+    "tiers": [
+      {
+        "name": "Starter",
+        "price": "FREE Forever"
+      },
+      {
+        "name": "Creator",
+        "badge": "MOST POPULAR (83% Off)",
+        "introPrice": "$4.99 first month",
+        "recurringPrice": "$29/mo",
+        "billingToggles": [
+          "Monthly",
+          "Annual"
+        ]
+      },
+      {
+        "name": "Pro",
+        "price": "Let's Talk"
+      }
+    ]
+  },
+  "supportedCountriesCount": 220,
+  "supportedCountries": [
+    {
+      "value": "AF",
+      "label": "Afghanistan",
+      "code": "+93",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "AX",
+      "label": "Åland Islands",
+      "code": "+358",
+      "format": "+... .. ... .. .."
+    },
+    {
+      "value": "AL",
+      "label": "Albania",
+      "code": "+355",
+      "format": "\"+... ... ... ... ... ..\""
+    },
+    {
+      "value": "DZ",
+      "label": "Algeria",
+      "code": "+213",
+      "format": "\"+... ... ... ... ... ..\""
+    },
+    {
+      "value": "AS",
+      "label": "American Samoa",
+      "code": "+1-684",
+      "format": "+. (...) ...-...."
+    },
+    {
+      "value": "AD",
+      "label": "Andorra",
+      "code": "+376",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "AO",
+      "label": "Angola",
+      "code": "+244",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "AI",
+      "label": "Anguilla",
+      "code": "+1-264",
+      "format": "+. (...) ...-...."
+    },
+    {
+      "value": "AQ",
+      "label": "Antarctica",
+      "code": "+672",
+      "format": ""
+    },
+    {
+      "value": "AG",
+      "label": "Antigua and Barbuda",
+      "code": "+1-268",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "AR",
+      "label": "Argentina",
+      "code": "+54",
+      "format": "+.. (..) ........"
+    },
+    {
+      "value": "AM",
+      "label": "Armenia",
+      "code": "+374",
+      "format": "+... .. ......"
+    },
+    {
+      "value": "AW",
+      "label": "Aruba",
+      "code": "+297",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "AU",
+      "label": "Australia",
+      "code": "+61",
+      "format": "+.. (..) .... ...."
+    },
+    {
+      "value": "AT",
+      "label": "Austria",
+      "code": "+43",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "AZ",
+      "label": "Azerbaijan",
+      "code": "+994",
+      "format": "+... (..) ... .. .."
+    },
+    {
+      "value": "BS",
+      "label": "Bahamas",
+      "code": "+1-242",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "BH",
+      "label": "Bahrain",
+      "code": "+973",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BD",
+      "label": "Bangladesh",
+      "code": "+880",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BB",
+      "label": "Barbados",
+      "code": "+1-246",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "BY",
+      "label": "Belarus",
+      "code": "+375",
+      "format": "+... (..) ... .. .."
+    },
+    {
+      "value": "BE",
+      "label": "Belgium",
+      "code": "+32",
+      "format": "+.. ... .. .. .."
+    },
+    {
+      "value": "BZ",
+      "label": "Belize",
+      "code": "+501",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BJ",
+      "label": "Benin",
+      "code": "+229",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BT",
+      "label": "Bhutan",
+      "code": "+975",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BO",
+      "label": "Bolivia, Plurinational State of",
+      "code": "+591",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BA",
+      "label": "Bosnia and Herzegovina",
+      "code": "+387",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BW",
+      "label": "Botswana",
+      "code": "+267",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BR",
+      "label": "Brazil",
+      "code": "+55",
+      "format": "+.. (..) ........."
+    },
+    {
+      "value": "IO",
+      "label": "British Indian Ocean Territory",
+      "code": "+246",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BN",
+      "label": "Brunei Darussalam",
+      "code": "+673",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BG",
+      "label": "Bulgaria",
+      "code": "+359",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BF",
+      "label": "Burkina Faso",
+      "code": "+226",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BI",
+      "label": "Burundi",
+      "code": "+257",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CV",
+      "label": "Cabo Verde",
+      "code": "+238",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KH",
+      "label": "Cambodia",
+      "code": "+855",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CM",
+      "label": "Cameroon",
+      "code": "+237",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CA",
+      "label": "Canada",
+      "code": "+1",
+      "format": "+. (...) ...-...."
+    },
+    {
+      "value": "CF",
+      "label": "Central African Republic",
+      "code": "+236",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TD",
+      "label": "Chad",
+      "code": "+235",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CL",
+      "label": "Chile",
+      "code": "+56",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "CN",
+      "label": "China",
+      "code": "+86",
+      "format": "+.. ..-........."
+    },
+    {
+      "value": "CX",
+      "label": "Christmas Island",
+      "code": "+61",
+      "format": "+.. (..) .... ...."
+    },
+    {
+      "value": "CC",
+      "label": "Cocos (Keeling) Islands",
+      "code": "+61",
+      "format": "+.. (..) .... ...."
+    },
+    {
+      "value": "CO",
+      "label": "Colombia",
+      "code": "+57",
+      "format": "+.. ... ... ...."
+    },
+    {
+      "value": "KM",
+      "label": "Comoros",
+      "code": "+269",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CG",
+      "label": "Congo",
+      "code": "+242",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CD",
+      "label": "Congo, Democratic Republic of the",
+      "code": "+243",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CR",
+      "label": "Costa Rica",
+      "code": "+506",
+      "format": "+... ....-...."
+    },
+    {
+      "value": "HR",
+      "label": "Croatia",
+      "code": "+385",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CU",
+      "label": "Cuba",
+      "code": "+53",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "CW",
+      "label": "Curaçao",
+      "code": "+599",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "CY",
+      "label": "Cyprus",
+      "code": "+357",
+      "format": "+... .. ......"
+    },
+    {
+      "value": "CZ",
+      "label": "Czechia",
+      "code": "+420",
+      "format": "+... ... ... ..."
+    },
+    {
+      "value": "CI",
+      "label": "Côte d'Ivoire",
+      "code": "+225",
+      "format": "+... .. .. .. .."
+    },
+    {
+      "value": "DK",
+      "label": "Denmark",
+      "code": "+45",
+      "format": "+.. .. .. .. .."
+    },
+    {
+      "value": "DJ",
+      "label": "Djibouti",
+      "code": "+253",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "DM",
+      "label": "Dominica",
+      "code": "+1767",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "EC",
+      "label": "Ecuador",
+      "code": "+593",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "EG",
+      "label": "Egypt",
+      "code": "+20",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "SV",
+      "label": "El Salvador",
+      "code": "+503",
+      "format": "+... ....-...."
+    },
+    {
+      "value": "GQ",
+      "label": "Equatorial Guinea",
+      "code": "+240",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ER",
+      "label": "Eritrea",
+      "code": "+291",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "EE",
+      "label": "Estonia",
+      "code": "+372",
+      "format": "+... .... ......"
+    },
+    {
+      "value": "SZ",
+      "label": "Eswatini",
+      "code": "+268",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ET",
+      "label": "Ethiopia",
+      "code": "+251",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "FJ",
+      "label": "Fiji",
+      "code": "+679",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "FI",
+      "label": "Finland",
+      "code": "+358",
+      "format": "+... .. ... .. .."
+    },
+    {
+      "value": "FR",
+      "label": "France",
+      "code": "+33",
+      "format": "+.. . .. .. .. .."
+    },
+    {
+      "value": "GF",
+      "label": "French Guiana",
+      "code": "+594",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PF",
+      "label": "French Polynesia",
+      "code": "+689",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TF",
+      "label": "French Southern Territories",
+      "code": "+262",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GA",
+      "label": "Gabon",
+      "code": "+241",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GM",
+      "label": "Gambia",
+      "code": "+220",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GE",
+      "label": "Georgia",
+      "code": "+995",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "DE",
+      "label": "Germany",
+      "code": "+49",
+      "format": "+.. .... ........"
+    },
+    {
+      "value": "GH",
+      "label": "Ghana",
+      "code": "+233",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GR",
+      "label": "Greece",
+      "code": "+30",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "GD",
+      "label": "Grenada",
+      "code": "+1473",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "GP",
+      "label": "Guadeloupe",
+      "code": "+590",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GU",
+      "label": "Guam",
+      "code": "+1671",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "GT",
+      "label": "Guatemala",
+      "code": "+502",
+      "format": "+... ....-...."
+    },
+    {
+      "value": "GN",
+      "label": "Guinea",
+      "code": "+224",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GW",
+      "label": "Guinea-Bissau",
+      "code": "+245",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GY",
+      "label": "Guyana",
+      "code": "+592",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "HT",
+      "label": "Haiti",
+      "code": "+509",
+      "format": "+... ....-...."
+    },
+    {
+      "value": "HN",
+      "label": "Honduras",
+      "code": "+504",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "HK",
+      "label": "Hong Kong",
+      "code": "+852",
+      "format": "+... .... ...."
+    },
+    {
+      "value": "HU",
+      "label": "Hungary",
+      "code": "+36",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "IS",
+      "label": "Iceland",
+      "code": "+354",
+      "format": "+... ... ...."
+    },
+    {
+      "value": "IN",
+      "label": "India",
+      "code": "+91",
+      "format": "+.. .....-....."
+    },
+    {
+      "value": "ID",
+      "label": "Indonesia",
+      "code": "+62",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "IR",
+      "label": "Iran, Islamic Republic of",
+      "code": "+98",
+      "format": "+.. ... ... ...."
+    },
+    {
+      "value": "IQ",
+      "label": "Iraq",
+      "code": "+964",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "IE",
+      "label": "Ireland",
+      "code": "+353",
+      "format": "+... .. ......."
+    },
+    {
+      "value": "IL",
+      "label": "Israel",
+      "code": "+972",
+      "format": "+... ... ... ...."
+    },
+    {
+      "value": "IT",
+      "label": "Italy",
+      "code": "+39",
+      "format": "+.. ... ......."
+    },
+    {
+      "value": "JM",
+      "label": "Jamaica",
+      "code": "+1876",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "JP",
+      "label": "Japan",
+      "code": "+81",
+      "format": "+.. .. .... ...."
+    },
+    {
+      "value": "JO",
+      "label": "Jordan",
+      "code": "+962",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KZ",
+      "label": "Kazakhstan",
+      "code": "+7",
+      "format": "+. ... ...-..-.."
+    },
+    {
+      "value": "KE",
+      "label": "Kenya",
+      "code": "+254",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KI",
+      "label": "Kiribati",
+      "code": "+686",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KP",
+      "label": "Korea, Democratic People's Republic of",
+      "code": "+850",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KR",
+      "label": "Korea, Republic of",
+      "code": "+82",
+      "format": "+.. ... .... ...."
+    },
+    {
+      "value": "KW",
+      "label": "Kuwait",
+      "code": "+965",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KG",
+      "label": "Kyrgyzstan",
+      "code": "+996",
+      "format": "+... ... ... ..."
+    },
+    {
+      "value": "LA",
+      "label": "Lao People's Democratic Republic",
+      "code": "+856",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LV",
+      "label": "Latvia",
+      "code": "+371",
+      "format": "+... .. ... ..."
+    },
+    {
+      "value": "LB",
+      "label": "Lebanon",
+      "code": "+961",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LS",
+      "label": "Lesotho",
+      "code": "+266",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LR",
+      "label": "Liberia",
+      "code": "+231",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LY",
+      "label": "Libya",
+      "code": "+218",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LI",
+      "label": "Liechtenstein",
+      "code": "+423",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LT",
+      "label": "Lithuania",
+      "code": "+370",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "LU",
+      "label": "Luxembourg",
+      "code": "+352",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MO",
+      "label": "Macao",
+      "code": "+853",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MG",
+      "label": "Madagascar",
+      "code": "+261",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MW",
+      "label": "Malawi",
+      "code": "+265",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MY",
+      "label": "Malaysia",
+      "code": "+60",
+      "format": "+.. ..-....-...."
+    },
+    {
+      "value": "MV",
+      "label": "Maldives",
+      "code": "+960",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ML",
+      "label": "Mali",
+      "code": "+223",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MT",
+      "label": "Malta",
+      "code": "+356",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MH",
+      "label": "Marshall Islands",
+      "code": "+692",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MQ",
+      "label": "Martinique",
+      "code": "+596",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MR",
+      "label": "Mauritania",
+      "code": "+222",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MU",
+      "label": "Mauritius",
+      "code": "+230",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "YT",
+      "label": "Mayotte",
+      "code": "+262",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MX",
+      "label": "Mexico",
+      "code": "+52",
+      "format": "+.. ... ... ...."
+    },
+    {
+      "value": "FM",
+      "label": "Micronesia, Federated States of",
+      "code": "+691",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MD",
+      "label": "Moldova, Republic of",
+      "code": "+373",
+      "format": "+... (..) ..-..-.."
+    },
+    {
+      "value": "MC",
+      "label": "Monaco",
+      "code": "+377",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MN",
+      "label": "Mongolia",
+      "code": "+976",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ME",
+      "label": "Montenegro",
+      "code": "+382",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MA",
+      "label": "Morocco",
+      "code": "+212",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MZ",
+      "label": "Mozambique",
+      "code": "+258",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MM",
+      "label": "Myanmar",
+      "code": "+95",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "NA",
+      "label": "Namibia",
+      "code": "+264",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NR",
+      "label": "Nauru",
+      "code": "+674",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NP",
+      "label": "Nepal",
+      "code": "+977",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NL",
+      "label": "Netherlands",
+      "code": "+31",
+      "format": "+.. .. ........"
+    },
+    {
+      "value": "NC",
+      "label": "New Caledonia",
+      "code": "+687",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NZ",
+      "label": "New Zealand",
+      "code": "+64",
+      "format": "+.. ...-...-...."
+    },
+    {
+      "value": "NI",
+      "label": "Nicaragua",
+      "code": "+505",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NE",
+      "label": "Niger",
+      "code": "+227",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NG",
+      "label": "Nigeria",
+      "code": "+234",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "MK",
+      "label": "North Macedonia",
+      "code": "+389",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "NO",
+      "label": "Norway",
+      "code": "+47",
+      "format": "+.. ... .. ..."
+    },
+    {
+      "value": "OM",
+      "label": "Oman",
+      "code": "+968",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PK",
+      "label": "Pakistan",
+      "code": "+92",
+      "format": "+.. ...-......."
+    },
+    {
+      "value": "PW",
+      "label": "Palau",
+      "code": "+680",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PS",
+      "label": "Palestine, State of",
+      "code": "+970",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PA",
+      "label": "Panama",
+      "code": "+507",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PG",
+      "label": "Papua New Guinea",
+      "code": "+675",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PY",
+      "label": "Paraguay",
+      "code": "+595",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "PE",
+      "label": "Peru",
+      "code": "+51",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "PH",
+      "label": "Philippines",
+      "code": "+63",
+      "format": "+.. .... ......."
+    },
+    {
+      "value": "PN",
+      "label": "Pitcairn",
+      "code": "+64",
+      "format": "+.. ...-...-...."
+    },
+    {
+      "value": "PL",
+      "label": "Poland",
+      "code": "+48",
+      "format": "+.. ...-...-..."
+    },
+    {
+      "value": "PT",
+      "label": "Portugal",
+      "code": "+351",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "QA",
+      "label": "Qatar",
+      "code": "+974",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "XK",
+      "label": "Republic of Kosovo",
+      "code": "+383",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "RE",
+      "label": "Réunion",
+      "code": "+262",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "RO",
+      "label": "Romania",
+      "code": "+40",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "RU",
+      "label": "Russian Federation",
+      "code": "+7",
+      "format": "+. (...) ...-..-.."
+    },
+    {
+      "value": "RW",
+      "label": "Rwanda",
+      "code": "+250",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "BL",
+      "label": "Saint Barthélemy",
+      "code": "+590",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "KN",
+      "label": "Saint Kitts and Nevis",
+      "code": "+1869",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "LC",
+      "label": "Saint Lucia",
+      "code": "+1758",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "MF",
+      "label": "Saint Martin (French part)",
+      "code": "+590",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "VC",
+      "label": "Saint Vincent and the Grenadines",
+      "code": "+1784",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "WS",
+      "label": "Samoa",
+      "code": "+685",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SM",
+      "label": "San Marino",
+      "code": "+378",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ST",
+      "label": "Sao Tome and Principe",
+      "code": "+239",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SA",
+      "label": "Saudi Arabia",
+      "code": "+966",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SN",
+      "label": "Senegal",
+      "code": "+221",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "RS",
+      "label": "Serbia",
+      "code": "+381",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SC",
+      "label": "Seychelles",
+      "code": "+248",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SL",
+      "label": "Sierra Leone",
+      "code": "+232",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SG",
+      "label": "Singapore",
+      "code": "+65",
+      "format": "+.. ....-...."
+    },
+    {
+      "value": "SK",
+      "label": "Slovakia",
+      "code": "+421",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SI",
+      "label": "Slovenia",
+      "code": "+386",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SB",
+      "label": "Solomon Islands",
+      "code": "+677",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SO",
+      "label": "Somalia",
+      "code": "+252",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ZA",
+      "label": "South Africa",
+      "code": "+27",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "SS",
+      "label": "South Sudan",
+      "code": "+211",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ES",
+      "label": "Spain",
+      "code": "+34",
+      "format": "+.. ... ... ..."
+    },
+    {
+      "value": "LK",
+      "label": "Sri Lanka",
+      "code": "+94",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "SD",
+      "label": "Sudan",
+      "code": "+249",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SR",
+      "label": "Suriname",
+      "code": "+597",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "SJ",
+      "label": "Svalbard and Jan Mayen",
+      "code": "+47",
+      "format": "+.. ... .. ..."
+    },
+    {
+      "value": "SE",
+      "label": "Sweden",
+      "code": "+46",
+      "format": "+.. (...) ...-..."
+    },
+    {
+      "value": "CH",
+      "label": "Switzerland",
+      "code": "+41",
+      "format": "+.. .. ... .. .."
+    },
+    {
+      "value": "SY",
+      "label": "Syrian Arab Republic",
+      "code": "+963",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TW",
+      "label": "Taiwan, Province of China",
+      "code": "+886",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TJ",
+      "label": "Tajikistan",
+      "code": "+992",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TZ",
+      "label": "Tanzania, United Republic of",
+      "code": "+255",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TH",
+      "label": "Thailand",
+      "code": "+66",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "TL",
+      "label": "Timor-Leste",
+      "code": "+670",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TG",
+      "label": "Togo",
+      "code": "+228",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TO",
+      "label": "Tonga",
+      "code": "+676",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TT",
+      "label": "Trinidad and Tobago",
+      "code": "+1868",
+      "format": "+.... ... ... ... ... .."
+    },
+    {
+      "value": "TN",
+      "label": "Tunisia",
+      "code": "+216",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TR",
+      "label": "Turkey",
+      "code": "+90",
+      "format": "+.. ... ... .. .."
+    },
+    {
+      "value": "TM",
+      "label": "Turkmenistan",
+      "code": "+993",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "TV",
+      "label": "Tuvalu",
+      "code": "+688",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "UG",
+      "label": "Uganda",
+      "code": "+256",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "UA",
+      "label": "Ukraine",
+      "code": "+380",
+      "format": "+... (..) ... .. .."
+    },
+    {
+      "value": "AE",
+      "label": "United Arab Emirates",
+      "code": "+971",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "GB",
+      "label": "United Kingdom of Great Britain",
+      "code": "+44",
+      "format": "+.. .... ......"
+    },
+    {
+      "value": "US",
+      "label": "United States of America",
+      "code": "+1",
+      "format": "+. (...) ...-...."
+    },
+    {
+      "value": "UY",
+      "label": "Uruguay",
+      "code": "+598",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "UZ",
+      "label": "Uzbekistan",
+      "code": "+998",
+      "format": "+... .. ... .. .."
+    },
+    {
+      "value": "VU",
+      "label": "Vanuatu",
+      "code": "+678",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "VE",
+      "label": "Venezuela, Bolivarian Republic of",
+      "code": "+58",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "VN",
+      "label": "Viet Nam",
+      "code": "+84",
+      "format": "+.. ... ... ... ... .."
+    },
+    {
+      "value": "EH",
+      "label": "Western Sahara",
+      "code": "+212",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "YE",
+      "label": "Yemen",
+      "code": "+967",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ZM",
+      "label": "Zambia",
+      "code": "+260",
+      "format": "+... ... ... ... ... .."
+    },
+    {
+      "value": "ZW",
+      "label": "Zimbabwe",
+      "code": "+263",
+      "format": "+... ... ... ... ... .."
+    }
+  ]
+}

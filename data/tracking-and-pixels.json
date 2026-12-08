@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "framerMarketingSite": {
+    "ga4MeasurementId": "G-WFD7LMD71V",
+    "gtmFaultyRulesInContainer": [
+      {
+        "tag_id": 16,
+        "function": "__ogt_event_create",
+        "eventName": "sign_up_Complete",
+        "condition": "page_location eq \"https://superprofile.bio/signup\"",
+        "bug": "Fires signup conversion immediately on direct /signup page load, misses UTM-tagged loads"
+      },
+      {
+        "tag_id": 15,
+        "function": "__ogt_event_create",
+        "eventName": "get_started_click",
+        "condition": "event_name eq \"gtm.click\" (empty predicates)",
+        "bug": "Fires on every click anywhere on site"
+      },
+      {
+        "tag_id": 17,
+        "function": "__ccd_conversion_marking",
+        "markedConversions": [
+          "purchase",
+          "sign_up_Complete"
+        ]
+      }
+    ],
+    "metaPixelId": "711961981320219",
+    "customMetaEventOnIndiaLP": "ViewIndiaLP",
+    "microsoftClarityIds": [
+      "v8vvkum8wp",
+      "rxskkpt7rr",
+      "px68kq9tu8",
+      "txq8jl421i"
+    ],
+    "ahrefsAnalytics": "https://analytics.ahrefs.com/analytics.js",
+    "framerEvents": "https://events.framer.com/script?v=2",
+    "attributionScripts": [
+      "Inline #20 document click interceptor (breaks target=_blank, double-encodes referrer)",
+      "Inline #21 spf_original_referrer sessionStorage + DOMContentLoaded href mutator",
+      "Inline #14 data-preserve-internal-params DOM mutator",
+      "ParamPreservingOverride.DtThyQQV.mjs RedirectToSignupWithQuery"
+    ]
+  },
+  "nextjsAuthAndApp": {
+    "gtmContainerId": "GTM-55LGR9WF",
+    "metaPixelFallbackId": "552076332596019",
+    "mixpanelToken": "4b97043beb4f49bd400eef91becb2c12",
+    "googleOAuthClientId": "864831161474-15v8vej5uc9hjvl64huo3kcbmdnp4ajj.apps.googleusercontent.com",
+    "legacyOAuthApi": "window.gapi.auth2.getAuthInstance()",
+    "supportAndVerification": [
+      "iris-widget.pages.dev",
+      "wa.aisensy.com",
+      "challenges.cloudflare.com (Turnstile)"
+    ]
+  }
+}

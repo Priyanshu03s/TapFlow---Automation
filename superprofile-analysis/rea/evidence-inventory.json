@@ -1,0 +1,507 @@
+[
+  {
+    "file": "superprofile-analysis/rea/app-graph-framer-autodm.json",
+    "bytes": 70174018,
+    "evidence_id": "ev_cf220a4910a42500e71a5a6896648aa1e26d33bb4c845bea858d5350265bb815",
+    "operation": "analyze_javascript_application",
+    "predicate_type": "rea.javascript-application-analysis",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [],
+    "limitationsCount": 7,
+    "subjectSha256": "2cfa661527c88974bd6731dbf0c3647c9736b6524b4537ca1361bae92de45a76"
+  },
+  {
+    "file": "superprofile-analysis/rea/app-graph-framer-in.json",
+    "bytes": 112247098,
+    "evidence_id": "ev_3c5954c1d40a18cd315333f1b6e857d2724fab809873d33dbc60f8cc3b01417a",
+    "operation": "analyze_javascript_application",
+    "predicate_type": "rea.javascript-application-analysis",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [],
+    "limitationsCount": 10,
+    "subjectSha256": "866b9dd6185bf8a7c950381a1c8bcd44ad14c49170eccbdce3e9cecd1a23dc91"
+  },
+  {
+    "file": "superprofile-analysis/rea/app-graph-nextjs-auth-pages.json",
+    "bytes": 74440136,
+    "evidence_id": "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131",
+    "operation": "analyze_javascript_application",
+    "predicate_type": "rea.javascript-application-analysis",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [],
+    "limitationsCount": 7,
+    "subjectSha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/autodm-cdp-full.json",
+    "bytes": 2266388,
+    "evidence_id": "ev_4dd9d3a744088243a8637a2567b5aee8109e961d33128ddfc58cf5bbfb0ce1d7",
+    "operation": "inspect_web_page",
+    "predicate_type": "rea.web-page-inspection",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-auto-dm.json",
+    "bytes": 4882432,
+    "evidence_id": "ev_9a925d4572067b0319ea37f531ec9c680ec1df31e49e4ecdc77e1ba3c66029f2",
+    "operation": "capture_browser_scenario",
+    "predicate_type": "rea.browser-scenario-capture",
+    "authority": "controlled-replay",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 11,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-cdp-cdp.json",
+    "bytes": 424284,
+    "evidence_id": "ev_10ab8bdc263520d8e6ccf73237943f1810db697c98c6ae11507ae9b00fffb728",
+    "operation": "inspect_web_page",
+    "predicate_type": "rea.web-page-inspection",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-cdp-full.json",
+    "bytes": 2075046,
+    "evidence_id": "ev_9129a381131754173ee571c79844bc525958abdfb5e67d9a1fa55ba1647fc997",
+    "operation": "inspect_web_page",
+    "predicate_type": "rea.web-page-inspection",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-cdp-listeners-body.json",
+    "bytes": 3370,
+    "evidence_id": "ev_d3e0a3329fbf60bf1aa98187feb6567475beaa48e27bca10284af1766bd7b868",
+    "operation": "inspect_web_event_listeners",
+    "predicate_type": "rea.inspect-web-event-listeners",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 6,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-cdp-targets.json",
+    "bytes": 1762,
+    "evidence_id": "ev_c2c07b3d26ea0247234f9827102bf48d89c8d3a348c529f70071327ae6cd4b1c",
+    "operation": "list_browser_targets",
+    "predicate_type": "rea.browser-target-list",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-cdp-webmcp.json",
+    "bytes": 2231,
+    "evidence_id": "ev_30a2163cd2383172d8a66ab9237cf3fd9f952f3353f9aed28cbbf53bd84c6078",
+    "operation": "discover_webmcp_tools",
+    "predicate_type": "rea.webmcp-discovery",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-full.json",
+    "bytes": 6685425,
+    "evidence_id": "ev_ed7e5d0ec17a1d349d414015ecfe404c2622ccb469802e887d8797636decdcf5",
+    "operation": "capture_browser_scenario",
+    "predicate_type": "rea.browser-scenario-capture",
+    "authority": "controlled-replay",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 12,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in-pricing.json",
+    "bytes": 3640401,
+    "evidence_id": "ev_87b6e4c95b56c56bb5b7aac7cbaaa8f4260e9889a342b573424e3582af1f83d3",
+    "operation": "capture_browser_scenario",
+    "predicate_type": "rea.browser-scenario-capture",
+    "authority": "controlled-replay",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 10,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/in.json",
+    "bytes": 2234603,
+    "evidence_id": "ev_a9e494b03cb69f0d6ba7958918ea85ad498a6f2a4d9227882119af54b7ffd5ed",
+    "operation": "capture_browser_scenario",
+    "predicate_type": "rea.browser-scenario-capture",
+    "authority": "controlled-replay",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 166,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/mcp-cdp-cdp.json",
+    "bytes": 155886,
+    "evidence_id": "ev_ca28187c74fb83707d410544c68ebf45781a94bd6ca224f68081aa3b31830ce2",
+    "operation": "inspect_web_page",
+    "predicate_type": "rea.web-page-inspection",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/mcp-cdp-listeners-body.json",
+    "bytes": 3371,
+    "evidence_id": "ev_d043770b34a5b1d06c0d4f1da56a65332659432731d9855f180b52468d74a49c",
+    "operation": "inspect_web_event_listeners",
+    "predicate_type": "rea.inspect-web-event-listeners",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 6,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/mcp-cdp-targets.json",
+    "bytes": 1773,
+    "evidence_id": "ev_019b19ab96186adc3db83beaf8c02f88074b10ed7a745cf91f63cf2dc10140f7",
+    "operation": "list_browser_targets",
+    "predicate_type": "rea.browser-target-list",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/mcp-cdp-webmcp.json",
+    "bytes": 2177,
+    "evidence_id": "ev_0343c9acd2c681a032497d81c915316a93f2e2649931a0521ecc1ba604f32a54",
+    "operation": "discover_webmcp_tools",
+    "predicate_type": "rea.webmcp-discovery",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/signup-cdp.json",
+    "bytes": 31039,
+    "evidence_id": "ev_b6038d0534b6190d01475cba60f8981e427475acfe884e86e94d8b7da7de086a",
+    "operation": "inspect_web_page",
+    "predicate_type": "rea.web-page-inspection",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/signup-listeners-doc.json",
+    "bytes": 3387,
+    "evidence_id": "ev_63038433d0539c47d740e6fc56cc3af755238a1f1d5fd988da54f99452d6f445",
+    "operation": "inspect_web_event_listeners",
+    "predicate_type": "rea.inspect-web-event-listeners",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 6,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/signup-targets.json",
+    "bytes": 1739,
+    "evidence_id": "ev_a76f371919cc93b44d412ec9ea4709f08646b24d210fe2198a06dcb184b2c607",
+    "operation": "list_browser_targets",
+    "predicate_type": "rea.browser-target-list",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/signup-webmcp.json",
+    "bytes": 2180,
+    "evidence_id": "ev_1a85098a4419d4201fb860775405e491030afc9a564a1a5bf0215ca27be57d10",
+    "operation": "discover_webmcp_tools",
+    "predicate_type": "rea.webmcp-discovery",
+    "authority": "external-service",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 4,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/captures/superads.json",
+    "bytes": 531098,
+    "evidence_id": "ev_3a415463b0f888297a7e9148ae0ba65244b40a5d32cfbbcc6e67ab41ef3ba9b2",
+    "operation": "capture_browser_scenario",
+    "predicate_type": "rea.browser-scenario-capture",
+    "authority": "controlled-replay",
+    "confidence": "observed",
+    "evidence_links": [],
+    "limitationsCount": 10,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/export-auto-dm.json",
+    "bytes": 55052,
+    "evidence_id": "ev_da2800abe789b4fcb21aa96e8349374e664efe8613638e0ef2754f69ed27d3ae",
+    "operation": "export_web_scripts",
+    "predicate_type": "rea.web-script-export",
+    "authority": "historical-reference",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_9a925d4572067b0319ea37f531ec9c680ec1df31e49e4ecdc77e1ba3c66029f2"
+    ],
+    "limitationsCount": 14,
+    "subjectSha256": "006b55f41d166dffe7bc7555bdb789300aac5a103d16dc7ad801ac20b2d56e02"
+  },
+  {
+    "file": "superprofile-analysis/rea/export-in-full.json",
+    "bytes": 39341,
+    "evidence_id": "ev_04dce0fe44306cde3a3c3693e770321e21f9f8b360c0f59265b85a4e61f98cf2",
+    "operation": "export_web_scripts",
+    "predicate_type": "rea.web-script-export",
+    "authority": "historical-reference",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_ed7e5d0ec17a1d349d414015ecfe404c2622ccb469802e887d8797636decdcf5"
+    ],
+    "limitationsCount": 15,
+    "subjectSha256": "cf36ddd77c2272831ba71dfe3aa6593cf12419fed59bd9c92660d405f2f4f69a"
+  },
+  {
+    "file": "superprofile-analysis/rea/export-pricing.json",
+    "bytes": 31198,
+    "evidence_id": "ev_7ca44b6fe28597b74996f8e40f8c83d86730577bacdb4ec4040e3c9482f1a522",
+    "operation": "export_web_scripts",
+    "predicate_type": "rea.web-script-export",
+    "authority": "historical-reference",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_87b6e4c95b56c56bb5b7aac7cbaaa8f4260e9889a342b573424e3582af1f83d3"
+    ],
+    "limitationsCount": 13,
+    "subjectSha256": "e08ffa71e3e30f9af9ea4179d44286afeff92c49ed550ee13303da2925f65a28"
+  },
+  {
+    "file": "superprofile-analysis/rea/export-superads.json",
+    "bytes": 7344,
+    "evidence_id": "ev_d56e8a41a538731d1a25245030328f7ca43b8057bcb67295efea30b15d847952",
+    "operation": "export_web_scripts",
+    "predicate_type": "rea.web-script-export",
+    "authority": "historical-reference",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_3a415463b0f888297a7e9148ae0ba65244b40a5d32cfbbcc6e67ab41ef3ba9b2"
+    ],
+    "limitationsCount": 14,
+    "subjectSha256": "ba21f5c0b2a1250c8cbe77a345fcd27b3e6fcfebb319471c109961ae9a1d2b22"
+  },
+  {
+    "file": "superprofile-analysis/rea/reconcile-framer-autodm.json",
+    "bytes": 2385302,
+    "evidence_id": "ev_2f976ac26a0c6d02af161cdce1b0a3e74a706cbaf766905510958df0dfe75fd8",
+    "operation": "reconcile_javascript_runtime",
+    "predicate_type": "rea.javascript-runtime-reconciliation",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_4dd9d3a744088243a8637a2567b5aee8109e961d33128ddfc58cf5bbfb0ce1d7",
+      "ev_cf220a4910a42500e71a5a6896648aa1e26d33bb4c845bea858d5350265bb815"
+    ],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/reconcile-framer-in.json",
+    "bytes": 3483569,
+    "evidence_id": "ev_e2942ae7937631096e57d869835584751e735b249c95529ceda52510d322fdc5",
+    "operation": "reconcile_javascript_runtime",
+    "predicate_type": "rea.javascript-runtime-reconciliation",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_10ab8bdc263520d8e6ccf73237943f1810db697c98c6ae11507ae9b00fffb728",
+      "ev_3c5954c1d40a18cd315333f1b6e857d2724fab809873d33dbc60f8cc3b01417a",
+      "ev_9129a381131754173ee571c79844bc525958abdfb5e67d9a1fa55ba1647fc997"
+    ],
+    "limitationsCount": 8,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/traces/nxt-auth-otp.json",
+    "bytes": 2488,
+    "evidence_id": "ev_7a368ae82c1678072bc8fd071499875bcab3518611e9de4a6df707baa01998e9",
+    "operation": "trace_application_feature",
+    "predicate_type": "rea.application-feature-trace",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 3,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/traces/nxt-cosmofeed-api.json",
+    "bytes": 2526,
+    "evidence_id": "ev_a298fd051868a8d56aa42d45bd7381c73d5291ef59f72da39464baf8c035f3dc",
+    "operation": "trace_application_feature",
+    "predicate_type": "rea.application-feature-trace",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 3,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/traces/nxt-geo-details.json",
+    "bytes": 2512,
+    "evidence_id": "ev_62bc8e161274ac4ba84e858dae8a9602b68edd6a450d727b94bd175f55a410f1",
+    "operation": "trace_application_feature",
+    "predicate_type": "rea.application-feature-trace",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 3,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/traces/nxt-oauth-client.json",
+    "bytes": 2506,
+    "evidence_id": "ev_c91a0e75d1eef0311a3d34c95159e666b66a29db29366bb7e313b72f94325b2e",
+    "operation": "trace_application_feature",
+    "predicate_type": "rea.application-feature-trace",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 3,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/traces/nxt-signup-page.json",
+    "bytes": 2380970,
+    "evidence_id": "ev_986e5040f378d2d3c165484c82e7638f6f954a8e9a052bd8c744344c888f56de",
+    "operation": "trace_application_feature",
+    "predicate_type": "rea.application-feature-trace",
+    "authority": "analyst-inference",
+    "confidence": "inferred",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 5,
+    "subjectSha256": null
+  },
+  {
+    "file": "superprofile-analysis/rea/view-framer-autodm-summary.json",
+    "bytes": 14985,
+    "evidence_id": "ev_07282bce69b228980e7347ff9f903a6b7f344047171a5a37ade3a5a54a00df62",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_cf220a4910a42500e71a5a6896648aa1e26d33bb4c845bea858d5350265bb815"
+    ],
+    "limitationsCount": 18,
+    "subjectSha256": "2cfa661527c88974bd6731dbf0c3647c9736b6524b4537ca1361bae92de45a76"
+  },
+  {
+    "file": "superprofile-analysis/rea/view-framer-summary.json",
+    "bytes": 21612,
+    "evidence_id": "ev_127b980f5fc817dd7118f710bcb2e6166346974250fca514e1105b5882bd7d21",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_3c5954c1d40a18cd315333f1b6e857d2724fab809873d33dbc60f8cc3b01417a"
+    ],
+    "limitationsCount": 21,
+    "subjectSha256": "866b9dd6185bf8a7c950381a1c8bcd44ad14c49170eccbdce3e9cecd1a23dc91"
+  },
+  {
+    "file": "superprofile-analysis/rea/view-nxt-endpoints.json",
+    "bytes": 236456,
+    "evidence_id": "ev_b8ca490d249722a2047f491447027a741016ed8745793e0e38b0c2c0c15b312b",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 18,
+    "subjectSha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+  },
+  {
+    "file": "superprofile-analysis/rea/view-nxt-modules.json",
+    "bytes": 19262,
+    "evidence_id": "ev_bbfca4dc050e8f2f0f7ba2374da8519e4d18c0559d5ad81ac15028548cb34975",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 18,
+    "subjectSha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+  },
+  {
+    "file": "superprofile-analysis/rea/view-nxt-refs.json",
+    "bytes": 80944,
+    "evidence_id": "ev_a4584ce6c439fd330fde68a5d546e919b43894082abf966970641c7298f36078",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 18,
+    "subjectSha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+  },
+  {
+    "file": "superprofile-analysis/rea/view-nxt-summary.json",
+    "bytes": 14461,
+    "evidence_id": "ev_3abc0c32adbc1f30b5d0c9a60506c3f295392483a7b5f9462483cc8bc6906787",
+    "operation": "inspect_analysis_view",
+    "predicate_type": "rea.analysis-view",
+    "authority": "shipped-artifact",
+    "confidence": "derived",
+    "evidence_links": [
+      "ev_81b9a415805e865d35c77c681fde3fb900e1770daa4909548431105cb0cd1131"
+    ],
+    "limitationsCount": 18,
+    "subjectSha256": "9144bf83a3c8ea338dda25838afa242ac8c7447ada43a4a05020e643eee15517"
+  }
+]

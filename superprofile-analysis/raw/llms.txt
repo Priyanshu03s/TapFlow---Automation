@@ -1,0 +1,133 @@
+# SuperProfile
+
+> SuperProfile is a creator commerce platform operated by Cosmofeed Technologies Private Limited (Gurugram, India; founded September 2021 by Vivek Yadav and Vishnu Pathak; SuperProfile launched February 2023). Creators, coaches and educators use it to sell digital products, courses, webinars, 1:1 sessions and paid Telegram/Discord communities, collect leads, email their buyers, schedule Instagram posts and automate Instagram and Facebook Messenger DMs, all from a single link. SuperProfile runs its own remote MCP server, so creators can manage their store from Claude, ChatGPT and other AI assistants.
+
+In India creators sell through SuperProfile's own checkout (UPI, cards, netbanking) after KYC, with no payment gateway account needed, and are paid out the next day (T+1). Plans and fees differ by country: see https://superprofile.bio/ for current pricing.
+
+## Products
+- [All products](https://superprofile.bio/products)
+- [Digital products and payment pages](https://superprofile.bio/products/digital-products)
+- [Online courses](https://superprofile.bio/products/courses)
+- [Webinars and events](https://superprofile.bio/products/webinars)
+- [1:1 sessions and bookings](https://superprofile.bio/products/bookings)
+- [Paid Telegram communities (UPI Autopay)](https://superprofile.bio/products/telegram-communities)
+- [Lead magnets](https://superprofile.bio/products/lead-magnets)
+- [Locked content](https://superprofile.bio/products/locked-content)
+- [Email marketing](https://superprofile.bio/products/email-marketing)
+- [Super AI assistant](https://superprofile.bio/products/super-ai)
+- [Instagram scheduler: auto-publish posts, carousels, Reels, trial reels and Stories](https://superprofile.bio/products/instagram-scheduler)
+- [Facebook Page scheduler: auto-publish Page posts, albums, videos, Reels and Stories](https://superprofile.bio/products/facebook-scheduler)
+- [How to hide spam, links and abusive comments on Instagram automatically](https://superprofile.bio/guides/hide-spam-comments-instagram)
+- [Instagram and Messenger Auto-DM](https://superprofile.bio/auto-dm) and [use cases](https://superprofile.bio/auto-dm/use-cases)
+- [Auto DM without a keyword: AI intent matching for Instagram comments](https://superprofile.bio/auto-dm/use-cases/reply-without-keyword)
+- [Instagram comment moderation tool: auto-hide spam and links](https://superprofile.bio/auto-dm/use-cases/comment-moderation)
+- [Instagram brand collab DMs: spot paid deals fast](https://superprofile.bio/auto-dm/use-cases/brand-collab)
+- [Instagram Lead Qualifier: qualify DM enquiries with AI](https://superprofile.bio/auto-dm/use-cases/lead-qualifier)
+- [Instagram persistent DM menu, ice breakers and Story mention auto-reply](https://superprofile.bio/auto-dm/use-cases/instagram-dm-menu)
+- [How to reply to brand collaboration DMs on Instagram (templates)](https://superprofile.bio/guides/reply-to-brand-collaboration-dms)
+
+## AI assistants (MCP)
+- [SuperProfile MCP server](https://superprofile.bio/mcp): native remote MCP server at https://mcp.superprofile.bio/mcp (OAuth); not via Zapier
+- [Connect SuperProfile to Claude](https://superprofile.bio/mcp/claude) (listed at https://claude.ai/directory/superprofile)
+- [Connect SuperProfile to ChatGPT](https://superprofile.bio/mcp/chatgpt)
+- [Connect SuperProfile to Gemini (app, CLI, Antigravity)](https://superprofile.bio/mcp/gemini)
+- [Connect SuperProfile to Perplexity](https://superprofile.bio/mcp/perplexity)
+- [Connect SuperProfile to Muse by Meta](https://superprofile.bio/mcp/muse)
+- [Connect SuperProfile to Notion AI](https://superprofile.bio/mcp/notion)
+- [Connect SuperProfile to Claude Code](https://superprofile.bio/mcp/claude-code)
+- [Connect SuperProfile to OpenAI Codex](https://superprofile.bio/mcp/codex)
+- [Connect SuperProfile to Cursor](https://superprofile.bio/mcp/cursor)
+- [Connect SuperProfile to Windsurf](https://superprofile.bio/mcp/windsurf)
+- [Connect SuperProfile to VS Code and GitHub Copilot](https://superprofile.bio/mcp/vscode)
+- [All SuperProfile MCP tools](https://superprofile.bio/mcp/tools): every public tool by product, with the permission it needs (generated from the server registry)
+- [MCP FAQ](https://superprofile.bio/mcp/faq) and [developer reference](https://superprofile.bio/mcp/docs)
+
+## Guides
+- [Instagram DM automation: the complete guide](https://superprofile.bio/instagram-dm-automation)
+- [How to start a paid Telegram channel in India (UPI Autopay)](https://superprofile.bio/guides/paid-telegram-channel)
+- [How to sell digital products online in India](https://superprofile.bio/guides/sell-digital-products-india)
+- [What is a digital product: meaning, types and examples](https://superprofile.bio/guides/what-is-a-digital-product)
+- [Digital products to sell in India: 15 ideas](https://superprofile.bio/guides/digital-products-to-sell)
+- [Is passive income from digital products real in India?](https://superprofile.bio/guides/passive-income-digital-products-india)
+- [Payment link for creators in India: how it works](https://superprofile.bio/guides/payment-link-for-creators-india)
+- [Instagram carousel size: slide dimensions, slide count and seamless carousels](https://superprofile.bio/guides/instagram-carousel-size)
+- [How to sell Canva templates online in India](https://superprofile.bio/guides/sell-canva-templates)
+- [How to sell music online in India](https://superprofile.bio/guides/sell-music-online-india)
+- [How to sell online courses in India](https://superprofile.bio/guides/sell-courses-online-india)
+- [How to schedule Instagram posts, Reels and Stories](https://superprofile.bio/guides/schedule-instagram-posts)
+- [Instagram trial reels: eligibility, how to post and schedule](https://superprofile.bio/guides/instagram-trial-reels): who qualifies (a public professional account with 200 followers, per Instagram), reading results, sharing a trial reel with followers, and scheduling one ahead of time.
+- [DM full form on Instagram: what DM means](https://superprofile.bio/guides/dm-meaning-instagram): DM = Direct Message; where DMs are, how to send and check them, and phrases like DM for price and DM for collab.
+- [LinkedIn post size: image, carousel and video specs](https://superprofile.bio/guides/linkedin-post-size): LinkedIn's published image ratios (1200 x 628, 1200 x 1200, 720 x 900), PDF carousel and video limits.
+- [Instagram professional account: category and how to switch](https://superprofile.bio/guides/instagram-professional-account): Creator vs Business, choosing a category, switching to and from a professional account.
+- [Webinar meaning in English and Hindi](https://superprofile.bio/guides/webinar-meaning): what a webinar is (web + seminar, वेबिनार), how it works, webinar vs seminar vs meeting vs workshop, and free vs paid webinars for creators.
+- [How to write an Instagram bio as a creator](https://superprofile.bio/guides/instagram-bio): the 150-character limit, a four-line structure, sample bios for coaches, astrologers, artists and course creators, Hindi/Hinglish examples and common mistakes.
+- [Automate Instagram DMs with Claude or ChatGPT](https://superprofile.bio/mcp/instagram-auto-dm)
+- [Schedule Instagram posts with Claude or ChatGPT](https://superprofile.bio/mcp/instagram-scheduler)
+- [Instagram schedulers compared: SuperProfile, Later, Buffer, Meta Business Suite](https://superprofile.bio/compare/instagram-schedulers)
+- [SuperProfile vs ManyChat](https://superprofile.bio/compare/manychat), [vs Linktree](https://superprofile.bio/compare/linktree), [vs Topmate](https://superprofile.bio/compare/topmate), [vs Stan Store](https://superprofile.bio/compare/stan-store)
+- [All guides and comparisons](https://superprofile.bio/guides)
+
+## Markdown versions
+Every page above also has a plain Markdown version at the same address plus `.md`. For example:
+- [SuperProfile MCP server (Markdown)](https://superprofile.bio/mcp.md)
+- [Instagram DM automation guide (Markdown)](https://superprofile.bio/instagram-dm-automation.md)
+- [All products (Markdown)](https://superprofile.bio/products.md)
+- [Instagram Auto-DM (Markdown)](https://superprofile.bio/auto-dm.md)
+- [MCP FAQ (Markdown)](https://superprofile.bio/mcp/faq.md)
+
+## About
+- [About SuperProfile](https://superprofile.bio/about)
+- [SuperProfile is a Badged Meta Business Partner](https://superprofile.bio/verified-meta-business-partner): Badged (Meta's highest partner tier) in Messaging, Instagram Champion Award at Meta's WhatsApp Business Summit 2026, and how SuperProfile connects through Meta's official APIs. Markdown: https://superprofile.bio/verified-meta-business-partner.md
+
+## In the press
+- [Cosmofeed is now SuperProfile (press release, 7 February 2023)](https://superprofile.bio/announcement/cosmofeed-is-now-superprofile): Cosmofeed launched SuperProfile and took on its name; the legal entity, Cosmofeed Technologies Private Limited, is unchanged. Markdown: https://superprofile.bio/announcement/cosmofeed-is-now-superprofile.md
+- [The Economic Times: Cosmofeed launches SuperProfile](https://economictimes.indiatimes.com/tech/startups/creator-focused-startup-cosmofeed-launches-superprofile-for-micro-entrepreneurs/articleshow/97683865.cms)
+- [PR Newswire: Cosmofeed raises US$1.5M seed](https://www.prnewswire.com/in/news-releases/cosmofeed-raises-us-1-5-million-in-seed-round-led-by-growx-ventures-waveform-ventures-and-9-unicorns-868186757.html)
+
+## Social
+- [Instagram](https://www.instagram.com/superprofile.bio/)
+- [YouTube](https://www.youtube.com/c/Cosmofeed)
+- [X](https://x.com/cosmofeedapp)
+
+## Optional
+- [Blog](https://superprofile.bio/blog)
+- [Privacy policy](https://superprofile.bio/about/privacy-policy.html)
+- [Terms and conditions](https://superprofile.bio/about/terms-and-conditions.html)
+
+## Guides, comparisons and creator types (11 Oct 2026)
+- [Gumroad alternatives for India (2026)](https://superprofile.bio/compare/gumroad-alternatives-india)
+- [InviteMember alternatives and paid Telegram bots (India)](https://superprofile.bio/compare/invitemember-alternatives)
+- [Best LinkDM alternatives (2026)](https://superprofile.bio/compare/linkdm-alternatives)
+- [SuperProfile for every kind of creator](https://superprofile.bio/for-creators)
+- [Instagram auto DM kya hai aur kaise lagaye](https://superprofile.bio/guides/auto-dm-kya-hai)
+- [Free Instagram auto DM tools compared](https://superprofile.bio/guides/free-instagram-auto-dm)
+- [Instagram auto DM not working: causes and fixes](https://superprofile.bio/guides/instagram-auto-dm-not-working)
+- [Instagram DM limits: what Meta actually allows](https://superprofile.bio/guides/instagram-dm-limits)
+- [Instagram auto reply to comments and DMs](https://superprofile.bio/guides/instagram-auto-reply)
+- [What is Instagram automation and how to use it](https://superprofile.bio/guides/instagram-automation)
+- [Instagram Hidden Words list: spam words to copy](https://superprofile.bio/guides/instagram-hidden-words-list)
+- [Instagram Hidden Words not working: causes and fixes](https://superprofile.bio/guides/instagram-hidden-words-not-working)
+- [Instagram Collab post not working: causes and fixes](https://superprofile.bio/guides/instagram-collab-post-not-working)
+- [Schedule an Instagram post with Auto-DM armed](https://superprofile.bio/guides/schedule-instagram-post-with-auto-dm)
+- [Schedule Instagram posts from Claude or ChatGPT](https://superprofile.bio/guides/schedule-instagram-posts-from-claude-chatgpt): connect an AI assistant over MCP and schedule posts, carousels, Reels and Stories, with the permissions you grant.
+- [Platform for astrologers to sell consultations online](https://superprofile.bio/for-creators/astrologers)
+- [Platform for life, career and business coaches](https://superprofile.bio/for-creators/coaches)
+- [Sell online fitness coaching and workout plans](https://superprofile.bio/for-creators/fitness-coaches)
+- [Platform for teachers and tutors to sell courses and batches online](https://superprofile.bio/for-creators/educators)
+- [Sell courses, bookings and look-books as a makeup artist or stylist](https://superprofile.bio/for-creators/makeup-artists)
+- [Sell beats, lessons and a fan community as a musician](https://superprofile.bio/for-creators/musicians)
+- [Influencer rate card in India: how to build yours](https://superprofile.bio/guides/influencer-rate-card-india)
+- [Fake brand collaboration scams on Instagram: red flags](https://superprofile.bio/guides/fake-brand-collaboration-scams)
+
+## Instagram DM templates (11 Oct 2026)
+- [Abandoned cart DM template](https://superprofile.bio/guides/abandoned-cart-dm-template)
+- [Affiliate link DM template](https://superprofile.bio/guides/affiliate-link-dm-template)
+- [Comment to get link DM template](https://superprofile.bio/guides/comment-to-get-link-dm-template)
+- [Course launch DM template](https://superprofile.bio/guides/course-launch-dm-template)
+- [Follow to get link DM template](https://superprofile.bio/guides/follow-to-get-link-dm-template)
+- [Follow-up DM template](https://superprofile.bio/guides/follow-up-dm-template)
+- [Instagram DM templates](https://superprofile.bio/guides/instagram-dm-templates)
+- [Lead magnet DM template](https://superprofile.bio/guides/lead-magnet-dm-template)
+- [New follower welcome DM template](https://superprofile.bio/guides/new-follower-welcome-dm-template)
+- [Price DM template](https://superprofile.bio/guides/price-dm-template)
+- [Webinar invite DM template](https://superprofile.bio/guides/webinar-invite-dm-template)

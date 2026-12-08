@@ -1,0 +1,385 @@
+[
+  {
+    "file": "about.txt",
+    "url": "https://superprofile.bio/about",
+    "label": "creator_count_claim",
+    "count": 1,
+    "samples": [
+      "2 million creators"
+    ]
+  },
+  {
+    "file": "about.txt",
+    "url": "https://superprofile.bio/about",
+    "label": "fee_claim",
+    "count": 4,
+    "samples": [
+      "No platform fee",
+      "5% per sale",
+      "no platform fee"
+    ]
+  },
+  {
+    "file": "about.txt",
+    "url": "https://superprofile.bio/about",
+    "label": "price_point",
+    "count": 6,
+    "samples": [
+      "₹99",
+      "₹499",
+      "$4.99"
+    ]
+  },
+  {
+    "file": "about_privacy-policy.html.txt",
+    "url": "https://superprofile.bio/about/privacy-policy.html",
+    "label": "legal_typo",
+    "count": 5,
+    "samples": [
+      "Guragon",
+      "1995",
+      "Superpower",
+      "Lawes",
+      "Country of Sussex"
+    ]
+  },
+  {
+    "file": "about_privacy-policy.html.txt",
+    "url": "https://superprofile.bio/about/privacy-policy.html",
+    "label": "legacy_or_wrong_domain",
+    "count": 2,
+    "samples": [
+      "cosmofeed.com"
+    ]
+  },
+  {
+    "file": "about_terms-and-conditions.html.txt",
+    "url": "https://superprofile.bio/about/terms-and-conditions.html",
+    "label": "legal_typo",
+    "count": 3,
+    "samples": [
+      "Guragon",
+      "1995",
+      "Uou may"
+    ]
+  },
+  {
+    "file": "about_terms-and-conditions.html.txt",
+    "url": "https://superprofile.bio/about/terms-and-conditions.html",
+    "label": "legacy_or_wrong_domain",
+    "count": 6,
+    "samples": [
+      "cosmofeed.com",
+      "Superprofile.com",
+      "superprofile.com"
+    ]
+  },
+  {
+    "file": "compare_linkdm-alternatives.txt",
+    "url": "https://superprofile.bio/compare/linkdm-alternatives",
+    "label": "broken_link_fragment",
+    "count": 3,
+    "samples": [
+      "com/pricing\" rel="
+    ]
+  },
+  {
+    "file": "compare_linkdm-alternatives.txt",
+    "url": "https://superprofile.bio/compare/linkdm-alternatives",
+    "label": "leaked_rel_nofollow",
+    "count": 4,
+    "samples": [
+      "rel=\"nofollow\">"
+    ]
+  },
+  {
+    "file": "compare_manychat-alternatives.txt",
+    "url": "https://superprofile.bio/compare/manychat-alternatives",
+    "label": "fee_claim",
+    "count": 1,
+    "samples": [
+      "5% + GST"
+    ]
+  },
+  {
+    "file": "compare_manychat-alternatives.txt",
+    "url": "https://superprofile.bio/compare/manychat-alternatives",
+    "label": "price_point",
+    "count": 7,
+    "samples": [
+      "$4.99",
+      "₹99",
+      "₹499"
+    ]
+  },
+  {
+    "file": "guides_price-dm-template.txt",
+    "url": "https://superprofile.bio/guides/price-dm-template",
+    "label": "price_point",
+    "count": 1,
+    "samples": [
+      "₹99"
+    ]
+  },
+  {
+    "file": "guides_what-is-a-digital-product.txt",
+    "url": "https://superprofile.bio/guides/what-is-a-digital-product",
+    "label": "price_point",
+    "count": 2,
+    "samples": [
+      "₹99",
+      "₹499"
+    ]
+  },
+  {
+    "file": "in.txt",
+    "url": "https://superprofile.bio/in",
+    "label": "creator_count_claim",
+    "count": 4,
+    "samples": [
+      "500,000+ creators"
+    ]
+  },
+  {
+    "file": "in.txt",
+    "url": "https://superprofile.bio/in",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹99"
+    ]
+  },
+  {
+    "file": "in_auto-dm.txt",
+    "url": "https://superprofile.bio/in/auto-dm",
+    "label": "mockup_placeholder",
+    "count": 5,
+    "samples": [
+      "This is a text reply"
+    ]
+  },
+  {
+    "file": "in_auto-dm.txt",
+    "url": "https://superprofile.bio/in/auto-dm",
+    "label": "creator_count_claim",
+    "count": 4,
+    "samples": [
+      "100,000+ Creators",
+      "500,000+ creators"
+    ]
+  },
+  {
+    "file": "in_auto-dm.txt",
+    "url": "https://superprofile.bio/in/auto-dm",
+    "label": "price_point",
+    "count": 1,
+    "samples": [
+      "$29/mo"
+    ]
+  },
+  {
+    "file": "in_pricing.txt",
+    "url": "https://superprofile.bio/in/pricing",
+    "label": "repeated_hello_placeholder",
+    "count": 1,
+    "samples": [
+      "Hello 1 Keyword Compare our plans Hello Unlimited Unlimited 10 free responses 100/mo Recording Hello Collaboration Hello Support Hello Compare our plans Hello Unlimited Compare our plans Hello Unlimited Unlimited Unlimited Recording Hello Collaboration Hello Support Hello Compare our plans Hello Unlimited Compare our plans Hello Unlimited Unlimited Unlimited Recording Hello Collaboration Hello Support Hello"
+    ]
+  },
+  {
+    "file": "in_pricing.txt",
+    "url": "https://superprofile.bio/in/pricing",
+    "label": "price_point",
+    "count": 8,
+    "samples": [
+      "₹99",
+      "₹499"
+    ]
+  },
+  {
+    "file": "mcp.txt",
+    "url": "https://superprofile.bio/mcp",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_chatgpt.txt",
+    "url": "https://superprofile.bio/mcp/chatgpt",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_claude-code.txt",
+    "url": "https://superprofile.bio/mcp/claude-code",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_claude.txt",
+    "url": "https://superprofile.bio/mcp/claude",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_codex.txt",
+    "url": "https://superprofile.bio/mcp/codex",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_creator-commerce.txt",
+    "url": "https://superprofile.bio/mcp/creator-commerce",
+    "label": "price_point",
+    "count": 2,
+    "samples": [
+      "₹499"
+    ]
+  },
+  {
+    "file": "mcp_cursor.txt",
+    "url": "https://superprofile.bio/mcp/cursor",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_gemini.txt",
+    "url": "https://superprofile.bio/mcp/gemini",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_muse.txt",
+    "url": "https://superprofile.bio/mcp/muse",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_notion.txt",
+    "url": "https://superprofile.bio/mcp/notion",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_perplexity.txt",
+    "url": "https://superprofile.bio/mcp/perplexity",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_tools.txt",
+    "url": "https://superprofile.bio/mcp/tools",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_vscode.txt",
+    "url": "https://superprofile.bio/mcp/vscode",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "mcp_windsurf.txt",
+    "url": "https://superprofile.bio/mcp/windsurf",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹499",
+      "₹99"
+    ]
+  },
+  {
+    "file": "pricing.txt",
+    "url": "https://superprofile.bio/pricing",
+    "label": "repeated_hello_placeholder",
+    "count": 1,
+    "samples": [
+      "Hello 1 Keyword Compare our plans Hello Unlimited Unlimited 10 free responses 100/mo Recording Hello Collaboration Hello Support Hello Compare our plans Hello Unlimited Compare our plans Hello Unlimited Unlimited Unlimited Recording Hello Collaboration Hello Support Hello Compare our plans Hello Unlimited Compare our plans Hello Unlimited Unlimited Unlimited Recording Hello Collaboration Hello Support Hello Instagram AutoDMs Post & Reels Automation Text + Button messages Voice messages Image and video messages Story Auto-Reply IG Live Auto-Reply Direct Message Auto-Reply Follower Growth Tool Collect email to send DM Follow-up messages Trigger on Any Comment Trigger on All Posts and Next Post Custom Keyword triggers Lead Magnets Number of Forms Number of Questions Number of Responses Email Automation Remove SuperProfile Branding Monetization Apps Sell Digital Products Offer 1:1 Coaching Launch Courses Host Online Webinars Launch Telegram Community Launch Discord Community Third-party Integrations Zapier Kit MailChimp Support and services Custom Landing Pages Dedicated Growth Manager Dedicated Ads Manager Dedicated WhatsApp Support Hello 1 Keyword Hello Unlimited Unlimited 100/mo Hello Hello Hello Hello Unlimited Hello Unlimited Unlimited Unlimited Hello Hello Hello Hello Unlimited Hello Unlimited Unlimited Unlimited Hello Hello Hello"
+    ]
+  },
+  {
+    "file": "pricing.txt",
+    "url": "https://superprofile.bio/pricing",
+    "label": "fee_claim",
+    "count": 6,
+    "samples": [
+      "0% Commission",
+      "No platform fee"
+    ]
+  },
+  {
+    "file": "pricing.txt",
+    "url": "https://superprofile.bio/pricing",
+    "label": "price_point",
+    "count": 16,
+    "samples": [
+      "$4.99",
+      "$29/mo"
+    ]
+  },
+  {
+    "file": "root.txt",
+    "url": "https://superprofile.bio/",
+    "label": "creator_count_claim",
+    "count": 4,
+    "samples": [
+      "500,000+ creators"
+    ]
+  },
+  {
+    "file": "root.txt",
+    "url": "https://superprofile.bio/",
+    "label": "price_point",
+    "count": 3,
+    "samples": [
+      "₹99"
+    ]
+  }
+]
