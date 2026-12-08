@@ -1,0 +1,40 @@
+/* src/app/globals.css — Tailwind CSS v4 CSS-first tokens */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
+
+  --color-background: oklch(100% 0 0);
+  --color-surface-subtle: oklch(98.2% 0.002 247);
+  --color-surface-warm: oklch(96.8% 0.018 48);
+  --color-surface-dark: oklch(14.5% 0 0);
+  --color-foreground: oklch(12.2% 0.032 272);
+  --color-muted-foreground: oklch(44% 0.015 264);
+
+  --color-primary: oklch(49.5% 0.24 264);
+  --color-primary-hover: oklch(44.5% 0.24 264);
+  --color-primary-foreground: oklch(100% 0 0);
+
+  --color-verified: oklch(59% 0.145 162);
+  --color-verified-surface: oklch(95.5% 0.03 162);
+
+  --color-border: oklch(91.5% 0.006 264);
+  --color-nav-pill: oklch(95.5% 0.003 247);
+
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
