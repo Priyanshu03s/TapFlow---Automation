@@ -5,8 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   BarChart3,
+  Bot,
   LayoutGrid,
   LogOut,
+  MessageSquare,
   Receipt,
   Store,
   Wallet,
@@ -35,6 +37,8 @@ const ROLE_BADGE_STYLES: Record<string, string> = {
 const DASHBOARD_NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/dashboard/storefront", label: "Storefront Studio", icon: Store },
+  { href: "/dashboard/automations", label: "Automations", icon: Bot },
+  { href: "/dashboard/channels", label: "Channels", icon: MessageSquare },
   { href: "/dashboard/orders", label: "Orders & Splits", icon: Receipt },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/payments", label: "Payments", icon: Wallet },

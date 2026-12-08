@@ -46,6 +46,13 @@ export default async function DashboardOverviewPage() {
             </Link>
 
             <Link
+              href="/dashboard/automations"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            >
+              <span>AutoDM Studio</span>
+            </Link>
+
+            <Link
               href={`/@${state.activeWorkspace.handle}`}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-subtle"
             >

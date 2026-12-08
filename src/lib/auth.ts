@@ -36,6 +36,12 @@ export function createAuth(db: TapFlowDb, env: TapFlowEnv = loadEnvConfig()) {
       storage: "database",
       window: 60,
       max: 60,
+      customRules: {
+        "/sign-up/email": {
+          window: 60,
+          max: 10,
+        },
+      },
     },
     advanced: {
       useSecureCookies: env.useSecureCookies,

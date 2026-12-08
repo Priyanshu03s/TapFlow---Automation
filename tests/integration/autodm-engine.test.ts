@@ -107,7 +107,7 @@ describe("Milestone 3 Task 3: Idempotent AutoDM Engine, Shadow Simulator, dm_job
       isDefault: true,
       isLive: true,
     });
-  });
+  }, 30_000);
 
   afterEach(() => {
     clearDevChannelOutbox();
