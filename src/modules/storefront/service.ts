@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { TapFlowDb } from "@/db";
 import { session } from "@/db/auth-schema";
 import { automationFlows, products, workspaces } from "@/db/schema";
+import { isUniqueConstraintViolation, UserFacingError } from "@/lib/errors";
 import {
   createWorkspaceForUser,
   listWorkspacesForUser,
@@ -13,6 +14,10 @@ import {
 import { isReservedHandle, normalizeHandle } from "@/modules/workspaces/reserved-handles";
 import { buildStarterStoreDraft } from "./prompt-to-store";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
+
+export { UserFacingError } from "@/lib/errors";
+
+const FREE_OWNED_WORKSPACE_CAP = 5;
 
 const PRODUCT_KINDS = [
   "digital",
@@ -160,10 +165,10 @@ async function resolveAvailableHandle(
   if (explicit) {
     const normalized = normalizeHandle(explicit);
     if (isReservedHandle(normalized)) {
-      throw new Error(`Handle "${normalized}" is invalid or reserved`);
+      throw new UserFacingError(`Handle "${normalized}" is invalid or reserved`);
     }
     if (await isHandleTaken(db, normalized)) {
-      throw new Error(`Handle "@${normalized}" is already claimed`);
+      throw new UserFacingError("That handle is already taken — please choose another.");
     }
     return normalized;
   }
@@ -218,7 +223,7 @@ async function listWorkspaceProducts(
     .select(PRODUCT_COLUMNS)
     .from(products)
     .where(eq(products.workspaceId, workspaceId))
-    .orderBy(asc(products.sortOrder), asc(products.createdAt));
+    .orderBy(asc(products.sortOrder), asc(products.createdAt), asc(products.id));
 }
 
 async function fetchWorkspaceProjection(
@@ -232,7 +237,7 @@ async function fetchWorkspaceProjection(
     .limit(1);
 
   if (!ws) {
-    throw new Error("Workspace not found");
+    throw new UserFacingError("Workspace not found");
   }
   return ws;
 }
@@ -249,7 +254,7 @@ async function fetchProductProjection(
     .limit(1);
 
   if (!product) {
-    throw new Error("Product not found in workspace");
+    throw new UserFacingError("Product not found in workspace");
   }
   return product;
 }
@@ -264,15 +269,50 @@ export async function createStarterWorkspace(
   rawInput: z.input<typeof CreateStarterWorkspaceSchema>
 ) {
   const input = CreateStarterWorkspaceSchema.parse(rawInput);
+  const ownedWorkspaces = await db
+    .select({ id: workspaces.id, planTier: workspaces.planTier })
+    .from(workspaces)
+    .where(eq(workspaces.ownerUserId, userId));
+
+  const hasAgencyPlan = ownedWorkspaces.some((ws) => ws.planTier === "agency");
+  if (!hasAgencyPlan && ownedWorkspaces.length >= FREE_OWNED_WORKSPACE_CAP) {
+    throw new UserFacingError(
+      `Workspace limit reached: free accounts can own up to ${FREE_OWNED_WORKSPACE_CAP} workspaces.`
+    );
+  }
+
   const displayName = input.displayName?.trim() || "Creator";
+  const hasExplicitHandle = Boolean(input.handle?.trim());
   const handle = await resolveAvailableHandle(db, input.handle, displayName);
 
-  const workspace = await createWorkspaceForUser(db, {
-    userId,
-    handle,
-    displayName,
-    currencyDefault: input.currencyDefault ?? "INR",
-  });
+  let workspace: Awaited<ReturnType<typeof createWorkspaceForUser>>;
+  try {
+    workspace = await createWorkspaceForUser(db, {
+      userId,
+      handle,
+      displayName,
+      currencyDefault: input.currencyDefault ?? "INR",
+    });
+  } catch (error) {
+    const isDupHandle =
+      isUniqueConstraintViolation(error, "workspaces_handle_lower_idx") ||
+      (error instanceof UserFacingError &&
+        error.message === "That handle is already taken — please choose another.");
+
+    if (isDupHandle && !hasExplicitHandle) {
+      const retryHandle = `creator-${nanoid(8).toLowerCase().replace(/[^a-z0-9]/g, "0")}`;
+      workspace = await createWorkspaceForUser(db, {
+        userId,
+        handle: retryHandle,
+        displayName,
+        currencyDefault: input.currencyDefault ?? "INR",
+      });
+    } else if (isUniqueConstraintViolation(error, "workspaces_handle_lower_idx")) {
+      throw new UserFacingError("That handle is already taken — please choose another.");
+    } else {
+      throw error;
+    }
+  }
 
   if (input.sessionId) {
     await db
@@ -308,7 +348,15 @@ export async function generateStarterStore(
     currency,
   });
 
+  const existingProducts = await listWorkspaceProducts(db, workspaceId);
+  const existingBySlug = new Map(existingProducts.map((item) => [item.slug, item]));
+  let nextSortOrder =
+    existingProducts.reduce((max, item) => Math.max(max, item.sortOrder), -1) + 1;
+
   for (const offer of draft.offers) {
+    const existingOffer = existingBySlug.get(offer.slug);
+    const assignedSortOrder = existingOffer ? existingOffer.sortOrder : nextSortOrder++;
+
     await db
       .insert(products)
       .values({
@@ -321,7 +369,7 @@ export async function generateStarterStore(
         priceMinor: offer.priceMinor,
         currency: offer.currency,
         status: "published",
-        sortOrder: offer.sortOrder,
+        sortOrder: assignedSortOrder,
       })
       .onConflictDoUpdate({
         target: [products.workspaceId, products.slug],
@@ -332,7 +380,7 @@ export async function generateStarterStore(
           priceMinor: offer.priceMinor,
           currency: offer.currency,
           status: "published",
-          sortOrder: offer.sortOrder,
+          sortOrder: assignedSortOrder,
         },
       });
   }
@@ -503,14 +551,14 @@ export async function reorderProduct(
 ) {
   await requireWorkspaceRole(db, userId, workspaceId, "editor");
   if (direction !== "up" && direction !== "down") {
-    throw new Error("Invalid reorder direction");
+    throw new UserFacingError("Invalid reorder direction");
   }
   const ws = await fetchWorkspaceProjection(db, workspaceId);
 
   const ordered = await listWorkspaceProducts(db, workspaceId);
   const index = ordered.findIndex((item) => item.id === productId);
   if (index === -1) {
-    throw new Error("Product not found in workspace");
+    throw new UserFacingError("Product not found in workspace");
   }
 
   const targetIndex = direction === "up" ? index - 1 : index + 1;
@@ -613,7 +661,7 @@ export async function exportWorkspaceJson(db: TapFlowDb, userId: string, workspa
     .limit(1);
 
   if (!ws) {
-    throw new Error("Workspace not found");
+    throw new UserFacingError("Workspace not found");
   }
 
   const workspaceProducts = await listWorkspaceProducts(db, workspaceId);

@@ -13,7 +13,7 @@ import {
   Sparkles,
   Wand2,
 } from "lucide-react";
-import { FormEvent, useEffect, useId, useState } from "react";
+import { FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { formatMinorCurrency } from "@/lib/pricing";
 import {
@@ -112,6 +112,10 @@ export function StorefrontBuilder({
   const [workspace, setWorkspace] = useState<DashboardWorkspace>(initialWorkspace);
   const [products, setProducts] = useState<DashboardProduct[]>(initialProducts);
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
+  const [isMobile, setIsMobile] = useState(false);
+
+  const editorTabRef = useRef<HTMLButtonElement>(null);
+  const previewTabRef = useRef<HTMLButtonElement>(null);
 
   const [niche, setNiche] = useState<string>("fitness");
   const [displayNameInput, setDisplayNameInput] = useState(initialWorkspace.displayName);
@@ -134,6 +138,35 @@ export function StorefrontBuilder({
     setDisplayNameInput(initialWorkspace.displayName);
     setBioInput(initialWorkspace.bio);
   }, [initialWorkspace, initialProducts]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncViewport = () => setIsMobile(mediaQuery.matches);
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+    return () => mediaQuery.removeEventListener("change", syncViewport);
+  }, []);
+
+  function handleTabListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const nextTab = mobileTab === "editor" ? "preview" : "editor";
+      setMobileTab(nextTab);
+      if (nextTab === "editor") {
+        editorTabRef.current?.focus();
+      } else {
+        previewTabRef.current?.focus();
+      }
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setMobileTab("editor");
+      editorTabRef.current?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setMobileTab("preview");
+      previewTabRef.current?.focus();
+    }
+  }
 
   const publishedProducts = products.filter((item) => item.status === "published");
   const currentPresetMeta =
@@ -378,12 +411,15 @@ export function StorefrontBuilder({
       <div
         role="tablist"
         aria-label="Storefront studio view"
+        onKeyDown={handleTabListKeyDown}
         className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-background p-1 md:hidden"
       >
         <button
+          ref={editorTabRef}
           id={`${studioTabId}-editor-tab`}
           type="button"
           role="tab"
+          tabIndex={mobileTab === "editor" ? 0 : -1}
           aria-selected={mobileTab === "editor"}
           aria-controls={`${studioTabId}-editor-panel`}
           onClick={() => setMobileTab("editor")}
@@ -398,9 +434,11 @@ export function StorefrontBuilder({
         </button>
 
         <button
+          ref={previewTabRef}
           id={`${studioTabId}-preview-tab`}
           type="button"
           role="tab"
+          tabIndex={mobileTab === "preview" ? 0 : -1}
           aria-selected={mobileTab === "preview"}
           aria-controls={`${studioTabId}-preview-panel`}
           onClick={() => setMobileTab("preview")}
@@ -418,8 +456,8 @@ export function StorefrontBuilder({
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start">
         <div
           id={`${studioTabId}-editor-panel`}
-          role="tabpanel"
-          aria-labelledby={`${studioTabId}-editor-tab`}
+          role={isMobile ? "tabpanel" : undefined}
+          aria-labelledby={isMobile ? `${studioTabId}-editor-tab` : undefined}
           className={mobileTab === "editor" ? "min-w-0 space-y-6" : "hidden min-w-0 space-y-6 md:block"}
         >
           <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
@@ -833,8 +871,8 @@ export function StorefrontBuilder({
 
         <div
           id={`${studioTabId}-preview-panel`}
-          role="tabpanel"
-          aria-labelledby={`${studioTabId}-preview-tab`}
+          role={isMobile ? "tabpanel" : undefined}
+          aria-labelledby={isMobile ? `${studioTabId}-preview-tab` : undefined}
           className={mobileTab === "preview" ? "min-w-0" : "hidden min-w-0 md:block"}
         >
           <aside aria-label="Live storefront mobile preview">

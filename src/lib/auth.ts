@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { applyCoreSqlConstraints, createDb, type TapFlowDb } from "@/db";
+import { getInitializedDb, type TapFlowDb } from "@/db";
 import * as authSchema from "@/db/auth-schema";
 import { loadEnvConfig, type TapFlowEnv } from "@/lib/env";
 
@@ -55,10 +55,7 @@ export async function getAuth(): Promise<TapFlowAuth> {
   if (!cachedAuthPromise) {
     cachedAuthPromise = (async () => {
       const env = loadEnvConfig();
-      const db = await createDb();
-      if (env.dbDriver === "pglite") {
-        await applyCoreSqlConstraints(db);
-      }
+      const db = await getInitializedDb();
       return createAuth(db, env);
     })().catch((error) => {
       cachedAuthPromise = null;

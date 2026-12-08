@@ -66,7 +66,10 @@ interface NicheTemplate {
 
 const NICHE_MATCHERS: Array<{ key: NicheKey; pattern: RegExp }> = [
   { key: "tech", pattern: /\b(tech|code|coding|dev|developer|software|saas|ai|indie|design)\b/i },
-  { key: "finance", pattern: /\b(finance|invest|investing|stock|stocks|tax|money|wealth|trading)\b/i },
+  {
+    key: "finance",
+    pattern: /\bfinanc|\b(fintech|invest|investing|stock|stocks|tax|money|wealth|trading)\b/i,
+  },
   { key: "fitness", pattern: /\b(fitness|gym|yoga|workout|nutrition|health|strength|coach)\b/i },
 ];
 

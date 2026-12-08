@@ -11,9 +11,14 @@ import { createStarterWorkspaceAction } from "@/modules/storefront/actions";
 interface SignupFormProps {
   initialHandle?: string;
   initialPlan?: string;
+  initialCurrency?: "INR" | "USD";
 }
 
-export function SignupForm({ initialHandle = "", initialPlan }: SignupFormProps) {
+export function SignupForm({
+  initialHandle = "",
+  initialPlan,
+  initialCurrency,
+}: SignupFormProps) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [handle, setHandle] = useState(initialHandle);
@@ -68,6 +73,7 @@ export function SignupForm({ initialHandle = "", initialPlan }: SignupFormProps)
       const workspaceRes = await createStarterWorkspaceAction({
         handle: trimmedHandle,
         displayName: trimmedName,
+        ...(initialCurrency ? { currencyDefault: initialCurrency } : {}),
       });
 
       if (!workspaceRes.ok) {
@@ -91,10 +97,14 @@ export function SignupForm({ initialHandle = "", initialPlan }: SignupFormProps)
   return (
     <div className="rounded-3xl border border-border bg-background p-6 shadow-xs sm:p-8">
       <form onSubmit={handleSubmit} className="space-y-4">
-        {initialPlan ? (
+        {initialPlan || initialCurrency ? (
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-verified" aria-hidden="true" />
-            <span>Selected plan: {initialPlan.toUpperCase()} (0% platform fee)</span>
+            <span>
+              {initialPlan
+                ? `Selected plan: ${initialPlan.toUpperCase()}${initialCurrency ? ` · ${initialCurrency}` : ""} (0% platform fee)`
+                : `Default currency: ${initialCurrency} (0% platform fee)`}
+            </span>
           </div>
         ) : null}
 

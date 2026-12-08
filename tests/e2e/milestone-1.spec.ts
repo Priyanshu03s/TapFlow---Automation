@@ -32,7 +32,10 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     const errors = attachErrorCollector(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.goto("/");
+    const homeResponse = await page.goto("/");
+    expect(homeResponse?.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(homeResponse?.headers()["x-frame-options"]).toBe("DENY");
+    expect(homeResponse?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await assertPageHealth(page);
 
     await page.goto("/pricing");
@@ -65,6 +68,7 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     await assertPageHealth(page);
 
     await expect(page.getByTestId("active-workspace-role")).toHaveText("owner");
+    await expect(page.locator('[role="tabpanel"]')).toHaveCount(0);
 
     // 3. Prompt-to-Store: Generate Starter Store
     await page.getByLabel("Creator niche").selectOption("fitness");
@@ -155,7 +159,7 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     expect(errors).toEqual([]);
   });
 
-  test("mobile 390x844: auth guard, responsive forms, studio edit/preview tabs & live storefront", async ({
+  test("mobile 390x844: auth guard, pricing currency -> signup, keyboard tabs & live storefront (standalone)", async ({
     page,
   }) => {
     const errors = attachErrorCollector(page);
@@ -169,35 +173,68 @@ test.describe("TapFlow Milestone 1 End-to-End", () => {
     await page.goto("/");
     await assertPageHealth(page);
 
+    // Pricing -> USD -> Signup propagation
     await page.goto("/pricing");
     await assertPageHealth(page);
+    await page.getByRole("button", { name: "USD $" }).click();
+    await page.getByRole("link", { name: "Start Free" }).click();
+    await page.waitForURL("**/signup?plan=starter&currency=USD&billing=annual");
+    await assertPageHealth(page);
+    await expect(page.getByText("Selected plan: STARTER · USD (0% platform fee)")).toBeVisible();
 
     await page.goto("/signup?handle=mobilecheck");
     await assertPageHealth(page);
     await expect(page.getByLabel("Storefront handle")).toHaveValue("mobilecheck");
 
-    // Sign in and verify mobile Builder Controls / Live Preview tabs
-    await page.goto("/signin");
-    await page.getByLabel("Email address").fill("e2ecreator@example.com");
+    // Standalone signup for mobile test with USD currency propagation
+    await page.goto("/signup?plan=starter&currency=USD");
+    await page.getByLabel("Full name").fill("Mobile Creator");
+    await page.getByLabel("Storefront handle").fill("e2emobile");
+    await page.getByLabel("Email address").fill("e2emobile@example.com");
     await page.getByLabel("Password", { exact: true }).fill("StrongPassword123!");
-    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.getByRole("button", { name: /Create Account & Launch Store/i }).click();
     await page.waitForURL("**/dashboard/storefront");
     await assertPageHealth(page);
 
+    // Verify USD currency propagated into created workspace
+    const mobileJsonPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export Workspace JSON" }).click();
+    const mobileJsonDownload = await mobileJsonPromise;
+    const mobileJsonPath = await mobileJsonDownload.path();
+    expect(mobileJsonPath).toBeTruthy();
+    const mobileExported = JSON.parse(fs.readFileSync(mobileJsonPath!, "utf-8"));
+    expect(mobileExported.workspace.handle).toBe("e2emobile");
+    expect(mobileExported.workspace.currencyDefault).toBe("USD");
+
+    // Verify mobile tabpanel ARIA + ArrowRight / ArrowLeft keyboard switching
+    await expect(page.locator('[role="tabpanel"]')).toHaveCount(2);
+    const editorTab = page.getByRole("tab", { name: "Builder Controls" });
     const previewTab = page.getByRole("tab", { name: "Live Preview" });
+    await expect(editorTab).toBeVisible();
     await expect(previewTab).toBeVisible();
-    await previewTab.click();
+    await expect(editorTab).toHaveAttribute("aria-selected", "true");
+
+    await editorTab.focus();
+    await page.keyboard.press("ArrowRight");
     await expect(previewTab).toHaveAttribute("aria-selected", "true");
+    await expect(previewTab).toBeFocused();
     await expect(
       page
         .locator("aside[aria-label='Live storefront mobile preview']")
-        .getByRole("heading", { level: 2, name: "E2E Creator" })
+        .getByRole("heading", { level: 2, name: "Mobile Creator" })
     ).toBeVisible();
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(editorTab).toHaveAttribute("aria-selected", "true");
+    await expect(editorTab).toBeFocused();
+
+    await previewTab.click();
+    await expect(previewTab).toHaveAttribute("aria-selected", "true");
     await assertPageHealth(page);
 
-    await page.goto("/@e2ecreator");
+    await page.goto("/@e2emobile");
     await assertPageHealth(page);
-    await expect(page.getByRole("heading", { name: "E2E Creator" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mobile Creator" })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

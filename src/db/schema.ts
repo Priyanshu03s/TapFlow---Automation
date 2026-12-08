@@ -57,7 +57,10 @@ export const workspaceMembers = pgTable(
     invitedBy: text("invited_by"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("workspace_members_ws_user_idx").on(t.workspaceId, t.userId)]
+  (t) => [
+    uniqueIndex("workspace_members_ws_user_idx").on(t.workspaceId, t.userId),
+    index("workspace_members_user_idx").on(t.userId),
+  ]
 );
 
 export const paymentRails = pgTable(
@@ -228,23 +231,27 @@ export const channelConnections = pgTable("channel_connections", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const automationFlows = pgTable("automation_flows", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  channelScope: text("channel_scope").notNull(), // whatsapp | instagram | messenger | telegram | omnichannel
-  triggerType: text("trigger_type").notNull(),
-  triggerRulesJson: jsonb("trigger_rules_json")
-    .$type<{ keywords: string[]; fuzzyHinglish: boolean }>()
-    .notNull()
-    .default({ keywords: [], fuzzyHinglish: true }),
-  draftStepsJson: jsonb("draft_steps_json").$type<Array<Record<string, unknown>>>().notNull().default([]),
-  liveStepsJson: jsonb("live_steps_json").$type<Array<Record<string, unknown>>>(),
-  status: text("status").notNull().default("draft"), // draft | live | paused
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+export const automationFlows = pgTable(
+  "automation_flows",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    channelScope: text("channel_scope").notNull(), // whatsapp | instagram | messenger | telegram | omnichannel
+    triggerType: text("trigger_type").notNull(),
+    triggerRulesJson: jsonb("trigger_rules_json")
+      .$type<{ keywords: string[]; fuzzyHinglish: boolean }>()
+      .notNull()
+      .default({ keywords: [], fuzzyHinglish: true }),
+    draftStepsJson: jsonb("draft_steps_json").$type<Array<Record<string, unknown>>>().notNull().default([]),
+    liveStepsJson: jsonb("live_steps_json").$type<Array<Record<string, unknown>>>(),
+    status: text("status").notNull().default("draft"), // draft | live | paused
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("automation_flows_ws_status_idx").on(t.workspaceId, t.status)]
+);
 
 export const automationRuns = pgTable(
   "automation_runs",

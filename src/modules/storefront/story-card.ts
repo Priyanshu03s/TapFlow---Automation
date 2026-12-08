@@ -26,44 +26,51 @@ function sanitizeAccentHex(accentHex?: string): string {
   return SAFE_HEX_COLOR_RE.test(trimmed) ? trimmed : DEFAULT_ACCENT_HEX;
 }
 
+function truncateWithEllipsis(value: string, maxChars: number): string {
+  if (value.length <= maxChars) return value;
+  if (maxChars <= 3) return value.slice(0, maxChars);
+  return `${value.slice(0, maxChars - 3).trimEnd()}...`;
+}
+
 function normalizeHandleDisplay(rawHandle: string): string {
   const trimmed = rawHandle.trim();
   if (!trimmed) return "@creator";
-  return trimmed.startsWith("@") ? trimmed : `@${trimmed}`;
+  const withAt = trimmed.startsWith("@") ? trimmed : `@${trimmed}`;
+  return truncateWithEllipsis(withAt, 30);
+}
+
+function splitOversizedWord(word: string, maxCharsPerLine: number): string[] {
+  if (word.length <= maxCharsPerLine) return [word];
+  const chunks: string[] = [];
+  for (let i = 0; i < word.length; i += maxCharsPerLine) {
+    chunks.push(word.slice(i, i + maxCharsPerLine));
+  }
+  return chunks;
 }
 
 function wrapTitleLines(rawTitle: string, maxCharsPerLine = 22, maxLines = 3): string[] {
-  const words = rawTitle.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return ["Featured Offer"];
+  const rawWords = rawTitle.trim().split(/\s+/).filter(Boolean);
+  if (rawWords.length === 0) return ["Featured Offer"];
 
+  const words = rawWords.flatMap((word) => splitOversizedWord(word, maxCharsPerLine));
   const lines: string[] = [];
-  let current = "";
+  let index = 0;
 
-  for (const word of words) {
-    if (!current) {
-      current = word;
-      continue;
+  while (index < words.length && lines.length < maxLines - 1) {
+    let current = words[index];
+    index++;
+    while (index < words.length && current.length + 1 + words[index].length <= maxCharsPerLine) {
+      current = `${current} ${words[index]}`;
+      index++;
     }
-    if (current.length + 1 + word.length <= maxCharsPerLine) {
-      current = `${current} ${word}`;
-    } else {
-      lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) {
-        break;
-      }
-    }
-  }
-
-  const consumedWordCount = lines.reduce((sum, l) => sum + l.split(/\s+/).length, 0);
-  const remainingWords = words.slice(consumedWordCount);
-  if (remainingWords.length > 0) {
-    lines.push(remainingWords.join(" "));
-  } else if (current && lines.length < maxLines) {
     lines.push(current);
   }
 
-  return lines.slice(0, maxLines);
+  if (index < words.length) {
+    lines.push(truncateWithEllipsis(words.slice(index).join(" "), maxCharsPerLine));
+  }
+
+  return lines;
 }
 
 /**

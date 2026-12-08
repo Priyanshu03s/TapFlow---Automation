@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createDb, applyCoreSqlConstraints } from "@/db";
+import { createDb, applyCoreSqlConstraints, getInitializedDb } from "@/db";
 import { user, session, account, verification, rateLimit } from "@/db/auth-schema";
 import {
   workspaces,
@@ -239,5 +239,40 @@ describe("Database constraints (Section 1 invariants)", () => {
 
   it("throws when neon driver is requested without a connection string", async () => {
     await expect(createDb({ driver: "neon" })).rejects.toThrow(/DATABASE_URL/);
+  });
+
+  it("creates secondary indexes on workspace_members(user_id) and automation_flows(workspace_id, status)", async () => {
+    const result = await db.execute<{ indexname: string }>(
+      sql`SELECT indexname FROM pg_indexes WHERE tablename IN ('workspace_members', 'automation_flows')`
+    );
+    const indexNames = result.rows.map((r) => r.indexname);
+    expect(indexNames).toContain("workspace_members_user_idx");
+    expect(indexNames).toContain("automation_flows_ws_status_idx");
+  });
+
+  it("deduplicates concurrent cold-start getInitializedDb() calls per dataDir", async () => {
+    const prevDir = process.env.PGLITE_DATA_DIR;
+    process.env.PGLITE_DATA_DIR = `memory://tapflow-cold-start-${Date.now()}`;
+    try {
+      const [db1, db2, db3] = await Promise.all([
+        getInitializedDb(),
+        getInitializedDb(),
+        getInitializedDb(),
+      ]);
+      expect(db1).toBeDefined();
+      expect(db2).toBeDefined();
+      expect(db3).toBeDefined();
+
+      const globalState = globalThis as typeof globalThis & {
+        __tapflowInitPromises?: Map<string, Promise<void>>;
+      };
+      expect(globalState.__tapflowInitPromises?.has(process.env.PGLITE_DATA_DIR)).toBe(true);
+    } finally {
+      if (prevDir === undefined) {
+        delete process.env.PGLITE_DATA_DIR;
+      } else {
+        process.env.PGLITE_DATA_DIR = prevDir;
+      }
+    }
   });
 });

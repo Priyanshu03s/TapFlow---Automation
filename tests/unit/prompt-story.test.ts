@@ -47,6 +47,20 @@ describe("Prompt-to-Store & Story Promo Card", () => {
     expect(financeDraft.niche).toBe("finance");
     expect(financeDraft.offers).toHaveLength(3);
 
+    const financialCoachDraft = buildStarterStoreDraft({
+      niche: "financial coach",
+      creatorName: "Meera",
+      currency: "INR",
+    });
+    expect(financialCoachDraft.niche).toBe("finance");
+
+    const fintechDraft = buildStarterStoreDraft({
+      niche: "fintech builder",
+      creatorName: "Kabir",
+      currency: "USD",
+    });
+    expect(fintechDraft.niche).toBe("finance");
+
     const fallbackDraft = buildStarterStoreDraft({
       niche: "pottery studio",
       creatorName: "Ira",
@@ -110,5 +124,54 @@ describe("Prompt-to-Store & Story Promo Card", () => {
     expect(svg).not.toContain("onclick=");
     expect(svg).toContain("rohan&apos;s&lt;tag&gt;");
     expect(svg).toContain("&lt;script&gt;&quot;alert&quot;&lt;/script&gt; &amp; &apos;0&apos;");
+  });
+
+  it("clips overflowing line 3, wraps single >22-char words, and truncates long brand handles cleanly", () => {
+    const extractTitleLines = (svg: string) =>
+      Array.from(svg.matchAll(/font-size="72"[^>]*>([^<]+)<\/text>/g)).map((m) => m[1]);
+
+    const longSentenceSvg = renderStoryOfferSvg({
+      brandHandle: "@averylongcreatorhandlethatexceedsthirtychars",
+      title: "Complete Digital Creator Business Launch System and Weekly Growth Playbook 2026",
+      priceFormatted: "₹1,999",
+    });
+
+    const sentenceLines = extractTitleLines(longSentenceSvg);
+    expect(sentenceLines).toHaveLength(3);
+    for (const line of sentenceLines) {
+      expect(line.length).toBeLessThanOrEqual(22);
+    }
+    expect(sentenceLines[2]?.endsWith("...")).toBe(true);
+
+    const handleMatch = longSentenceSvg.match(/font-size="28"[^>]*>([^<]+)<\/text>/);
+    const renderedHandle = handleMatch?.[1] ?? "";
+    expect(renderedHandle.startsWith("@")).toBe(true);
+    expect(renderedHandle.length).toBeLessThanOrEqual(30);
+    expect(renderedHandle.endsWith("...")).toBe(true);
+    expect(longSentenceSvg).toContain(`tapflow.bio/${renderedHandle}`);
+
+    const longWordSvg = renderStoryOfferSvg({
+      brandHandle: "creator",
+      title: "Supercalifragilisticexpialidocious",
+      priceFormatted: "Free",
+    });
+    const longWordLines = extractTitleLines(longWordSvg);
+    expect(longWordLines.length).toBeLessThanOrEqual(3);
+    expect(longWordLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of longWordLines) {
+      expect(line.length).toBeLessThanOrEqual(22);
+    }
+
+    const hugeWordSvg = renderStoryOfferSvg({
+      brandHandle: "creator",
+      title: "A".repeat(80),
+      priceFormatted: "$19",
+    });
+    const hugeWordLines = extractTitleLines(hugeWordSvg);
+    expect(hugeWordLines).toHaveLength(3);
+    for (const line of hugeWordLines) {
+      expect(line.length).toBeLessThanOrEqual(22);
+    }
+    expect(hugeWordLines[2]?.endsWith("...")).toBe(true);
   });
 });

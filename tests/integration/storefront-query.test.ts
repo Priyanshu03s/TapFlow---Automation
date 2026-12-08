@@ -47,6 +47,73 @@ describe("Public Storefront Query & Theme Isolation", () => {
       expect(await getPublicStorefrontByHandle(db, "pricing")).toBeNull();
       expect(await getPublicStorefrontByHandle(db, "missing-handle")).toBeNull();
     });
+
+    it("orders products deterministically by sortOrder, createdAt, then id on ties", async () => {
+      const tieWs = await createWorkspaceForUser(db, {
+        userId: "u_1",
+        handle: "tiebreak",
+        displayName: "Tiebreak",
+      });
+
+      const tEarly = new Date("2026-01-01T09:00:00.000Z");
+      const tMid = new Date("2026-01-01T10:00:00.000Z");
+      const tLate = new Date("2026-01-01T11:00:00.000Z");
+
+      // Insert out of sorted order so physical row order differs from (sortOrder, createdAt, id)
+      await db.insert(products).values([
+        {
+          id: "p_d",
+          workspaceId: tieWs.id,
+          slug: "offer-d",
+          kind: "digital",
+          title: "Offer D",
+          priceMinor: 1000,
+          currency: "INR",
+          status: "published",
+          sortOrder: 0,
+          createdAt: tLate,
+        },
+        {
+          id: "p_b",
+          workspaceId: tieWs.id,
+          slug: "offer-b",
+          kind: "digital",
+          title: "Offer B",
+          priceMinor: 1000,
+          currency: "INR",
+          status: "published",
+          sortOrder: 0,
+          createdAt: tEarly,
+        },
+        {
+          id: "p_c",
+          workspaceId: tieWs.id,
+          slug: "offer-c",
+          kind: "digital",
+          title: "Offer C",
+          priceMinor: 1000,
+          currency: "INR",
+          status: "published",
+          sortOrder: 0,
+          createdAt: tMid,
+        },
+        {
+          id: "p_a",
+          workspaceId: tieWs.id,
+          slug: "offer-a",
+          kind: "digital",
+          title: "Offer A",
+          priceMinor: 1000,
+          currency: "INR",
+          status: "published",
+          sortOrder: 0,
+          createdAt: tEarly,
+        },
+      ]);
+
+      const store = await getPublicStorefrontByHandle(db, "@tiebreak");
+      expect(store?.products.map((p) => p.id)).toEqual(["p_a", "p_b", "p_c", "p_d"]);
+    });
   });
 
   it("maps only whitelisted theme keys to safe OKLCH CSS variables", () => {

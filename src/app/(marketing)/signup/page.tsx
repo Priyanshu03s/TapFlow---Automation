@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 interface SignupPageProps {
-  searchParams: Promise<{ handle?: string; plan?: string }>;
+  searchParams: Promise<{ handle?: string; plan?: string; currency?: string }>;
 }
 
 const SIGNUP_HIGHLIGHTS = [
@@ -27,12 +27,20 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
     typeof params.plan === "string" && ["starter", "pro", "agency"].includes(params.plan)
       ? params.plan
       : undefined;
+  const normalizedCurrency =
+    typeof params.currency === "string" ? params.currency.trim().toUpperCase() : "";
+  const initialCurrency =
+    normalizedCurrency === "INR" || normalizedCurrency === "USD" ? normalizedCurrency : undefined;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="min-w-0 lg:order-2 lg:col-span-6">
-          <SignupForm initialHandle={rawHandle} initialPlan={rawPlan} />
+          <SignupForm
+            initialHandle={rawHandle}
+            initialPlan={rawPlan}
+            initialCurrency={initialCurrency}
+          />
         </div>
 
         <div className="min-w-0 lg:order-1 lg:col-span-6 lg:pt-4">

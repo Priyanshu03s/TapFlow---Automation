@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { TapFlowDb } from "@/db";
 import { workspaceMembers, workspaces } from "@/db/schema";
+import { isUniqueConstraintViolation, UserFacingError } from "@/lib/errors";
 import { isReservedHandle, normalizeHandle } from "./reserved-handles";
 
 export type WorkspaceRole = "owner" | "agency_admin" | "editor" | "analyst";
@@ -22,22 +23,29 @@ export async function createWorkspaceForUser(
 ) {
   const cleanHandle = normalizeHandle(input.handle);
   if (isReservedHandle(cleanHandle)) {
-    throw new Error(`Handle "${cleanHandle}" is invalid or reserved`);
+    throw new UserFacingError(`Handle "${cleanHandle}" is invalid or reserved`);
   }
   const cleanDisplayName = input.displayName.trim();
   if (!cleanDisplayName) {
-    throw new Error("Workspace display name is required");
+    throw new UserFacingError("Workspace display name is required");
   }
 
   const currencyDefault = input.currencyDefault ?? "INR";
   const wsId = `ws_${nanoid(16)}`;
-  await db.insert(workspaces).values({
-    id: wsId,
-    ownerUserId: input.userId,
-    handle: cleanHandle,
-    displayName: cleanDisplayName,
-    currencyDefault,
-  });
+  try {
+    await db.insert(workspaces).values({
+      id: wsId,
+      ownerUserId: input.userId,
+      handle: cleanHandle,
+      displayName: cleanDisplayName,
+      currencyDefault,
+    });
+  } catch (error) {
+    if (isUniqueConstraintViolation(error, "workspaces_handle_lower_idx")) {
+      throw new UserFacingError("That handle is already taken — please choose another.");
+    }
+    throw error;
+  }
 
   // Compensate manually if membership creation fails because neon-http does not support multi-statement transactions.
   try {
@@ -85,7 +93,7 @@ export async function requireWorkspaceRole(
     .limit(1);
 
   if (!membership) {
-    throw new Error("Forbidden: no access to workspace");
+    throw new UserFacingError("Forbidden: no access to workspace");
   }
 
   const actualWeight = Object.hasOwn(ROLE_WEIGHT, membership.role)
@@ -93,7 +101,7 @@ export async function requireWorkspaceRole(
     : 0;
 
   if (actualWeight < ROLE_WEIGHT[minRole]) {
-    throw new Error(`Forbidden: requires ${minRole} role`);
+    throw new UserFacingError(`Forbidden: requires ${minRole} role`);
   }
 
   return {

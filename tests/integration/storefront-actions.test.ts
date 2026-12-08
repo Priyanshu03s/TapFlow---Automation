@@ -1,8 +1,15 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
+import * as dbModule from "@/db";
 import { applyCoreSqlConstraints, createDb } from "@/db";
+import * as authModule from "@/lib/auth";
 import { session, user } from "@/db/auth-schema";
 import { channelConnections, mcpTokens, paymentRails, workspaceMembers } from "@/db/schema";
+import { createWorkspaceForUser } from "@/modules/workspaces/rbac";
+import {
+  createStarterWorkspaceAction,
+  exportWorkspaceJsonAction,
+} from "@/modules/storefront/actions";
 import {
   createStarterWorkspace,
   exportWorkspaceJson,
@@ -14,6 +21,30 @@ import {
   updateStorefrontTheme,
   upsertProduct,
 } from "@/modules/storefront/service";
+
+vi.mock("next/headers", () => ({
+  headers: vi.fn(async () => new Headers()),
+}));
+
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+}));
+
+vi.mock("@/db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/db")>();
+  return {
+    ...actual,
+    getInitializedDb: vi.fn(actual.getInitializedDb),
+  };
+});
+
+vi.mock("@/lib/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/auth")>();
+  return {
+    ...actual,
+    getAuth: vi.fn(actual.getAuth),
+  };
+});
 
 describe("Storefront Service & RBAC Actions", () => {
   let db: Awaited<ReturnType<typeof createDb>>;
@@ -130,6 +161,38 @@ describe("Storefront Service & RBAC Actions", () => {
       layout: "bento_pro",
     });
     expect(themed.workspace.bio).toBe("Strength systems and direct coaching.");
+  });
+
+  it("assigns non-colliding sortOrder values when generateStarterStore runs after existing custom products", async () => {
+    const { workspace } = await createStarterWorkspace(db, "u_owner", {
+      handle: "existing-custom",
+      displayName: "Existing Custom",
+    });
+
+    await upsertProduct(db, "u_owner", workspace.id, {
+      title: "Custom Offer One",
+      description: "First",
+      kind: "digital",
+      priceMinor: 49900,
+      currency: "INR",
+      status: "published",
+    });
+    await upsertProduct(db, "u_owner", workspace.id, {
+      title: "Custom Offer Two",
+      description: "Second",
+      kind: "digital",
+      priceMinor: 79900,
+      currency: "INR",
+      status: "published",
+    });
+
+    const gen = await generateStarterStore(db, "u_owner", workspace.id, { niche: "fitness" });
+    expect(gen.products).toHaveLength(5);
+    expect(gen.products.map((p) => p.sortOrder)).toEqual([0, 1, 2, 3, 4]);
+    expect(gen.products.slice(0, 2).map((p) => p.title)).toEqual([
+      "Custom Offer One",
+      "Custom Offer Two",
+    ]);
   });
 
   it("supports agency multi-workspace switching and resolves dashboard state immediately", async () => {
@@ -249,5 +312,147 @@ describe("Storefront Service & RBAC Actions", () => {
     expect(serialized).not.toContain("SECRET_MCP_HASH");
 
     await expect(exportWorkspaceJson(db, "u_stranger", workspace.id)).rejects.toThrow(/forbidden/i);
+  });
+
+  it("maps 23505 unique handle race violations and enforces the 5 free-plan owned workspace cap while keeping agency memberships unlimited", async () => {
+    await createStarterWorkspace(db, "u_owner", {
+      handle: "race-handle",
+      displayName: "First Owner",
+    });
+
+    // Direct createWorkspaceForUser bypasses pre-check and hits Postgres 23505 on workspaces_handle_lower_idx.
+    await expect(
+      createWorkspaceForUser(db, {
+        userId: "u_agency",
+        handle: "RACE-HANDLE",
+        displayName: "Second Owner",
+      })
+    ).rejects.toThrow("That handle is already taken — please choose another.");
+
+    // Seed 6 other-owner workspaces and grant u_agency agency_admin memberships on all 6.
+    for (let i = 1; i <= 6; i++) {
+      const clientWs = await createWorkspaceForUser(db, {
+        userId: i <= 5 ? "u_stranger" : "u_analyst",
+        handle: `client-ws-${i}`,
+        displayName: `Client ${i}`,
+      });
+      await db.insert(workspaceMembers).values({
+        id: `wm_agency_cap_${i}`,
+        workspaceId: clientWs.id,
+        userId: "u_agency",
+        role: "agency_admin",
+        invitedBy: clientWs.id,
+      });
+    }
+
+    // Despite having 6 agency memberships, u_agency can still own up to 5 free workspaces.
+    for (let i = 1; i <= 5; i++) {
+      const created = await createStarterWorkspace(db, "u_agency", {
+        handle: `agency-own-${i}`,
+        displayName: `Agency Own ${i}`,
+      });
+      expect(created.workspace.handle).toBe(`agency-own-${i}`);
+    }
+
+    // The 6th owned free workspace hits the cap of 5.
+    await expect(
+      createStarterWorkspace(db, "u_agency", {
+        handle: "agency-own-6",
+        displayName: "Agency Own 6",
+      })
+    ).rejects.toThrow(/workspace limit reached/i);
+  });
+});
+
+describe("Server Action Error Masking & Friendly Errors (actions.ts)", () => {
+  let db: Awaited<ReturnType<typeof createDb>>;
+
+  beforeEach(async () => {
+    db = await createDb({ driver: "pglite", memory: true });
+    await applyCoreSqlConstraints(db);
+
+    await db.insert(user).values([
+      { id: "u_owner", name: "Rohan Sharma", email: "rohan@example.com", emailVerified: true },
+      { id: "u_other", name: "Other User", email: "other@example.com", emailVerified: true },
+    ]);
+    await db.insert(session).values({
+      id: "sess_owner",
+      token: "tok_owner",
+      userId: "u_owner",
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+
+    vi.mocked(dbModule.getInitializedDb).mockResolvedValue(db);
+    vi.mocked(authModule.getAuth).mockResolvedValue({
+      api: {
+        getSession: vi.fn().mockResolvedValue({
+          user: { id: "u_owner", name: "Rohan Sharma" },
+          session: { id: "sess_owner" },
+        }),
+      },
+    } as unknown as Awaited<ReturnType<typeof authModule.getAuth>>);
+  }, 20_000);
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns friendly UserFacingError / ZodError messages and masks unexpected internal DB errors", async () => {
+    const first = await createStarterWorkspaceAction({
+      handle: "rohan-live",
+      displayName: "Rohan Live",
+    });
+    expect(first.ok).toBe(true);
+
+    // Duplicate handle via Server Action returns friendly message.
+    const dupRes = await createStarterWorkspaceAction({
+      handle: "rohan-live",
+      displayName: "Duplicate Rohan",
+    });
+    expect(dupRes).toEqual({
+      ok: false,
+      error: "That handle is already taken — please choose another.",
+    });
+
+    // > 5 owned workspace cap through Server Action returns friendly cap message.
+    for (let i = 2; i <= 5; i++) {
+      const created = await createStarterWorkspaceAction({
+        handle: `rohan-ws-${i}`,
+        displayName: `Rohan ${i}`,
+      });
+      expect(created.ok).toBe(true);
+    }
+    const overCapRes = await createStarterWorkspaceAction({
+      handle: "rohan-ws-6",
+      displayName: "Rohan 6",
+    });
+    expect(overCapRes.ok).toBe(false);
+    if (!overCapRes.ok) {
+      expect(overCapRes.error).toMatch(/workspace limit reached/i);
+    }
+
+    // Zod validation error surfaces clean Zod issue message.
+    const zodRes = await createStarterWorkspaceAction({
+      handle: "a".repeat(80),
+      displayName: "Too Long",
+    });
+    expect(zodRes.ok).toBe(false);
+    if (!zodRes.ok) {
+      expect(zodRes.error).toContain("64");
+    }
+
+    // Unexpected internal DB error must NEVER leak raw connection/SQL details.
+    const failingDb = {
+      select: () => {
+        throw new Error('ECONNREFUSED postgres://admin:supersecret@db.internal:5432/prod relation "workspaces"');
+      },
+    } as unknown as Awaited<ReturnType<typeof createDb>>;
+    vi.mocked(dbModule.getInitializedDb).mockResolvedValueOnce(failingDb);
+
+    const maskedRes = await exportWorkspaceJsonAction("ws_any");
+    expect(maskedRes).toEqual({
+      ok: false,
+      error: "Something went wrong. Please try again.",
+    });
   });
 });

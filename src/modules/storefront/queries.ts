@@ -77,7 +77,7 @@ export async function getPublicStorefrontByHandle(
     })
     .from(products)
     .where(and(eq(products.workspaceId, ws.id), eq(products.status, "published")))
-    .orderBy(asc(products.sortOrder))
+    .orderBy(asc(products.sortOrder), asc(products.createdAt), asc(products.id))
     .limit(50);
 
   return { workspace: ws, products: publishedProducts };

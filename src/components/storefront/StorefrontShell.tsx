@@ -225,15 +225,13 @@ export function StorefrontShell({
                 const kindLabel = KIND_LABELS[product.kind] ?? "Digital Offer";
 
                 return (
-                  <button
+                  <article
                     key={product.id}
                     id={`offer-${product.slug}`}
-                    type="button"
-                    onClick={() => openCheckoutPreview(product)}
                     className={
                       isFeaturedBento
-                        ? "group flex min-h-[140px] w-full flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-6 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] active:scale-[0.98] sm:col-span-2"
-                        : "group flex min-h-[116px] w-full flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-5 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] active:scale-[0.98]"
+                        ? "group relative flex min-h-[140px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-6 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] has-[button:focus-visible]:border-[var(--store-accent)] has-[button:active]:scale-[0.98] sm:col-span-2"
+                        : "group relative flex min-h-[116px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-5 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] has-[button:focus-visible]:border-[var(--store-accent)] has-[button:active]:scale-[0.98]"
                     }
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -264,14 +262,21 @@ export function StorefrontShell({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[var(--store-border)] pt-3 text-xs font-semibold text-[var(--store-accent)]">
-                      <span>Open quick checkout</span>
-                      <ArrowUpRight
-                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
+                    <div className="mt-4 border-t border-[var(--store-border)] pt-2">
+                      <button
+                        type="button"
+                        onClick={() => openCheckoutPreview(product)}
+                        aria-label={`Open quick checkout: ${product.title}`}
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between text-xs font-semibold text-[var(--store-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--store-accent)] after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                      >
+                        <span>Open quick checkout</span>
+                        <ArrowUpRight
+                          className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </button>
                     </div>
-                  </button>
+                  </article>
                 );
               })}
             </div>

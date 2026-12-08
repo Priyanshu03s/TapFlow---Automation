@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { getInitializedDb, type TapFlowDb } from "@/db";
 import { getAuth } from "@/lib/auth";
 import {
+  UserFacingError,
   createStarterWorkspace,
   exportWorkspaceJson,
   generateStarterStore,
@@ -69,9 +70,12 @@ async function runAuthorizedAction<T>(
     if (error instanceof ZodError) {
       return { ok: false, error: error.issues[0]?.message ?? "Invalid input" };
     }
+    if (error instanceof UserFacingError) {
+      return { ok: false, error: error.message };
+    }
     return {
       ok: false,
-      error: error instanceof Error && error.message.trim() ? error.message : "Action failed.",
+      error: "Something went wrong. Please try again.",
     };
   }
 }

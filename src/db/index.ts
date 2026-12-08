@@ -19,11 +19,14 @@ export type TapFlowDb =
 
 const globalForPglite = globalThis as typeof globalThis & {
   __tapflowPgliteRegistry?: Map<string, PGlite>;
-  __tapflowConstraintsAppliedDirs?: Set<string>;
+  __tapflowInitPromises?: Map<string, Promise<void>>;
 };
 
 const pgliteRegistry = (globalForPglite.__tapflowPgliteRegistry ??= new Map<string, PGlite>());
-const constraintsAppliedDirs = (globalForPglite.__tapflowConstraintsAppliedDirs ??= new Set<string>());
+const initPromiseRegistry = (globalForPglite.__tapflowInitPromises ??= new Map<
+  string,
+  Promise<void>
+>());
 
 const CORE_SQL_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS ba_user (id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, email_verified boolean NOT NULL DEFAULT false, image text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
@@ -38,6 +41,7 @@ const CORE_SQL_STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS workspaces_handle_lower_idx ON workspaces (lower(handle))`,
   `CREATE TABLE IF NOT EXISTS workspace_members (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, role text NOT NULL DEFAULT 'editor', invited_by text, created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE UNIQUE INDEX IF NOT EXISTS workspace_members_ws_user_idx ON workspace_members (workspace_id, user_id)`,
+  `CREATE INDEX IF NOT EXISTS workspace_members_user_idx ON workspace_members (user_id)`,
   `CREATE TABLE IF NOT EXISTS payment_rails (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, rail_type text NOT NULL, label text NOT NULL, public_config_json jsonb NOT NULL DEFAULT '{}'::jsonb, encrypted_secrets text, is_default boolean NOT NULL DEFAULT false, is_live boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS payment_rails_ws_idx ON payment_rails (workspace_id)`,
   `CREATE TABLE IF NOT EXISTS products (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, slug text NOT NULL, kind text NOT NULL, title text NOT NULL, description text NOT NULL DEFAULT '', price_minor integer NOT NULL DEFAULT 0, compare_at_minor integer, currency text NOT NULL DEFAULT 'INR', geo_ppp_usd_minor integer, pwyw_min_minor integer, tax_rate_bps integer NOT NULL DEFAULT 0, fulfillment_json jsonb NOT NULL DEFAULT '{}'::jsonb, status text NOT NULL DEFAULT 'draft', sort_order integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now())`,
@@ -52,6 +56,7 @@ const CORE_SQL_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS ledger_splits (id text PRIMARY KEY, order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, recipient_label text NOT NULL, recipient_role text NOT NULL, share_bps integer NOT NULL, recipient_share_minor integer NOT NULL, currency text NOT NULL, settlement_status text NOT NULL DEFAULT 'pending', created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS channel_connections (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, channel text NOT NULL, external_account_id text NOT NULL, encrypted_token text NOT NULL, webhook_secret_hash text NOT NULL, status text NOT NULL DEFAULT 'connected', created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS automation_flows (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name text NOT NULL, channel_scope text NOT NULL, trigger_type text NOT NULL, trigger_rules_json jsonb NOT NULL DEFAULT '{"keywords":[],"fuzzyHinglish":true}'::jsonb, draft_steps_json jsonb NOT NULL DEFAULT '[]'::jsonb, live_steps_json jsonb, status text NOT NULL DEFAULT 'draft', updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS automation_flows_ws_status_idx ON automation_flows (workspace_id, status)`,
   `CREATE TABLE IF NOT EXISTS automation_runs (id text PRIMARY KEY, flow_id text NOT NULL REFERENCES automation_flows(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, channel text NOT NULL, external_message_id text NOT NULL, contact_ref text NOT NULL, status text NOT NULL, is_simulation boolean NOT NULL DEFAULT false, step_log_json jsonb NOT NULL DEFAULT '[]'::jsonb, created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE UNIQUE INDEX IF NOT EXISTS automation_runs_dedupe_idx ON automation_runs (workspace_id, channel, external_message_id)`,
   `CREATE TABLE IF NOT EXISTS dm_jobs (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, job_type text NOT NULL, payload_json jsonb NOT NULL, run_at timestamp NOT NULL, status text NOT NULL DEFAULT 'queued', idempotency_key text NOT NULL UNIQUE, created_at timestamp NOT NULL DEFAULT now())`,
@@ -117,9 +122,16 @@ export async function applyCoreSqlConstraints(db: TapFlowDb): Promise<void> {
 export async function getInitializedDb(): Promise<TapFlowDb> {
   const env = loadEnvConfig();
   const db = await createDb();
-  if (env.dbDriver === "pglite" && !constraintsAppliedDirs.has(env.pgliteDataDir)) {
-    await applyCoreSqlConstraints(db);
-    constraintsAppliedDirs.add(env.pgliteDataDir);
+  if (env.dbDriver === "pglite") {
+    let initPromise = initPromiseRegistry.get(env.pgliteDataDir);
+    if (!initPromise) {
+      initPromise = applyCoreSqlConstraints(db).catch((error) => {
+        initPromiseRegistry.delete(env.pgliteDataDir);
+        throw error;
+      });
+      initPromiseRegistry.set(env.pgliteDataDir, initPromise);
+    }
+    await initPromise;
   }
   return db;
 }

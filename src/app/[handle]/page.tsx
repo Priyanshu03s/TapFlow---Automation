@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
-import { applyCoreSqlConstraints, createDb, type TapFlowDb } from "@/db";
+import { getInitializedDb } from "@/db";
 import { parseStorefrontHandleParam } from "@/lib/handle-routing";
 import { getPublicStorefrontByHandle } from "@/modules/storefront/queries";
 
@@ -12,26 +12,8 @@ interface HandlePageProps {
   params: Promise<{ handle: string }>;
 }
 
-let cachedPublicDbPromise: Promise<TapFlowDb> | null = null;
-
-function getPublicDb(): Promise<TapFlowDb> {
-  if (!cachedPublicDbPromise) {
-    cachedPublicDbPromise = (async () => {
-      const db = await createDb();
-      if ((process.env.DB_DRIVER ?? "pglite") !== "neon") {
-        await applyCoreSqlConstraints(db);
-      }
-      return db;
-    })().catch((error) => {
-      cachedPublicDbPromise = null;
-      throw error;
-    });
-  }
-  return cachedPublicDbPromise;
-}
-
 const getCachedStorefront = cache(async (decodedHandle: string) => {
-  const db = await getPublicDb();
+  const db = await getInitializedDb();
   return getPublicStorefrontByHandle(db, decodedHandle);
 });
 
