@@ -9,4 +9,5 @@ uploads/
 playwright-report/
 test-results/
 tsconfig.tsbuildinfo
+next-env.d.ts
 superprofile-analysis/rea/scripts-*/

@@ -18,6 +18,7 @@
   --color-primary-foreground: oklch(100% 0 0);
 
   --color-verified: oklch(59% 0.145 162);
+  --color-verified-ink: oklch(43% 0.13 162);
   --color-verified-surface: oklch(95.5% 0.03 162);
 
   --color-border: oklch(91.5% 0.006 264);
@@ -37,4 +38,33 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Native modal dialog scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: oklch(12.2% 0.032 272 / 0.48);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition:
+      opacity 180ms var(--ease-ui),
+      transform 180ms var(--ease-ui),
+      overlay 180ms,
+      display 180ms;
+    transition-behavior: allow-discrete;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
 }
