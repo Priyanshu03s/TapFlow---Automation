@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Brand: `TapFlow` (`tapflow.bio/@handle`), `#001389` / `#0052FF` / `#CDDFFF` / `#E8F0FF`, `$0` launch cost, `0%` platform fee.
-- **Dual Safe Gate:** `agency:approvals:write` remotely approves ONLY `riskLevel === "low_risk_copy"` proposals when BOTH `token.allowLowRiskApprove === true` AND an `owner` minted it. `billing_sensitive`, `live_catalog`, and `live_flow_publish` ALWAYS fail closed remotely and require human click/tap in Dashboard `/dashboard/ai` or Telegram Ops Bot.
+- **Dual Safe Gate & Threat Mitigations (`security-threat-model`):** `agency:approvals:write` remotely approves ONLY `riskLevel === "low_risk_copy"` proposals when BOTH `token.allowLowRiskApprove === true` AND `token.mintedByUserId` STILL holds `"owner"` role on `workspaceId` at execution time. `billing_sensitive`, `live_catalog`, and `live_flow_publish` ALWAYS fail closed remotely. `/api/mcp` accepts strictly `Authorization: Bearer` tokens (zero cookie session auth -> CSRF-immune), enforces DB rate limits (`ba_rate_limit`), validates proposal `beforeJson`/`afterJson` against strict per-entity Zod allowlists (`product_copy`, `product_price`, `storefront_theme`, `automation_flow_publish`), and checks optimistic concurrency (`beforeJson` must match current DB row) before atomic apply.
 - **WebMCP Rules (`modern-web-guidance`):** Use `useWebMCP` from `use-webmcp-tool` in React components (never manual `document.modelContext.registerTool()` inside components, never deprecated `navigator.modelContext`). Omit `toolautosubmit` on financial, checkout, live-publish, and approval forms.
 - **MCP SDK v2 Rules (`mcp-builder`):** Use `@modelcontextprotocol/server` + `zod@^4.2.0` (`z.strictObject`), never `@modelcontextprotocol/sdk`. Return fresh `McpServer` per request, cap list payloads via pagination + `CHARACTER_LIMIT`, declare `outputSchema` + `structuredContent` on JSON tools, and expose zero plaintext tokens/secrets.
 - **Database Discipline:** No `SELECT *` queries; use explicit column projections; integer minor units; non-sequential IDs; safe `ADD COLUMN IF NOT EXISTS` statements in `src/db/index.ts`.
@@ -225,6 +225,7 @@ Expected: PASS & committed cleanly.
 ### Task 2: Stateless Remote MCP v2 Server (`/api/mcp`), Telegram Proposal Bridge & Dashboard Actions
 
 **Files:**
+- Create: `src/modules/mcp/queries.ts` (shared read-model seam for `/api/mcp` & `/dashboard/ai`)
 - Create: `src/modules/mcp/server.ts`
 - Modify: `src/modules/automations/telegram-ops.ts`, `src/app/api/webhooks/channels/[channel]/[workspaceId]/route.ts`
 - Create: `src/app/api/mcp/route.ts`
@@ -235,6 +236,7 @@ Expected: PASS & committed cleanly.
 **Interfaces:**
 - Consumes: Task 1 (`tokens.ts`, `proposals.ts`, `types.ts`), `storefront/service.ts`, `automations/engine.ts`, `automations/telegram-ops.ts`, `commerce/analytics.ts`.
 - Produces:
+  - `getWorkspaceSummaryForMcp`, `listAccessibleWorkspacesForMcp`, `listPaginatedOffersForMcp`, `listPaginatedOrdersForMcp`, `getAnalyticsReportForMcp` in `src/modules/mcp/queries.ts`.
   - `createTapFlowMcpServer(db, authCtx)` + `handleMcpHttpRequest(db, req)` in `src/modules/mcp/server.ts`.
   - `GET`, `POST`, `DELETE` Route Handlers in `src/app/api/mcp/route.ts` (`Cache-Control: no-store`).
   - `buildTelegramProposalCallbackData`, `dispatchTelegramProposalAlert`, and proposal callback routing inside `src/modules/automations/telegram-ops.ts`.
@@ -254,11 +256,12 @@ Tests using real `@modelcontextprotocol/server` + `@modelcontextprotocol/client`
 Run: `pnpm vitest run tests/integration/mcp-server-api.test.ts`
 Expected: FAIL (`@/modules/mcp/server` / `/api/mcp` not found).
 
-- [ ] **Step 3: Implement `server.ts`, `/api/mcp/route.ts`, Telegram `p1:` callbacks, `actions.ts`, and `dashboard-queries.ts`**
+- [ ] **Step 3: Implement `queries.ts`, `server.ts`, `/api/mcp/route.ts`, Telegram `p1:` callbacks, `actions.ts`, and `dashboard-queries.ts`**
 
-Follow `mcp-builder` SDK v2 checklist strictly:
+Follow `mcp-builder` SDK v2 + `codebase-design` + `security-threat-model` checklists strictly:
+- Build shared deep read seam in `src/modules/mcp/queries.ts` (projection-only, paginated, zero secrets) consumed by both `server.ts` and `dashboard-queries.ts`.
 - Build fresh `new McpServer({ name: "tapflow-mcp-server", version: "1.0.0" })` on every HTTP call inside `createTapFlowMcpServer(db, authCtx)`.
-- Use `WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })` per request in `handleMcpHttpRequest(db, request)`.
+- Enforce strict Bearer-only auth (`401` + `WWW-Authenticate: Bearer` without cookie fallback) and DB-backed sliding-window rate limits (`ba_rate_limit`, `60 req / 60s` per token/IP) inside `/api/mcp/route.ts`, delegating to `WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })`.
 - Use `import * as z from "zod/v4"` with `z.strictObject({...})`, `.describe(...)`, `outputSchema`, matching `structuredContent`, and `CHARACTER_LIMIT = 20_000`.
 - Extend `telegram-ops.ts` cleanly with `p1:<a|r>:<proposalId>:<expBase36>:<hmac16>` (`<= 64` UTF-8 bytes) alongside `op1:` (`u`/`o`) callbacks!
 
@@ -268,7 +271,7 @@ Run:
 ```powershell
 pnpm vitest run tests/integration/mcp-server-api.test.ts tests/integration/autodm-engine.test.ts
 pnpm typecheck
-git add src/modules/mcp/server.ts src/modules/mcp/actions.ts src/modules/mcp/dashboard-queries.ts src/modules/automations/telegram-ops.ts src/app/api/webhooks/channels/[channel]/[workspaceId]/route.ts src/app/api/mcp/route.ts tests/integration/mcp-server-api.test.ts
+git add src/modules/mcp/queries.ts src/modules/mcp/server.ts src/modules/mcp/actions.ts src/modules/mcp/dashboard-queries.ts src/modules/automations/telegram-ops.ts src/app/api/webhooks/channels/[channel]/[workspaceId]/route.ts src/app/api/mcp/route.ts tests/integration/mcp-server-api.test.ts
 git commit -m "feat(m4): add stateless MCP v2 server (/api/mcp), actions, and Telegram proposal bridge"
 ```
 Expected: PASS & committed cleanly.
@@ -307,6 +310,7 @@ Expected: FAIL.
 - [ ] **Step 3: Implement `TapFlowWebMcpBridge.tsx`, `AiControlPlane.tsx`, `/dashboard/ai/page.tsx`, nav link & safe Agentic Forms**
 
 Check `use-webmcp-tool` TypeScript types inside `node_modules/use-webmcp-tool/useWebMCP.d.ts` right before editing so every option (`name`, `description`, `inputSchema`, `outputSchema`, `handler`/`execute`, `annotations`) matches the installed `0.4.0` package 100%!
+In `AutomationsStudio.tsx`, support Declarative Agentic Forms (`toolname`, `tooldescription`, `toolparamdescription`, `toolautosubmit`) on the low-risk Shadow Dry-Run Simulator and wire `(event.nativeEvent as SubmitEvent & { agentInvoked?: boolean; respondWith?: (p: Promise<unknown>) => void })` to call `respondWith(...)` when invoked by an AI browser agent.
 Mount clean responsive UI (`1 H1`, `min-h-[44px]` interactive targets, `role="status"`/`role="alert"`, responsive `@container` tables) matching TapFlow's palette (`#ffffff`, `#f7f9fa`, `#0052ff`, `#0b0b0b`).
 
 - [ ] **Step 4: Run tests & commit**
@@ -354,6 +358,7 @@ Expected: FAIL.
 - [ ] **Step 3: Implement `/mcp` Portal, SEO/AEO routes, JSON-LD enhancements & `next.config.ts` hardening**
 
 Implement cleanly using `schema-dts` types (`WithContext<SoftwareApplication | FAQPage | Organization | Product | ProfilePage>`) and `.replace(/</g, "\\u003c")` escaping in `<script type="application/ld+json">`. Keep `/mcp` clean with searchable scope/keyword filtering and Copy JSON snippets for Claude Desktop / Cursor / VS Code Streamable HTTP.
+Audit `[handle]/page.tsx` JSON-LD `Product` entries so every product includes required `image` (`${baseUrl}/@${workspace.handle}/opengraph-image`) and real `aggregateRating` strictly when verified reviews exist (`reviews.length > 0`), and keep visible-only Q&A alignment in `FAQPage` markup (note: per `schema-markup`, FAQ JSON-LD serves semantic AEO visibility rather than deprecated Google FAQ rich snippets).
 
 - [ ] **Step 4: Run tests & commit**
 

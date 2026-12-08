@@ -11,21 +11,21 @@
 
 TapFlow Milestone 4 unifies **Remote Streamable HTTP MCP** (`/api/mcp`), **Browser WebMCP** (`document.modelContext` via `useWebMCP`), **Human-Safe Staged Mutations** (`change_proposals` + Dashboard/Telegram Ops approval), and **SEO/AEO + Security Hardening** over the existing Drizzle/Next.js 15 modular monolith (`src/modules/`).
 
-- **Remote MCP Runtime:** `@modelcontextprotocol/server` (`^2.5.0`) + `zod` (`^4.2.0`) using a per-request `createTapFlowMcpServer(db, authCtx)` factory and stateless `WebStandardStreamableHTTPServerTransport` (`sessionIdGenerator: undefined`) inside Next.js App Router (`src/app/api/mcp/route.ts`).
-- **Browser WebMCP Runtime (`modern-web-guidance` Opt-In Unlocked):** React hooks via `use-webmcp-tool` (`useWebMCP`) + `webmcp-types` for lifecycle-managed imperative tools, alongside progressive-enhancement Declarative Agentic Forms (`toolname`, `tooldescription`, `toolparamdescription`) without `toolautosubmit` on high-risk actions.
+- **Remote MCP Runtime:** `@modelcontextprotocol/server` (`^2.5.0`) + `zod` (`^4.2.0`) using a per-request `createTapFlowMcpServer(db, authCtx)` factory and stateless `WebStandardStreamableHTTPServerTransport` (`sessionIdGenerator: undefined`) inside Next.js App Router (`src/app/api/mcp/route.ts`). Strictly Bearer-authenticated (never reads session cookies -> CSRF-immune) and DB rate-limited (`ba_rate_limit`).
+- **Browser WebMCP Runtime (`modern-web-guidance` Opt-In Unlocked):** React hooks via `use-webmcp-tool` (`useWebMCP`) + `webmcp-types` for lifecycle-managed imperative tools, alongside progressive-enhancement Declarative Agentic Forms (`toolname`, `tooldescription`, `toolparamdescription`, `agentInvoked` / `respondWith()`) without `toolautosubmit` on high-risk actions.
 - **Zero-Key Cost Guard:** Every remote MCP call, staged proposal diff, Telegram approval callback, and WebMCP tool runs on `$0` native infrastructure without mandatory paid LLM keys.
 
 ---
 
-## 2. Human-Safe `Dual Safe Gate` Policy & Scopes
+## 2. Human-Safe `Dual Safe Gate` Policy, Threat Mitigations & Scopes
 
 | Scope / Role | Allowed Behavior | Safety Boundary |
 |---|---|---|
-| `mcp:read` | Execute workspace reads (`list_offers`, `list_orders`, `get_workspace_summary`, `list_proposals`). | Scoped strictly to token's `workspaceId`. Never returns encrypted secrets, raw token hashes, or private keys. |
+| `mcp:read` | Execute workspace reads (`list_offers`, `list_orders`, `get_workspace_summary`, `list_proposals`). | Scoped strictly to token's `workspaceId`; runtime re-checks `mintedByUserId` is still an active member of `workspaceId`. Never returns encrypted secrets, raw token hashes, or private keys. |
 | `agency:workspaces:read` / `agency:reports:read` | List workspaces owned/administered by token creator (`token.mintedByUserId`) and inspect aggregated analytics. | Never grants access to workspaces where caller lacks active membership. |
 | `mcp:draft` | Create/update `draft` products (`draft_steps_json` flows, draft offers). | Cannot modify `live_steps_json`, prices on published SKUs, or settlement records. |
-| `mcp:propose` | Stage `change_proposals` diffs (`beforeJson` vs `afterJson`) for `low_risk_copy`, `live_catalog`, or `live_flow_publish` and notify Telegram Ops. | Writes strictly to `change_proposals` (`status: 'pending_approval'`). Never mutates live buyer-facing rows directly. |
-| `agency:approvals:write` | Remotely approve/apply **only** `riskLevel === "low_risk_copy"` proposals **when both**: token has `agency:approvals:write` AND token was explicitly minted by an `owner` with `allowLowRiskApprove = true`. | Fails closed (`isError: true`) on `billing_sensitive`, `live_catalog`, `live_flow_publish`, or whenever `allowLowRiskApprove === false`. Financial, tax, UPI, and live publish approvals remain strictly human-only in Dashboard `/dashboard/ai` or Telegram Ops Bot. |
+| `mcp:propose` | Stage `change_proposals` diffs (`beforeJson` vs `afterJson`) for `low_risk_copy`, `live_catalog`, or `live_flow_publish` and notify Telegram Ops. | Both `beforeJson` and `afterJson` pass strict per-entity Zod allowlists (`storefront_theme`, `product_copy`, `product_price`, `automation_flow_publish`). Writes strictly `status: 'pending_approval'`; atomic apply verifies `beforeJson` matches current DB row to prevent TOCTOU overwrites. |
+| `agency:approvals:write` | Remotely approve/apply **only** `riskLevel === "low_risk_copy"` proposals **when both**: token has `agency:approvals:write` AND `mintedByUserId` **still holds `"owner"` at approval time** with `allowLowRiskApprove = true`. | Fails closed (`isError: true`) on `billing_sensitive`, `live_catalog`, `live_flow_publish`, owner demotion, or `allowLowRiskApprove === false`. Financial, tax, UPI, and live publish approvals remain strictly human-only in Dashboard `/dashboard/ai` or Telegram Ops Bot. |
 
 ---
 
