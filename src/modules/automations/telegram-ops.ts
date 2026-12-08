@@ -3,6 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { TapFlowDb } from "@/db";
 import {
   analyticsEvents,
+  changeProposals,
   channelConnections,
   orders,
   products,
@@ -20,14 +21,18 @@ import {
 import type { OutboundSendResult, OutboundTransportSink } from "@/modules/channels/types";
 import { decryptChannelSecrets } from "@/modules/channels/vault";
 import { settleOrderAsPaid, type SettledOrderResult } from "@/modules/commerce/checkout";
+import { approveAndApplyProposal, rejectProposal } from "@/modules/mcp/proposals";
+import type { ChangeProposalDto } from "@/modules/mcp/types";
 
 const CALLBACK_PREFIX = "op1";
+const PROPOSAL_CALLBACK_PREFIX = "p1";
 const MAX_CALLBACK_DATA_BYTES = 64;
 const DEFAULT_OPS_TTL_SECONDS = 86_400;
 const HMAC_TRUNCATED_HEX_LEN = 16;
 const HEX16_REGEX = /^[0-9a-f]{16}$/i;
 
 export type TelegramOpsAction = "approve_upi" | "reject_upi";
+export type TelegramProposalAction = "approve_proposal" | "reject_proposal";
 
 export interface BuildTelegramOpsCallbackDataInput {
   action: TelegramOpsAction;
@@ -38,6 +43,18 @@ export interface BuildTelegramOpsCallbackDataInput {
 export interface ParsedTelegramOpsCallbackData {
   action: TelegramOpsAction;
   orderId: string;
+  expiresAtEpoch: number;
+}
+
+export interface BuildTelegramProposalCallbackDataInput {
+  action: TelegramProposalAction;
+  proposalId: string;
+  expiresAtEpoch: number;
+}
+
+export interface ParsedTelegramProposalCallbackData {
+  action: TelegramProposalAction;
+  proposalId: string;
   expiresAtEpoch: number;
 }
 
@@ -60,6 +77,16 @@ export interface DispatchTelegramUpiAlertResult {
     reject: string;
   };
 }
+
+export interface DispatchTelegramProposalAlertInput {
+  proposalId: string;
+  transport?: OutboundTransportSink;
+  enableLiveTransport?: boolean;
+  ttlSeconds?: number;
+  nowEpoch?: number;
+}
+
+export type DispatchTelegramProposalAlertResult = DispatchTelegramUpiAlertResult;
 
 export interface HandleTelegramOpsCallbackInput {
   workspaceId: string;
@@ -85,17 +112,21 @@ export type HandleTelegramOpsCallbackResult =
       action: "reject_upi";
       orderId: string;
       status: string;
+    }
+  | {
+      ok: true;
+      action: "approve_proposal";
+      proposalId: string;
+      status: string;
+      proposal: ChangeProposalDto;
+    }
+  | {
+      ok: true;
+      action: "reject_proposal";
+      proposalId: string;
+      status: string;
+      proposal: ChangeProposalDto;
     };
-
-function mapActionToCode(action: TelegramOpsAction): "a" | "r" {
-  return action === "approve_upi" ? "a" : "r";
-}
-
-function mapCodeToAction(code: string): TelegramOpsAction | null {
-  if (code === "a") return "approve_upi";
-  if (code === "r") return "reject_upi";
-  return null;
-}
 
 function timingSafeHex16Equal(expectedHex16: string, actualHex16: string): boolean {
   if (!HEX16_REGEX.test(expectedHex16) || !HEX16_REGEX.test(actualHex16)) {
@@ -109,25 +140,24 @@ function timingSafeHex16Equal(expectedHex16: string, actualHex16: string): boole
   return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
 
-/**
- * Builds an HMAC-signed, compact Telegram `callback_data` token strictly `<= 64` UTF-8 bytes
- * in the format `op1:<a|r>:<orderId>:<expBase36>:<hmac16>`.
- */
-export function buildTelegramOpsCallbackData(
-  input: BuildTelegramOpsCallbackDataInput,
-  secret: string
+function buildCompactSignedCallback(
+  prefix: string,
+  actionCode: "a" | "r",
+  targetId: string,
+  expiresAtEpoch: number,
+  secret: string,
+  targetLabel: string
 ): string {
-  const orderId = typeof input.orderId === "string" ? input.orderId.trim() : "";
-  if (!orderId || /[:\s]/.test(orderId)) {
-    throw new UserFacingError("Invalid orderId for Telegram callback data");
+  const cleanId = typeof targetId === "string" ? targetId.trim() : "";
+  if (!cleanId || /[:\s]/.test(cleanId)) {
+    throw new UserFacingError(`Invalid ${targetLabel} for Telegram callback data`);
   }
-  if (!Number.isSafeInteger(input.expiresAtEpoch) || input.expiresAtEpoch <= 0) {
+  if (!Number.isSafeInteger(expiresAtEpoch) || expiresAtEpoch <= 0) {
     throw new UserFacingError("expiresAtEpoch must be a positive integer");
   }
 
-  const code = mapActionToCode(input.action);
-  const expBase36 = input.expiresAtEpoch.toString(36);
-  const unsignedPrefix = `${CALLBACK_PREFIX}:${code}:${orderId}:${expBase36}`;
+  const expBase36 = expiresAtEpoch.toString(36);
+  const unsignedPrefix = `${prefix}:${actionCode}:${cleanId}:${expBase36}`;
   const hmac16 = signHmacToken(unsignedPrefix, secret).slice(0, HMAC_TRUNCATED_HEX_LEN);
   const token = `${unsignedPrefix}:${hmac16}`;
 
@@ -140,14 +170,12 @@ export function buildTelegramOpsCallbackData(
   return token;
 }
 
-/**
- * Parses and constant-time verifies a Telegram operator callback token and enforces expiration.
- */
-export function verifyTelegramOpsCallbackData(
+function verifyCompactSignedCallback(
+  expectedPrefix: string,
   callbackData: string,
   secret: string,
-  nowEpoch: number = Math.floor(Date.now() / 1000)
-): ParsedTelegramOpsCallbackData | null {
+  nowEpoch: number
+): { actionCode: "a" | "r"; targetId: string; expiresAtEpoch: number } | null {
   if (typeof callbackData !== "string" || !secret || !secret.trim()) {
     return null;
   }
@@ -161,17 +189,18 @@ export function verifyTelegramOpsCallbackData(
     return null;
   }
 
-  const [prefix, actionCode, orderId, expBase36, actualHmac16] = parts;
-  if (prefix !== CALLBACK_PREFIX || !actionCode || !orderId || !expBase36 || !actualHmac16) {
+  const [prefix, actionCode, targetId, expBase36, actualHmac16] = parts;
+  if (
+    prefix !== expectedPrefix ||
+    (actionCode !== "a" && actionCode !== "r") ||
+    !targetId ||
+    !expBase36 ||
+    !actualHmac16
+  ) {
     return null;
   }
 
-  const action = mapCodeToAction(actionCode);
-  if (!action) {
-    return null;
-  }
-
-  const unsignedPrefix = `${prefix}:${actionCode}:${orderId}:${expBase36}`;
+  const unsignedPrefix = `${prefix}:${actionCode}:${targetId}:${expBase36}`;
   const expectedHmac16 = signHmacToken(unsignedPrefix, secret).slice(0, HMAC_TRUNCATED_HEX_LEN);
   if (!timingSafeHex16Equal(expectedHmac16, actualHmac16)) {
     return null;
@@ -185,7 +214,109 @@ export function verifyTelegramOpsCallbackData(
     return null;
   }
 
-  return { action, orderId, expiresAtEpoch };
+  return { actionCode, targetId, expiresAtEpoch };
+}
+
+/**
+ * Builds an HMAC-signed, compact Telegram `callback_data` token strictly `<= 64` UTF-8 bytes
+ * in the format `op1:<a|r>:<orderId>:<expBase36>:<hmac16>`.
+ */
+export function buildTelegramOpsCallbackData(
+  input: BuildTelegramOpsCallbackDataInput,
+  secret: string
+): string {
+  return buildCompactSignedCallback(
+    CALLBACK_PREFIX,
+    input.action === "approve_upi" ? "a" : "r",
+    input.orderId,
+    input.expiresAtEpoch,
+    secret,
+    "orderId"
+  );
+}
+
+/**
+ * Parses and constant-time verifies a Telegram UPI operator callback token and enforces expiration.
+ */
+export function verifyTelegramOpsCallbackData(
+  callbackData: string,
+  secret: string,
+  nowEpoch: number = Math.floor(Date.now() / 1000)
+): ParsedTelegramOpsCallbackData | null {
+  const verified = verifyCompactSignedCallback(CALLBACK_PREFIX, callbackData, secret, nowEpoch);
+  if (!verified) {
+    return null;
+  }
+  return {
+    action: verified.actionCode === "a" ? "approve_upi" : "reject_upi",
+    orderId: verified.targetId,
+    expiresAtEpoch: verified.expiresAtEpoch,
+  };
+}
+
+/**
+ * Builds an HMAC-signed, compact Telegram `callback_data` token strictly `<= 64` UTF-8 bytes
+ * in the format `p1:<a|r>:<proposalId>:<expBase36>:<hmac16>`.
+ */
+export function buildTelegramProposalCallbackData(
+  input: BuildTelegramProposalCallbackDataInput,
+  secret: string
+): string {
+  return buildCompactSignedCallback(
+    PROPOSAL_CALLBACK_PREFIX,
+    input.action === "approve_proposal" ? "a" : "r",
+    input.proposalId,
+    input.expiresAtEpoch,
+    secret,
+    "proposalId"
+  );
+}
+
+/**
+ * Parses and constant-time verifies a Telegram change-proposal callback token (`p1:...`) and enforces expiration.
+ */
+export function verifyTelegramProposalCallbackData(
+  callbackData: string,
+  secret: string,
+  nowEpoch: number = Math.floor(Date.now() / 1000)
+): ParsedTelegramProposalCallbackData | null {
+  const verified = verifyCompactSignedCallback(
+    PROPOSAL_CALLBACK_PREFIX,
+    callbackData,
+    secret,
+    nowEpoch
+  );
+  if (!verified) {
+    return null;
+  }
+  return {
+    action: verified.actionCode === "a" ? "approve_proposal" : "reject_proposal",
+    proposalId: verified.targetId,
+    expiresAtEpoch: verified.expiresAtEpoch,
+  };
+}
+
+function summarizeJsonPreview(value: Record<string, unknown>, maxLen = 280): string {
+  const raw = JSON.stringify(value);
+  return raw.length > maxLen ? `${raw.slice(0, maxLen - 3)}...` : raw;
+}
+
+async function loadConnectedTelegramConn(db: TapFlowDb, workspaceId: string) {
+  const [tgConn] = await db
+    .select({
+      id: channelConnections.id,
+      encryptedToken: channelConnections.encryptedToken,
+    })
+    .from(channelConnections)
+    .where(
+      and(
+        eq(channelConnections.workspaceId, workspaceId),
+        eq(channelConnections.channel, "telegram"),
+        eq(channelConnections.status, "connected")
+      )
+    )
+    .limit(1);
+  return tgConn ?? null;
 }
 
 /**
@@ -338,10 +469,145 @@ export async function dispatchTelegramUpiAlert(
 }
 
 /**
- * Handles a Telegram operator inline-button callback (`approve_upi` | `reject_upi`):
+ * Dispatches an HTML-escaped Bot API 10.5 AI change-proposal approval card (`[Approve Change]` / `[Reject Change]`)
+ * with `p1:<a|r>:<proposalId>:<expBase36>:<hmac16>` callbacks to all configured numeric operator chat IDs.
+ */
+export async function dispatchTelegramProposalAlert(
+  db: TapFlowDb,
+  input: DispatchTelegramProposalAlertInput
+): Promise<DispatchTelegramProposalAlertResult> {
+  const proposalId = typeof input.proposalId === "string" ? input.proposalId.trim() : "";
+  if (!proposalId) {
+    throw new UserFacingError("Proposal ID is required");
+  }
+
+  const [proposal] = await db
+    .select({
+      id: changeProposals.id,
+      workspaceId: changeProposals.workspaceId,
+      actorType: changeProposals.actorType,
+      targetEntity: changeProposals.targetEntity,
+      targetId: changeProposals.targetId,
+      beforeJson: changeProposals.beforeJson,
+      afterJson: changeProposals.afterJson,
+      riskLevel: changeProposals.riskLevel,
+      status: changeProposals.status,
+    })
+    .from(changeProposals)
+    .where(eq(changeProposals.id, proposalId))
+    .limit(1);
+
+  if (!proposal) {
+    throw new UserFacingError("Change proposal not found");
+  }
+
+  const [[workspace], tgConn] = await Promise.all([
+    db
+      .select({ id: workspaces.id, displayName: workspaces.displayName })
+      .from(workspaces)
+      .where(eq(workspaces.id, proposal.workspaceId))
+      .limit(1),
+    loadConnectedTelegramConn(db, proposal.workspaceId),
+  ]);
+
+  if (!tgConn) {
+    return {
+      sent: false,
+      skipped: true,
+      reason: "telegram_not_connected",
+      recipientCount: 0,
+      results: [],
+    };
+  }
+
+  const env = loadEnvConfig();
+  const secrets = decryptChannelSecrets(tgConn.encryptedToken, env.encryptionKey);
+  const operatorChatIds = secrets.operatorChatIds ?? [];
+  if (operatorChatIds.length === 0) {
+    return {
+      sent: false,
+      skipped: true,
+      reason: "no_operator_chat_ids",
+      recipientCount: 0,
+      results: [],
+    };
+  }
+
+  const nowEpoch = input.nowEpoch ?? Math.floor(Date.now() / 1000);
+  const ttlSeconds =
+    input.ttlSeconds && input.ttlSeconds > 0 ? Math.floor(input.ttlSeconds) : DEFAULT_OPS_TTL_SECONDS;
+  const expiresAtEpoch = nowEpoch + ttlSeconds;
+
+  const approveCb = buildTelegramProposalCallbackData(
+    { action: "approve_proposal", proposalId: proposal.id, expiresAtEpoch },
+    env.authSecret
+  );
+  const rejectCb = buildTelegramProposalCallbackData(
+    { action: "reject_proposal", proposalId: proposal.id, expiresAtEpoch },
+    env.authSecret
+  );
+
+  const safeWorkspace = escapeTelegramHtml(workspace?.displayName ?? "TapFlow Store");
+  const safeEntity = escapeTelegramHtml(proposal.targetEntity);
+  const safeTargetId = escapeTelegramHtml(proposal.targetId);
+  const safeRisk = escapeTelegramHtml(proposal.riskLevel);
+  const safeActor = escapeTelegramHtml(proposal.actorType);
+  const safeProposalId = escapeTelegramHtml(proposal.id);
+  const safeBefore = escapeTelegramHtml(summarizeJsonPreview(proposal.beforeJson));
+  const safeAfter = escapeTelegramHtml(summarizeJsonPreview(proposal.afterJson));
+
+  const messageText = [
+    `<b>AI Change Approval Required</b> · ${safeWorkspace}`,
+    `Entity: <b>${safeEntity}</b> (<code>${safeTargetId}</code>)`,
+    `Risk: <code>${safeRisk}</code> · Source: <code>${safeActor}</code>`,
+    `Before: <code>${safeBefore}</code>`,
+    `After: <code>${safeAfter}</code>`,
+    `Proposal: <code>${safeProposalId}</code>`,
+  ].join("\n");
+
+  const botToken = input.enableLiveTransport ? secrets.accessToken : undefined;
+  const results: OutboundSendResult[] = [];
+
+  for (const chatId of operatorChatIds) {
+    const res = await dispatchTelegramMessage(
+      {
+        chatId,
+        text: messageText,
+        parseMode: "HTML",
+        inlineKeyboard: [
+          [
+            { text: "Approve Change", callbackData: approveCb, style: "success" },
+            { text: "Reject Change", callbackData: rejectCb, style: "danger" },
+          ],
+        ],
+        ...(botToken ? { botToken } : {}),
+      },
+      {
+        sink: input.transport,
+        enableLiveTransport: input.enableLiveTransport,
+      }
+    );
+    results.push(res);
+  }
+
+  return {
+    sent: results.some((r) => r.ok),
+    skipped: false,
+    recipientCount: operatorChatIds.length,
+    results,
+    callbackData: {
+      approve: approveCb,
+      reject: rejectCb,
+    },
+  };
+}
+
+/**
+ * Handles a Telegram operator inline-button callback for both UPI payments (`op1:`)
+ * and staged AI change proposals (`p1:`):
  * verifies HMAC signature & expiry in constant time, answers the callback query FIRST,
  * authorizes numeric `fromUserId` against encrypted `operatorChatIds`, enforces single-use replay
- * protection, verifies live order state, and atomically settles or rejects the UPI order.
+ * protection, verifies live entity state, and atomically executes the approved action.
  */
 export async function handleTelegramOpsCallback(
   db: TapFlowDb,
@@ -354,21 +620,13 @@ export async function handleTelegramOpsCallback(
 
   const env = loadEnvConfig();
   const nowEpoch = input.nowEpoch ?? Math.floor(Date.now() / 1000);
-  const parsed = verifyTelegramOpsCallbackData(input.callbackData, env.authSecret, nowEpoch);
+  const parsedUpi = verifyTelegramOpsCallbackData(input.callbackData, env.authSecret, nowEpoch);
+  const parsedProposal = parsedUpi
+    ? null
+    : verifyTelegramProposalCallbackData(input.callbackData, env.authSecret, nowEpoch);
+  const parsedAction = parsedUpi?.action ?? parsedProposal?.action ?? null;
 
-  const [tgConn] = await db
-    .select({
-      encryptedToken: channelConnections.encryptedToken,
-    })
-    .from(channelConnections)
-    .where(
-      and(
-        eq(channelConnections.workspaceId, workspaceId),
-        eq(channelConnections.channel, "telegram"),
-        eq(channelConnections.status, "connected")
-      )
-    )
-    .limit(1);
+  const tgConn = await loadConnectedTelegramConn(db, workspaceId);
 
   const secrets = tgConn ? decryptChannelSecrets(tgConn.encryptedToken, env.encryptionKey) : null;
   const botToken = input.enableLiveTransport ? secrets?.accessToken : undefined;
@@ -379,21 +637,25 @@ export async function handleTelegramOpsCallback(
     input.fromUserId > 0 &&
     operatorChatIds.includes(input.fromUserId);
 
-  // Answer Telegram callback query FIRST before performing DB settlement / rejection work.
+  // Answer Telegram callback query FIRST before performing DB mutations.
   if (input.callbackQueryId?.trim()) {
-    const ackText = !parsed
+    const ackText = !parsedAction
       ? "Invalid or expired action"
       : !isAuthorizedOperator
         ? "Forbidden: operator access required"
-        : parsed.action === "approve_upi"
+        : parsedAction === "approve_upi"
           ? "Approving UPI payment..."
-          : "Rejecting UPI proof...";
+          : parsedAction === "reject_upi"
+            ? "Rejecting UPI proof..."
+            : parsedAction === "approve_proposal"
+              ? "Approving staged change..."
+              : "Rejecting staged change...";
 
     await dispatchTelegramCallbackAnswer(
       {
         callbackQueryId: input.callbackQueryId.trim(),
         text: ackText,
-        showAlert: !parsed || !isAuthorizedOperator,
+        showAlert: !parsedAction || !isAuthorizedOperator,
         ...(botToken ? { botToken } : {}),
       },
       {
@@ -403,7 +665,7 @@ export async function handleTelegramOpsCallback(
     );
   }
 
-  if (!parsed) {
+  if (!parsedAction) {
     throw new UserFacingError("Invalid or expired Telegram operator callback");
   }
 
@@ -411,6 +673,91 @@ export async function handleTelegramOpsCallback(
     throw new UserFacingError("Forbidden: unauthorized Telegram operator");
   }
 
+  if (parsedProposal) {
+    const [proposal] = await db
+      .select({
+        id: changeProposals.id,
+        workspaceId: changeProposals.workspaceId,
+        targetEntity: changeProposals.targetEntity,
+        targetId: changeProposals.targetId,
+        status: changeProposals.status,
+      })
+      .from(changeProposals)
+      .where(
+        and(
+          eq(changeProposals.id, parsedProposal.proposalId),
+          eq(changeProposals.workspaceId, workspaceId)
+        )
+      )
+      .limit(1);
+
+    if (!proposal) {
+      throw new UserFacingError("Change proposal not found");
+    }
+    if (proposal.status !== "pending_approval") {
+      throw new UserFacingError(`Proposal cannot be modified from status "${proposal.status}"`);
+    }
+
+    const replayEventId = `tgprop_${crypto
+      .createHash("sha256")
+      .update(input.callbackData.trim(), "utf8")
+      .digest("hex")
+      .slice(0, 24)}`;
+
+    const [claimedReplay] = await db
+      .insert(analyticsEvents)
+      .values({
+        id: replayEventId,
+        workspaceId,
+        eventName:
+          parsedProposal.action === "approve_proposal"
+            ? "telegram_ops_proposal_approved"
+            : "telegram_ops_proposal_rejected",
+        metaJson: {
+          action: parsedProposal.action,
+          proposalId: proposal.id,
+          targetEntity: proposal.targetEntity,
+          targetId: proposal.targetId,
+          operatorUserId: input.fromUserId,
+        },
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    if (!claimedReplay) {
+      throw new UserFacingError("Telegram operator action has already been processed");
+    }
+
+    if (parsedProposal.action === "approve_proposal") {
+      const applied = await approveAndApplyProposal(db, {
+        workspaceId,
+        proposalId: proposal.id,
+        actor: { kind: "telegram_ops", operatorUserId: input.fromUserId! },
+      });
+      return {
+        ok: true,
+        action: "approve_proposal",
+        proposalId: applied.id,
+        status: applied.status,
+        proposal: applied,
+      };
+    }
+
+    const rejected = await rejectProposal(db, {
+      workspaceId,
+      proposalId: proposal.id,
+      actorOperatorId: input.fromUserId!,
+    });
+    return {
+      ok: true,
+      action: "reject_proposal",
+      proposalId: rejected.id,
+      status: rejected.status,
+      proposal: rejected,
+    };
+  }
+
+  const parsed = parsedUpi!;
   const [order] = await db
     .select({
       id: orders.id,

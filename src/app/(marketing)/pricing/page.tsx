@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import type { FAQPage, Graph, SoftwareApplication } from "schema-dts";
 import { PricingCalculator } from "@/components/marketing/PricingCalculator";
+import { getPublicBaseUrl } from "@/modules/mcp/catalog";
 
 export const metadata: Metadata = {
   title: "Pricing — 0% Platform Fee Plans in INR & USD",
   description:
     "Simple flat pricing in INR and USD with 20% annual savings and 0% platform transaction fees on Direct UPI and BYO gateways.",
+  alternates: {
+    canonical: "/pricing",
+  },
 };
 
 const FAQ_ITEMS = [
@@ -31,8 +36,76 @@ const FAQ_ITEMS = [
 ] as const;
 
 export default function PricingPage() {
+  const baseUrl = getPublicBaseUrl();
+  const pageUrl = `${baseUrl}/pricing`;
+
+  const softwareApp: SoftwareApplication = {
+    "@type": "SoftwareApplication",
+    "@id": `${pageUrl}#software`,
+    name: "TapFlow",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: pageUrl,
+    description:
+      "Creator storefront builder, native WhatsApp/Instagram/Telegram AutoDM, and Direct UPI / BYO checkout at 0% TapFlow platform transaction fee.",
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Starter (Launch)",
+        price: "0",
+        priceCurrency: "INR",
+        url: `${baseUrl}/signup?plan=starter`,
+      },
+      {
+        "@type": "Offer",
+        name: "Pro (Annual)",
+        price: "559",
+        priceCurrency: "INR",
+        url: `${baseUrl}/signup?plan=pro`,
+      },
+      {
+        "@type": "Offer",
+        name: "Pro (Monthly)",
+        price: "699",
+        priceCurrency: "INR",
+        url: `${baseUrl}/signup?plan=pro`,
+      },
+      {
+        "@type": "Offer",
+        name: "Agency (Annual)",
+        price: "1599",
+        priceCurrency: "INR",
+        url: `${baseUrl}/signup?plan=agency`,
+      },
+    ],
+  };
+
+  const faqPage: FAQPage = {
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
+  const structuredData: Graph = {
+    "@context": "https://schema.org",
+    "@graph": [softwareApp, faqPage],
+  };
+
+  const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+      />
       <div className="max-w-2xl">
         <p className="font-mono text-xs font-medium text-muted-foreground">
           Transparent Creator Pricing

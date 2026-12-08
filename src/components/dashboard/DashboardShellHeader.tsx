@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   BarChart3,
   Bot,
+  Cpu,
   LayoutGrid,
   LogOut,
   MessageSquare,
@@ -42,6 +43,7 @@ const DASHBOARD_NAV_ITEMS = [
   { href: "/dashboard/orders", label: "Orders & Splits", icon: Receipt },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/payments", label: "Payments", icon: Wallet },
+  { href: "/dashboard/ai", label: "AI & MCP", icon: Cpu },
 ] as const;
 
 export function DashboardShellHeader({

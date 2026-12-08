@@ -49,6 +49,14 @@ export function Footer() {
                   Feature Comparison
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/mcp"
+                  className="inline-flex min-h-[44px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  MCP &amp; AI Portal
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -78,6 +86,14 @@ export function Footer() {
                 >
                   Billing &amp; Gateway FAQ
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="/llms.txt"
+                  className="inline-flex min-h-[44px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  AI Directory (llms.txt)
+                </a>
               </li>
             </ul>
           </div>

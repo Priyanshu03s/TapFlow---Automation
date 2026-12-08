@@ -66,6 +66,33 @@ const SIM_PRESETS: ReadonlyArray<{ label: string; text: string }> = [
   { label: "Lead phone + keyword", text: "send guide plz +919876543210" },
 ];
 
+type AgenticSubmitEvent = SubmitEvent & {
+  agentInvoked?: boolean;
+  respondWith?: (response: Promise<unknown>) => void;
+};
+
+const SHADOW_SIMULATOR_FORM_ATTRS: Record<string, string> = {
+  toolname: "tapflow_shadow_simulate_autodm",
+  tooldescription:
+    "Test an inbound follower message against Draft and Live AutoDM flows without sending real messages.",
+  toolautosubmit: "",
+};
+
+const SIM_CHANNEL_PARAM_ATTRS: Record<string, string> = {
+  toolparamdescription:
+    "Messaging channel to simulate (whatsapp, instagram, messenger, or telegram).",
+};
+
+const SIM_TRIGGER_PARAM_ATTRS: Record<string, string> = {
+  toolparamdescription:
+    "Inbound event kind: dm_message for Direct Message or comment_trigger for Reel/Post comment.",
+};
+
+const SIM_TEXT_PARAM_ATTRS: Record<string, string> = {
+  toolparamdescription:
+    "Inbound follower message text to dry-run against Draft and Live AutoDM flows.",
+};
+
 function flowToEditorState(flow?: DashboardFlowDto | null): EditorDraftFormState {
   if (!flow) {
     return {
@@ -297,30 +324,76 @@ export function AutomationsStudio({
     }
   }
 
-  async function handleRunSimulator(event: FormEvent<HTMLFormElement>) {
+  function handleRunSimulator(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busyAction) return;
+    const nativeEvent = event.nativeEvent as AgenticSubmitEvent;
+    const isAgentInvoked = nativeEvent.agentInvoked === true;
+    const respondWith =
+      typeof nativeEvent.respondWith === "function"
+        ? nativeEvent.respondWith.bind(nativeEvent)
+        : null;
+
+    if (busyAction) {
+      if (isAgentInvoked && respondWith) {
+        respondWith(
+          Promise.resolve({ ok: false, error: "Simulator is already running a dry-run." })
+        );
+      }
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const rawChannel = formData.get("channel");
+    const channel = (
+      typeof rawChannel === "string" &&
+      ["whatsapp", "instagram", "messenger", "telegram"].includes(rawChannel)
+        ? rawChannel
+        : simChannel
+    ) as ChannelKind;
+    const rawTrigger = formData.get("triggerKind");
+    const triggerKind =
+      rawTrigger === "comment_trigger" || rawTrigger === "dm_message"
+        ? rawTrigger
+        : simTriggerKind;
+    const rawInbound = formData.get("inboundText");
+    const inboundText = (typeof rawInbound === "string" ? rawInbound : simText).trim();
+
+    if (channel !== simChannel) setSimChannel(channel);
+    if (triggerKind !== simTriggerKind) setSimTriggerKind(triggerKind);
+    if (inboundText !== simText) setSimText(inboundText);
+
     setStatusMsg(null);
     setErrorMsg(null);
     setBusyAction("simulate");
 
-    try {
-      const res = await runShadowSimulatorAction(workspaceId, {
-        ...(selectedFlowId ? { flowId: selectedFlowId } : {}),
-        channel: simChannel,
-        inboundText: simText.trim(),
-        triggerKind: simTriggerKind,
-      });
+    const simPromise = (async () => {
+      try {
+        const res = await runShadowSimulatorAction(workspaceId, {
+          ...(selectedFlowId ? { flowId: selectedFlowId } : {}),
+          channel,
+          inboundText,
+          triggerKind,
+        });
 
-      if (!res.ok) {
-        setErrorMsg(res.error);
-        return;
+        if (!res.ok) {
+          setErrorMsg(res.error);
+          return { ok: false, error: res.error };
+        }
+        setSimResult(res.data);
+        setStatusMsg("Shadow Dry-Run completed without touching live buyers or outbound APIs.");
+        router.refresh();
+        return res.data;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Shadow Dry-Run failed.";
+        setErrorMsg(message);
+        return { ok: false, error: message };
+      } finally {
+        setBusyAction(null);
       }
-      setSimResult(res.data);
-      setStatusMsg("Shadow Dry-Run completed without touching live buyers or outbound APIs.");
-      router.refresh();
-    } finally {
-      setBusyAction(null);
+    })();
+
+    if (isAgentInvoked && respondWith) {
+      respondWith(simPromise);
     }
   }
 
@@ -783,7 +856,7 @@ export function AutomationsStudio({
               ))}
             </div>
 
-            <form onSubmit={handleRunSimulator} className="mt-4 space-y-3">
+            <form {...SHADOW_SIMULATOR_FORM_ATTRS} onSubmit={handleRunSimulator} className="mt-4 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label
@@ -794,6 +867,8 @@ export function AutomationsStudio({
                   </label>
                   <select
                     id="sim-channel"
+                    name="channel"
+                    {...SIM_CHANNEL_PARAM_ATTRS}
                     value={simChannel}
                     onChange={(e) => setSimChannel(e.target.value as ChannelKind)}
                     className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
@@ -814,6 +889,8 @@ export function AutomationsStudio({
                   </label>
                   <select
                     id="sim-trigger"
+                    name="triggerKind"
+                    {...SIM_TRIGGER_PARAM_ATTRS}
                     value={simTriggerKind}
                     onChange={(e) =>
                       setSimTriggerKind(
@@ -837,8 +914,10 @@ export function AutomationsStudio({
                 </label>
                 <input
                   id="sim-inbound-text"
+                  name="inboundText"
                   type="text"
                   required
+                  {...SIM_TEXT_PARAM_ATTRS}
                   value={simText}
                   onChange={(e) => setSimText(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"

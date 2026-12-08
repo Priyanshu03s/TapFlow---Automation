@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Minus } from "lucide-react";
+import type { WebPage, WithContext } from "schema-dts";
+import { getPublicBaseUrl } from "@/modules/mcp/catalog";
 
 export const metadata: Metadata = {
   title: "Compare TapFlow vs SuperProfile, Stan Store, Topmate, Linktree & ManyChat",
   description:
     "Side-by-side comparison of TapFlow against SuperProfile, Stan Store, Topmate, Linktree, and ManyChat across transaction fees, WhatsApp AutoDM, Direct UPI, and MCP safety.",
+  alternates: {
+    canonical: "/compare",
+  },
 };
 
 interface MatrixCell {
@@ -145,8 +150,33 @@ function StatusCell({ cell, emphasize = false }: { cell: MatrixCell; emphasize?:
 }
 
 export default function ComparePage() {
+  const baseUrl = getPublicBaseUrl();
+  const pageUrl = `${baseUrl}/compare`;
+
+  const structuredData: WithContext<WebPage> = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: "Compare TapFlow vs SuperProfile, Stan Store, Topmate, Linktree & ManyChat",
+    description:
+      "Side-by-side comparison of TapFlow against SuperProfile, Stan Store, Topmate, Linktree, and ManyChat across transaction fees, WhatsApp AutoDM, Direct UPI, and MCP safety.",
+    about: {
+      "@type": "SoftwareApplication",
+      name: "TapFlow",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+    },
+  };
+
+  const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+      />
       <div className="max-w-2xl">
         <p className="font-mono text-xs font-medium text-muted-foreground">
           Platform Feature Matrix
