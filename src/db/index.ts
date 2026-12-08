@@ -1,0 +1,106 @@
+import fs from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle as drizzlePglite, PgliteDatabase } from "drizzle-orm/pglite";
+import { drizzle as drizzleNeon, NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
+import { sql as sqlTag } from "drizzle-orm";
+import * as authSchema from "./auth-schema";
+import * as domainSchema from "./schema";
+import { loadEnvConfig } from "@/lib/env";
+
+export * from "./auth-schema";
+export * from "./schema";
+
+export const schema = { ...authSchema, ...domainSchema };
+export type TapFlowSchema = typeof schema;
+export type TapFlowDb =
+  | PgliteDatabase<TapFlowSchema>
+  | NeonHttpDatabase<TapFlowSchema>;
+
+const pgliteRegistry = new Map<string, PGlite>();
+
+const CORE_SQL_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS ba_user (id text PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, email_verified boolean NOT NULL DEFAULT false, image text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS ba_session (id text PRIMARY KEY, expires_at timestamp NOT NULL, token text NOT NULL UNIQUE, ip_address text, user_agent text, user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, active_workspace_id text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS ba_session_user_id_idx ON ba_session (user_id)`,
+  `CREATE TABLE IF NOT EXISTS ba_account (id text PRIMARY KEY, account_id text NOT NULL, provider_id text NOT NULL, user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, access_token text, refresh_token text, id_token text, access_token_expires_at timestamp, refresh_token_expires_at timestamp, scope text, password text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS ba_account_user_id_idx ON ba_account (user_id)`,
+  `CREATE TABLE IF NOT EXISTS ba_verification (id text PRIMARY KEY, identifier text NOT NULL, value text NOT NULL, expires_at timestamp NOT NULL, created_at timestamp DEFAULT now(), updated_at timestamp DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS ba_verification_identifier_idx ON ba_verification (identifier)`,
+  `CREATE TABLE IF NOT EXISTS ba_rate_limit (id text PRIMARY KEY, key text NOT NULL UNIQUE, count integer NOT NULL, last_request bigint NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS workspaces (id text PRIMARY KEY, owner_user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, handle text NOT NULL, display_name text NOT NULL, bio text NOT NULL DEFAULT '', avatar_url text, theme_config_json jsonb NOT NULL DEFAULT '{"preset":"studio_paper","layout":"list"}'::jsonb, currency_default text NOT NULL DEFAULT 'INR', country_code text NOT NULL DEFAULT 'IN', tax_profile_json jsonb, plan_tier text NOT NULL DEFAULT 'free', created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS workspaces_handle_lower_idx ON workspaces (lower(handle))`,
+  `CREATE TABLE IF NOT EXISTS workspace_members (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES ba_user(id) ON DELETE CASCADE, role text NOT NULL DEFAULT 'editor', invited_by text, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS workspace_members_ws_user_idx ON workspace_members (workspace_id, user_id)`,
+  `CREATE TABLE IF NOT EXISTS payment_rails (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, rail_type text NOT NULL, label text NOT NULL, public_config_json jsonb NOT NULL DEFAULT '{}'::jsonb, encrypted_secrets text, is_default boolean NOT NULL DEFAULT false, is_live boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS payment_rails_ws_idx ON payment_rails (workspace_id)`,
+  `CREATE TABLE IF NOT EXISTS products (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, slug text NOT NULL, kind text NOT NULL, title text NOT NULL, description text NOT NULL DEFAULT '', price_minor integer NOT NULL DEFAULT 0, compare_at_minor integer, currency text NOT NULL DEFAULT 'INR', geo_ppp_usd_minor integer, pwyw_min_minor integer, tax_rate_bps integer NOT NULL DEFAULT 0, fulfillment_json jsonb NOT NULL DEFAULT '{}'::jsonb, status text NOT NULL DEFAULT 'draft', sort_order integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS products_ws_slug_idx ON products (workspace_id, slug)`,
+  `CREATE INDEX IF NOT EXISTS products_ws_status_idx ON products (workspace_id, status, sort_order)`,
+  `CREATE TABLE IF NOT EXISTS booking_configs (id text PRIMARY KEY, product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, duration_minutes integer NOT NULL DEFAULT 30, timezone text NOT NULL DEFAULT 'Asia/Kolkata', weekly_slots_json jsonb NOT NULL DEFAULT '{}'::jsonb)`,
+  `CREATE TABLE IF NOT EXISTS bookings (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE, order_id text, buyer_email text NOT NULL, starts_at timestamp NOT NULL, ends_at timestamp NOT NULL, status text NOT NULL DEFAULT 'confirmed', meeting_url text, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS bookings_active_slot_lock_idx ON bookings (workspace_id, starts_at) WHERE status IN ('confirmed', 'pending_payment')`,
+  `CREATE TABLE IF NOT EXISTS orders (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, product_id text NOT NULL REFERENCES products(id), buyer_email text NOT NULL, buyer_phone text, buyer_user_id text, rail_type text NOT NULL, gross_minor integer NOT NULL, tax_minor integer NOT NULL DEFAULT 0, currency text NOT NULL DEFAULT 'INR', status text NOT NULL DEFAULT 'pending', gateway_ref text, invoice_number text, attribution_id text, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS orders_ws_status_created_idx ON orders (workspace_id, status, created_at)`,
+  `CREATE TABLE IF NOT EXISTS entitlements (id text PRIMARY KEY, order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, buyer_email text NOT NULL, product_id text NOT NULL REFERENCES products(id), grant_type text NOT NULL, access_token_hash text NOT NULL, expires_at timestamp, revoked_at timestamp, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS ledger_splits (id text PRIMARY KEY, order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, recipient_label text NOT NULL, recipient_role text NOT NULL, share_bps integer NOT NULL, recipient_share_minor integer NOT NULL, currency text NOT NULL, settlement_status text NOT NULL DEFAULT 'pending', created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS channel_connections (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, channel text NOT NULL, external_account_id text NOT NULL, encrypted_token text NOT NULL, webhook_secret_hash text NOT NULL, status text NOT NULL DEFAULT 'connected', created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS automation_flows (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name text NOT NULL, channel_scope text NOT NULL, trigger_type text NOT NULL, trigger_rules_json jsonb NOT NULL DEFAULT '{"keywords":[],"fuzzyHinglish":true}'::jsonb, draft_steps_json jsonb NOT NULL DEFAULT '[]'::jsonb, live_steps_json jsonb, status text NOT NULL DEFAULT 'draft', updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS automation_runs (id text PRIMARY KEY, flow_id text NOT NULL REFERENCES automation_flows(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, channel text NOT NULL, external_message_id text NOT NULL, contact_ref text NOT NULL, status text NOT NULL, is_simulation boolean NOT NULL DEFAULT false, step_log_json jsonb NOT NULL DEFAULT '[]'::jsonb, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS automation_runs_dedupe_idx ON automation_runs (workspace_id, channel, external_message_id)`,
+  `CREATE TABLE IF NOT EXISTS dm_jobs (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, job_type text NOT NULL, payload_json jsonb NOT NULL, run_at timestamp NOT NULL, status text NOT NULL DEFAULT 'queued', idempotency_key text NOT NULL UNIQUE, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS dm_jobs_status_run_at_idx ON dm_jobs (status, run_at)`,
+  `CREATE TABLE IF NOT EXISTS attribution_touches (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, signed_token text NOT NULL UNIQUE, source_channel text NOT NULL, post_or_keyword_ref text, utm_json jsonb NOT NULL DEFAULT '{}'::jsonb, converted_order_id text, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS leads (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, email text, phone text, source_channel text NOT NULL, attribution_id text, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS leads_ws_created_idx ON leads (workspace_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS mcp_tokens (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, token_hash text NOT NULL UNIQUE, scopes_json jsonb NOT NULL DEFAULT '[]'::jsonb, label text NOT NULL, revoked_at timestamp, created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS change_proposals (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, actor_type text NOT NULL, target_entity text NOT NULL, target_id text NOT NULL, before_json jsonb NOT NULL, after_json jsonb NOT NULL, risk_level text NOT NULL DEFAULT 'live_mutation', status text NOT NULL DEFAULT 'pending_approval', reviewed_by_user_id text, created_at timestamp NOT NULL DEFAULT now())`,
+] as const;
+
+/**
+ * Creates a Drizzle database instance backed by PGlite (offline dev/test) or Neon HTTP (prod).
+ */
+export async function createDb(options?: {
+  driver?: "pglite" | "neon";
+  dataDir?: string;
+  memory?: boolean;
+  connectionString?: string;
+}): Promise<TapFlowDb> {
+  const env = loadEnvConfig();
+  const driver = options?.driver ?? env.dbDriver;
+
+  if (driver === "neon") {
+    const conn = options?.connectionString ?? env.databaseUrl;
+    if (!conn) {
+      throw new Error("DATABASE_URL missing for Neon driver");
+    }
+    const client = neon(conn);
+    return drizzleNeon(client, { schema });
+  }
+
+  if (options?.memory) {
+    const client = new PGlite();
+    return drizzlePglite(client, { schema });
+  }
+
+  const dataDir = options?.dataDir ?? env.pgliteDataDir;
+  let client = pgliteRegistry.get(dataDir);
+  if (!client) {
+    // PGlite's NodeFS creates only the final segment; pre-creating parent dirs prevents ENOENT on fresh checkouts.
+    if (!dataDir.startsWith("memory://") && !dataDir.startsWith("idb://")) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    client = new PGlite(dataDir);
+    pgliteRegistry.set(dataDir, client);
+  }
+  return drizzlePglite(client, { schema });
+}
+
+/**
+ * Idempotently bootstraps TapFlow tables, indexes, and partial locks for PGlite and local runs.
+ */
+export async function applyCoreSqlConstraints(db: TapFlowDb): Promise<void> {
+  for (const stmt of CORE_SQL_STATEMENTS) {
+    await db.execute(sqlTag.raw(stmt));
+  }
+}
