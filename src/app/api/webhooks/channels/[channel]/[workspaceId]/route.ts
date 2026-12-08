@@ -164,7 +164,8 @@ export async function POST(
             kind: "telegram_callback",
             ok: cbRes.ok,
             action: cbRes.action,
-            orderId: cbRes.orderId,
+            ...("orderId" in cbRes ? { orderId: cbRes.orderId } : {}),
+            ...("proposalId" in cbRes ? { proposalId: cbRes.proposalId } : {}),
             status: cbRes.status,
           });
         } catch (err) {
