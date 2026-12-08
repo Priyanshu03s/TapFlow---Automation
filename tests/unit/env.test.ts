@@ -7,6 +7,31 @@ describe("loadEnvConfig", () => {
     expect(cfg.dbDriver).toBe("pglite");
     expect(cfg.useSecureCookies).toBe(false);
     expect(cfg.pgliteDataDir).toBe(".pglite/tapflow");
+    expect(cfg.resendApiKey).toBeUndefined();
+    expect(cfg.resendFromEmail).toBe("TapFlow <onboarding@resend.dev>");
+    expect(cfg.uploadDir).toBe(".uploads/tapflow");
+  });
+
+  it("reads optional Resend and upload directory settings when provided", () => {
+    const cfg = loadEnvConfig({
+      NODE_ENV: "test",
+      RESEND_API_KEY: "  re_test_12345  ",
+      RESEND_FROM_EMAIL: "Studio <hello@studio.example>",
+      UPLOAD_DIR: "  /var/data/tapflow-uploads ",
+    });
+    expect(cfg.resendApiKey).toBe("re_test_12345");
+    expect(cfg.resendFromEmail).toBe("Studio <hello@studio.example>");
+    expect(cfg.uploadDir).toBe("/var/data/tapflow-uploads");
+
+    const blank = loadEnvConfig({
+      NODE_ENV: "test",
+      RESEND_API_KEY: "   ",
+      RESEND_FROM_EMAIL: "   ",
+      UPLOAD_DIR: "",
+    });
+    expect(blank.resendApiKey).toBeUndefined();
+    expect(blank.resendFromEmail).toBe("TapFlow <onboarding@resend.dev>");
+    expect(blank.uploadDir).toBe(".uploads/tapflow");
   });
 
   it("enables secure cookies and requires non-empty DATABASE_URL + DIRECT_URL when dbDriver is neon in production", () => {
