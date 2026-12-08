@@ -134,3 +134,10 @@ export function verifyHmacBase64(
 
   return timingSafeHmacEqual(payload, actual, secret);
 }
+
+/**
+ * Computes a lowercase SHA-256 hex digest of a UTF-8 string.
+ */
+export function hashSha256Hex(value: string): string {
+  return crypto.createHash("sha256").update(value, "utf8").digest("hex");
+}

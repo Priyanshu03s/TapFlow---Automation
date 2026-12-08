@@ -347,33 +347,43 @@ export const leads = pgTable(
   (t) => [index("leads_ws_created_idx").on(t.workspaceId, t.createdAt)]
 );
 
-export const mcpTokens = pgTable("mcp_tokens", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  tokenHash: text("token_hash").notNull().unique(),
-  scopesJson: jsonb("scopes_json").$type<string[]>().notNull().default([]),
-  label: text("label").notNull(),
-  revokedAt: timestamp("revoked_at"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+export const mcpTokens = pgTable(
+  "mcp_tokens",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    scopesJson: jsonb("scopes_json").$type<string[]>().notNull().default([]),
+    label: text("label").notNull(),
+    mintedByUserId: text("minted_by_user_id"),
+    allowLowRiskApprove: boolean("allow_low_risk_approve").notNull().default(false),
+    revokedAt: timestamp("revoked_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("mcp_tokens_ws_idx").on(t.workspaceId)]
+);
 
-export const changeProposals = pgTable("change_proposals", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspaces.id, { onDelete: "cascade" }),
-  actorType: text("actor_type").notNull(), // remote_mcp | webmcp
-  targetEntity: text("target_entity").notNull(),
-  targetId: text("target_id").notNull(),
-  beforeJson: jsonb("before_json").$type<Record<string, unknown>>().notNull(),
-  afterJson: jsonb("after_json").$type<Record<string, unknown>>().notNull(),
-  riskLevel: text("risk_level").notNull().default("live_mutation"),
-  status: text("status").notNull().default("pending_approval"), // pending_approval | approved | rejected | applied
-  reviewedByUserId: text("reviewed_by_user_id"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+export const changeProposals = pgTable(
+  "change_proposals",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    actorType: text("actor_type").notNull(), // remote_mcp | webmcp
+    targetEntity: text("target_entity").notNull(),
+    targetId: text("target_id").notNull(),
+    beforeJson: jsonb("before_json").$type<Record<string, unknown>>().notNull(),
+    afterJson: jsonb("after_json").$type<Record<string, unknown>>().notNull(),
+    riskLevel: text("risk_level").notNull().default("live_mutation"),
+    status: text("status").notNull().default("pending_approval"), // pending_approval | approved | rejected | applied
+    reviewedByUserId: text("reviewed_by_user_id"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("change_proposals_ws_status_idx").on(t.workspaceId, t.status, t.createdAt)]
+);
 
 export const verifiedReviews = pgTable(
   "verified_reviews",
