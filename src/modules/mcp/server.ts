@@ -985,71 +985,87 @@ export async function handleMcpHttpRequest(
   req: Request,
   options?: { onProposalDispatch?: OutboundTransportSink }
 ): Promise<Response> {
-  const originRejection = checkMcpOrigin(req);
-  if (originRejection) {
-    return originRejection;
-  }
+  try {
+    const originRejection = checkMcpOrigin(req);
+    if (originRejection) {
+      return originRejection;
+    }
 
-  const authHeader = req.headers.get("authorization") ?? "";
-  const match = BEARER_HEADER_RE.exec(authHeader.trim());
-  const rawToken = match?.[1];
-  if (!rawToken) {
-    return unauthorizedBearerResponse();
-  }
+    const authHeader = req.headers.get("authorization") ?? "";
+    const match = BEARER_HEADER_RE.exec(authHeader.trim());
+    const rawToken = match?.[1];
+    if (!rawToken) {
+      return unauthorizedBearerResponse();
+    }
 
-  const authCtx = await verifyMcpBearerToken(db, rawToken);
-  if (!authCtx) {
-    return unauthorizedBearerResponse();
-  }
+    const authCtx = await verifyMcpBearerToken(db, rawToken);
+    if (!authCtx) {
+      return unauthorizedBearerResponse();
+    }
 
-  const withinLimit = await consumeMcpRateLimit(db, authCtx.tokenId);
-  if (!withinLimit) {
+    const withinLimit = await consumeMcpRateLimit(db, authCtx.tokenId);
+    if (!withinLimit) {
+      return withNoStore(
+        Response.json(
+          {
+            jsonrpc: "2.0",
+            error: {
+              code: -32029,
+              message: "Rate limit exceeded. Retry after 60 seconds.",
+            },
+            id: null,
+          },
+          {
+            status: 429,
+            headers: {
+              "Retry-After": "60",
+            },
+          }
+        )
+      );
+    }
+
+    const handler = createMcpHandler(
+      () => createTapFlowMcpServer(db, authCtx, options),
+      {
+        responseMode: "json",
+        legacy: "stateless",
+        logger: {
+          warn: (msg) => {
+            if (typeof msg === "string" && msg.startsWith("responseMode: 'json'")) {
+              return;
+            }
+            console.warn(msg);
+          },
+        },
+      }
+    );
+
+    const response = await handler.fetch(req, {
+      authInfo: {
+        token: rawToken,
+        clientId: authCtx.tokenId,
+        scopes: authCtx.scopes,
+        extra: {
+          workspaceId: authCtx.workspaceId,
+        },
+      },
+    });
+
+    return withNoStore(response);
+  } catch {
     return withNoStore(
       Response.json(
         {
           jsonrpc: "2.0",
           error: {
-            code: -32029,
-            message: "Rate limit exceeded. Retry after 60 seconds.",
+            code: -32603,
+            message: "Internal MCP server error",
           },
           id: null,
         },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": "60",
-          },
-        }
+        { status: 500 }
       )
     );
   }
-
-  const handler = createMcpHandler(
-    () => createTapFlowMcpServer(db, authCtx, options),
-    {
-      responseMode: "json",
-      legacy: "stateless",
-      logger: {
-        warn: (msg) => {
-          if (typeof msg === "string" && msg.startsWith("responseMode: 'json'")) {
-            return;
-          }
-          console.warn(msg);
-        },
-      },
-    }
-  );
-
-  const response = await handler.fetch(req, {
-    authInfo: {
-      token: rawToken,
-      clientId: authCtx.tokenId,
-      scopes: authCtx.scopes,
-      extra: {
-        workspaceId: authCtx.workspaceId,
-      },
-    },
-  });
-
-  return withNoStore(response);
 }

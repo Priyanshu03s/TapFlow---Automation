@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,11 +9,55 @@ import {
   MessageSquare,
   ShieldCheck,
 } from "lucide-react";
+import type { Graph, Organization, WebSite } from "schema-dts";
 import { HeroSandbox } from "@/components/marketing/HeroSandbox";
+import { getPublicBaseUrl } from "@/modules/mcp/catalog";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "TapFlow — Creator Storefronts, Native AutoDM & 0% Fee Payments",
+  },
+  description:
+    "Launch your @handle storefront, automate WhatsApp, Instagram & Telegram DMs, and settle payments straight to Direct UPI or your own gateway at 0% platform fee.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function HomePage() {
+  const baseUrl = getPublicBaseUrl();
+
+  const organization: Organization = {
+    "@type": "Organization",
+    "@id": `${baseUrl}/#organization`,
+    name: "TapFlow",
+    url: baseUrl,
+    logo: `${baseUrl}/icon.svg`,
+    description:
+      "Creator storefronts, native WhatsApp, Instagram & Telegram AutoDM, Direct UPI & BYO gateways at 0% platform transaction fee, and Dual Safe Gate MCP tooling.",
+  };
+
+  const website: WebSite = {
+    "@type": "WebSite",
+    "@id": `${baseUrl}/#website`,
+    name: "TapFlow",
+    url: baseUrl,
+    publisher: { "@id": `${baseUrl}/#organization` },
+  };
+
+  const structuredData: Graph = {
+    "@context": "https://schema.org",
+    "@graph": [organization, website],
+  };
+
+  const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+      />
       <HeroSandbox />
 
       <section

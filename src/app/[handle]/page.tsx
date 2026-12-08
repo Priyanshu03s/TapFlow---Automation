@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import type { AggregateRating, Graph, Product, ProfilePage } from "schema-dts";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { getInitializedDb } from "@/db";
 import { loadEnvConfig } from "@/lib/env";
 import { parseStorefrontHandleParam } from "@/lib/handle-routing";
 import { recordShareBonusVisit } from "@/modules/commerce/reviews-referrals";
+import { getPublicBaseUrl } from "@/modules/mcp/catalog";
 import { getPublicStorefrontByHandle } from "@/modules/storefront/queries";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +75,9 @@ export async function generateMetadata({ params }: HandlePageProps): Promise<Met
   return {
     title,
     description,
+    alternates: {
+      canonical: `/@${workspace.handle}`,
+    },
     openGraph: {
       title,
       description,
@@ -96,40 +101,60 @@ export default async function PublicStorefrontPage({ params, searchParams }: Han
   await recordReferralVisitIfPresent(resolvedSearchParams.ref, storefront.workspace.handle);
 
   const env = loadEnvConfig();
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://tapflow.bio").replace(/\/+$/, "");
+  const baseUrl = getPublicBaseUrl();
   const profileUrl = `${baseUrl}/@${storefront.workspace.handle}`;
+  const ogImageUrl = `${profileUrl}/opengraph-image`;
 
-  const structuredData = {
+  const aggregateRating: AggregateRating | undefined =
+    storefront.reviews.length > 0
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: Number(
+            (
+              storefront.reviews.reduce((sum, review) => sum + review.rating, 0) /
+              storefront.reviews.length
+            ).toFixed(1)
+          ),
+          reviewCount: storefront.reviews.length,
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined;
+
+  const profileNode: ProfilePage = {
+    "@type": "ProfilePage",
+    "@id": `${profileUrl}#profile`,
+    url: profileUrl,
+    name: `${storefront.workspace.displayName} (@${storefront.workspace.handle})`,
+    mainEntity: {
+      "@type": "Person",
+      name: storefront.workspace.displayName,
+      alternateName: `@${storefront.workspace.handle}`,
+      description: storefront.workspace.bio || undefined,
+      url: profileUrl,
+    },
+  };
+
+  const productNodes: Product[] = storefront.products.map((product) => ({
+    "@type": "Product",
+    name: product.title,
+    description: product.description || undefined,
+    image: ogImageUrl,
+    sku: product.slug,
+    url: `${profileUrl}#offer-${product.slug}`,
+    offers: {
+      "@type": "Offer",
+      price: (product.priceMinor / 100).toFixed(2),
+      priceCurrency: product.currency,
+      availability: "https://schema.org/InStock",
+      url: `${profileUrl}#offer-${product.slug}`,
+    },
+    ...(aggregateRating ? { aggregateRating } : {}),
+  }));
+
+  const structuredData: Graph = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ProfilePage",
-        "@id": `${profileUrl}#profile`,
-        url: profileUrl,
-        name: `${storefront.workspace.displayName} (@${storefront.workspace.handle})`,
-        mainEntity: {
-          "@type": "Person",
-          name: storefront.workspace.displayName,
-          alternateName: `@${storefront.workspace.handle}`,
-          description: storefront.workspace.bio || undefined,
-          url: profileUrl,
-        },
-      },
-      ...storefront.products.map((product) => ({
-        "@type": "Product",
-        name: product.title,
-        description: product.description || undefined,
-        sku: product.slug,
-        url: `${profileUrl}#offer-${product.slug}`,
-        offers: {
-          "@type": "Offer",
-          price: (product.priceMinor / 100).toFixed(2),
-          priceCurrency: product.currency,
-          availability: "https://schema.org/InStock",
-          url: `${profileUrl}#offer-${product.slug}`,
-        },
-      })),
-    ],
+    "@graph": [profileNode, ...productNodes],
   };
 
   const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");

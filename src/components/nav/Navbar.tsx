@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Product" },
   { href: "/pricing", label: "Pricing" },
   { href: "/compare", label: "Compare" },
+  { href: "/mcp", label: "MCP & AI" },
 ] as const;
 
 export function Navbar() {
