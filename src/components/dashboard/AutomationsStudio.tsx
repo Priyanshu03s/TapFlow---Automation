@@ -358,6 +358,10 @@ export function AutomationsStudio({
     const rawInbound = formData.get("inboundText");
     const inboundText = (typeof rawInbound === "string" ? rawInbound : simText).trim();
 
+    if (channel !== simChannel) setSimChannel(channel);
+    if (triggerKind !== simTriggerKind) setSimTriggerKind(triggerKind);
+    if (inboundText !== simText) setSimText(inboundText);
+
     setStatusMsg(null);
     setErrorMsg(null);
     setBusyAction("simulate");

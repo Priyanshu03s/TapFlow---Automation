@@ -16,7 +16,7 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import { FormEvent, useCallback, useId, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   TapFlowWebMcpBridge,
   type WebMcpToolStatusDto,
@@ -187,6 +187,33 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
   const webMcpSupported = webMcpTools.some((tool) => tool.state.supported);
   const registeredToolsCount = webMcpTools.filter((tool) => tool.state.registered).length;
 
+  useEffect(() => {
+    setTokens(initialState.tokens);
+  }, [initialState.tokens]);
+
+  useEffect(() => {
+    setProposals(initialState.proposals);
+  }, [initialState.proposals]);
+
+  useEffect(() => {
+    setLiveProducts(initialState.liveProducts);
+    if (initialState.liveProducts.length === 0) {
+      setDemoProductId("");
+      setDemoTitle("");
+      setDemoDesc("");
+      return;
+    }
+    const stillValid = demoProductId
+      ? initialState.liveProducts.find((p) => p.id === demoProductId)
+      : undefined;
+    if (!stillValid) {
+      const next = initialState.liveProducts[0];
+      setDemoProductId(next.id);
+      setDemoTitle(buildDefaultDemoTitle(next.title));
+      setDemoDesc(buildDefaultDemoDescription(next.description));
+    }
+  }, [initialState.liveProducts, demoProductId]);
+
   const handleProposalStagedFromBridge = useCallback((staged: ChangeProposalDto) => {
     setProposals((prev) => [staged, ...prev.filter((item) => item.id !== staged.id)]);
     setStatusMsg(
@@ -246,6 +273,8 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
         `Minted MCP token "${res.data.token.label}". Copy it now — it will never be shown again.`
       );
       router.refresh();
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Failed to mint MCP token.");
     } finally {
       setBusyAction(null);
     }
@@ -280,6 +309,8 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
       }
       setStatusMsg(`Revoked MCP token "${res.data.label}".`);
       router.refresh();
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Failed to revoke MCP token.");
     } finally {
       setBusyAction(null);
     }
@@ -318,6 +349,8 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
         `Staged WebMCP copy proposal ${res.data.id} for "${selectedDemoProduct.title}". Review and approve below.`
       );
       router.refresh();
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Failed to stage copy proposal.");
     } finally {
       setBusyAction(null);
     }
@@ -360,6 +393,8 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
 
       setStatusMsg(`Approved & applied proposal ${proposal.id} to live storefront state.`);
       router.refresh();
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Failed to approve proposal.");
     } finally {
       setBusyAction(null);
     }
@@ -381,6 +416,8 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
       setProposals((prev) => prev.map((item) => (item.id === proposal.id ? res.data : item)));
       setStatusMsg(`Rejected proposal ${proposal.id}. Live state was not modified.`);
       router.refresh();
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Failed to reject proposal.");
     } finally {
       setBusyAction(null);
     }
@@ -723,7 +760,7 @@ export function AiControlPlane({ initialState, role }: AiControlPlaneProps) {
                     return (
                       <tr key={token.id} className="align-top">
                         <th scope="row" className="px-3 py-3.5 font-normal text-foreground">
-                          <p className="font-semibold text-foreground">{token.label}</p>
+                          <p className="break-words font-semibold text-foreground">{token.label}</p>
                           <p className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">
                             {token.id}
                           </p>
