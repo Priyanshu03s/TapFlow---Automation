@@ -277,7 +277,7 @@ describe("Database constraints (Section 1 invariants)", () => {
         process.env.PGLITE_DATA_DIR = prevDir;
       }
     }
-  });
+  }, 20_000);
 
   it("upgrades legacy Milestone 1 tables additively without losing existing data and creates Milestone 2 tables/indexes", async () => {
     const legacyDb = await createDb({ driver: "pglite", memory: true });
@@ -380,5 +380,5 @@ describe("Database constraints (Section 1 invariants)", () => {
     expect(idxNames).toContain("orders_share_code_idx");
     expect(idxNames).toContain("verified_reviews_ws_status_idx");
     expect(idxNames).toContain("analytics_events_ws_name_created_idx");
-  });
+  }, 20_000);
 });

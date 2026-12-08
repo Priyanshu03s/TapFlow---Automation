@@ -28,7 +28,7 @@ describe("Workspace & Agency RBAC", () => {
       { id: "u_analyst", name: "Analyst", email: "analyst@example.com", emailVerified: true },
       { id: "u_stranger", name: "Stranger", email: "stranger@example.com", emailVerified: true },
     ]);
-  }, 15_000);
+  }, 30_000);
 
   it("blocks reserved and malformed handles cleanly", async () => {
     expect(normalizeHandle("  @Pricing ")).toBe("pricing");

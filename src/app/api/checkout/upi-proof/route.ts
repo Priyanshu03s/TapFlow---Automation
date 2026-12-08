@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getInitializedDb } from "@/db";
 import { UserFacingError } from "@/lib/errors";
+import { dispatchTelegramUpiAlert } from "@/modules/automations/telegram-ops";
 import { submitUpiProof } from "@/modules/commerce/checkout";
 
 const UpiProofRequestSchema = z.object({
@@ -30,6 +31,15 @@ export async function POST(req: Request): Promise<Response> {
       buyerEmail: parsed.buyerEmail,
       utrReference: parsed.utrReference,
     });
+
+    try {
+      await dispatchTelegramUpiAlert(db, {
+        orderId: order.orderId,
+        enableLiveTransport: process.env.TAPFLOW_LIVE_CHANNEL_SEND === "true",
+      });
+    } catch {
+      // Non-fatal: buyer UTR submission succeeds even if optional Telegram Ops alert fails
+    }
 
     return NextResponse.json(
       {

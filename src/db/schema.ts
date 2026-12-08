@@ -269,7 +269,7 @@ export const automationFlows = pgTable(
     channelScope: text("channel_scope").notNull(), // whatsapp | instagram | messenger | telegram | omnichannel
     triggerType: text("trigger_type").notNull(),
     triggerRulesJson: jsonb("trigger_rules_json")
-      .$type<{ keywords: string[]; fuzzyHinglish: boolean }>()
+      .$type<{ keywords: string[]; fuzzyHinglish: boolean; excludeKeywords?: string[] }>()
       .notNull()
       .default({ keywords: [], fuzzyHinglish: true }),
     draftStepsJson: jsonb("draft_steps_json").$type<Array<Record<string, unknown>>>().notNull().default([]),
