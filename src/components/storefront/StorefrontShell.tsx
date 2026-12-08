@@ -72,6 +72,7 @@ export function StorefrontShell({
   const themeVars = resolveThemeVariables(workspace.themeConfigJson);
   const layoutMode = workspace.themeConfigJson?.layout === "bento_pro" ? "bento_pro" : "list";
   const HeadingTag = previewMode ? "h2" : "h1";
+  const MainTag = previewMode ? "div" : "main";
 
   const [selectedProduct, setSelectedProduct] = useState<PublicStorefrontProduct | null>(null);
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -194,7 +195,7 @@ export function StorefrontShell({
           ) : null}
         </header>
 
-        <main className="mt-10">
+        <MainTag className="mt-10">
           {products.length === 0 ? (
             <div className="rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-8 text-center">
               <p className="text-sm font-medium text-[var(--store-ink)]">
@@ -208,14 +209,14 @@ export function StorefrontShell({
           ) : (
             <div
               className={
-                layoutMode === "bento_pro"
+                !previewMode && layoutMode === "bento_pro"
                   ? "grid grid-cols-1 gap-4 sm:grid-cols-2"
                   : "flex flex-col gap-3.5"
               }
             >
               {products.map((product, index) => {
                 const isFeaturedBento =
-                  layoutMode === "bento_pro" && index === 0 && products.length >= 2;
+                  !previewMode && layoutMode === "bento_pro" && index === 0 && products.length >= 2;
                 const priceText = formatMinorCurrency(product.priceMinor, product.currency);
                 const compareAtText =
                   product.compareAtMinor && product.compareAtMinor > product.priceMinor
@@ -275,7 +276,7 @@ export function StorefrontShell({
               })}
             </div>
           )}
-        </main>
+        </MainTag>
 
         <footer className="mt-14 flex flex-col items-center gap-2 border-t border-[var(--store-border)] pt-6 text-center text-xs text-[var(--store-muted)]">
           <div className="flex items-center gap-3">

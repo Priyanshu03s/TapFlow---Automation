@@ -15,6 +15,7 @@ function attachErrorCollector(page: Page) {
 }
 
 async function assertPageHealth(page: Page) {
+  await expect(page.locator("main")).toHaveCount(1);
   const metrics = await page.evaluate(() => ({
     h1Count: document.querySelectorAll("h1").length,
     scrollWidth: document.documentElement.scrollWidth,

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { ZodError } from "zod";
 import { getInitializedDb, type TapFlowDb } from "@/db";
 import { getAuth } from "@/lib/auth";
 import {
@@ -65,6 +66,9 @@ async function runAuthorizedAction<T>(
 
     return { ok: true, data: result };
   } catch (error) {
+    if (error instanceof ZodError) {
+      return { ok: false, error: error.issues[0]?.message ?? "Invalid input" };
+    }
     return {
       ok: false,
       error: error instanceof Error && error.message.trim() ? error.message : "Action failed.",
@@ -111,8 +115,9 @@ export async function upsertProductAction(
   workspaceId: string,
   productInput: UpsertProductInput
 ): Promise<ActionResult<Awaited<ReturnType<typeof upsertProduct>>>> {
-  return runAuthorizedAction(({ db, userId }) =>
-    upsertProduct(db, userId, workspaceId, productInput)
+  return runAuthorizedAction(
+    ({ db, userId }) => upsertProduct(db, userId, workspaceId, productInput),
+    { getHandle: (res) => res.workspaceHandle }
   );
 }
 
@@ -121,8 +126,9 @@ export async function toggleProductStatusAction(
   productId: string,
   status: "draft" | "published" | "archived"
 ): Promise<ActionResult<Awaited<ReturnType<typeof toggleProductStatus>>>> {
-  return runAuthorizedAction(({ db, userId }) =>
-    toggleProductStatus(db, userId, workspaceId, productId, status)
+  return runAuthorizedAction(
+    ({ db, userId }) => toggleProductStatus(db, userId, workspaceId, productId, status),
+    { getHandle: (res) => res.workspaceHandle }
   );
 }
 
@@ -131,8 +137,9 @@ export async function reorderProductAction(
   productId: string,
   direction: "up" | "down"
 ): Promise<ActionResult<Awaited<ReturnType<typeof reorderProduct>>>> {
-  return runAuthorizedAction(({ db, userId }) =>
-    reorderProduct(db, userId, workspaceId, productId, direction)
+  return runAuthorizedAction(
+    ({ db, userId }) => reorderProduct(db, userId, workspaceId, productId, direction),
+    { getHandle: (res) => res.workspaceHandle }
   );
 }
 

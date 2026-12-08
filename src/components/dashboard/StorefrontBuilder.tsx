@@ -13,7 +13,7 @@ import {
   Sparkles,
   Wand2,
 } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useId, useState } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { formatMinorCurrency } from "@/lib/pricing";
 import {
@@ -106,6 +106,7 @@ export function StorefrontBuilder({
   role,
 }: StorefrontBuilderProps) {
   const router = useRouter();
+  const studioTabId = useId();
   const canEdit = role !== "analyst";
 
   const [workspace, setWorkspace] = useState<DashboardWorkspace>(initialWorkspace);
@@ -380,9 +381,11 @@ export function StorefrontBuilder({
         className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-background p-1 md:hidden"
       >
         <button
+          id={`${studioTabId}-editor-tab`}
           type="button"
           role="tab"
           aria-selected={mobileTab === "editor"}
+          aria-controls={`${studioTabId}-editor-panel`}
           onClick={() => setMobileTab("editor")}
           className={
             mobileTab === "editor"
@@ -395,9 +398,11 @@ export function StorefrontBuilder({
         </button>
 
         <button
+          id={`${studioTabId}-preview-tab`}
           type="button"
           role="tab"
           aria-selected={mobileTab === "preview"}
+          aria-controls={`${studioTabId}-preview-panel`}
           onClick={() => setMobileTab("preview")}
           className={
             mobileTab === "preview"
@@ -411,7 +416,12 @@ export function StorefrontBuilder({
       </div>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start">
-        <div className={mobileTab === "editor" ? "min-w-0 space-y-6" : "hidden min-w-0 space-y-6 md:block"}>
+        <div
+          id={`${studioTabId}-editor-panel`}
+          role="tabpanel"
+          aria-labelledby={`${studioTabId}-editor-tab`}
+          className={mobileTab === "editor" ? "min-w-0 space-y-6" : "hidden min-w-0 space-y-6 md:block"}
+        >
           <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -667,7 +677,7 @@ export function StorefrontBuilder({
                       name="priceMajor"
                       type="number"
                       min="0"
-                      step="1"
+                      step="0.01"
                       required
                       value={newPriceMajor}
                       onChange={(e) => setNewPriceMajor(e.target.value)}
@@ -821,29 +831,33 @@ export function StorefrontBuilder({
           </section>
         </div>
 
-        <aside
-          aria-label="Live storefront mobile preview"
+        <div
+          id={`${studioTabId}-preview-panel`}
+          role="tabpanel"
+          aria-labelledby={`${studioTabId}-preview-tab`}
           className={mobileTab === "preview" ? "min-w-0" : "hidden min-w-0 md:block"}
         >
-          <div className="mx-auto w-full max-w-[390px] rounded-[30px] border border-border bg-background p-3 shadow-sm md:sticky md:top-24">
-            <div className="mb-2.5 flex items-center justify-between rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs">
-              <span className="truncate font-mono text-muted-foreground">
-                tapflow.bio/@{workspace.handle}
-              </span>
-              <span className="shrink-0 font-mono text-[11px] font-semibold text-verified-ink">
-                Live Preview
-              </span>
-            </div>
+          <aside aria-label="Live storefront mobile preview">
+            <div className="mx-auto w-full max-w-[390px] rounded-[30px] border border-border bg-background p-3 shadow-sm md:sticky md:top-24">
+              <div className="mb-2.5 flex items-center justify-between rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs">
+                <span className="truncate font-mono text-muted-foreground">
+                  tapflow.bio/@{workspace.handle}
+                </span>
+                <span className="shrink-0 font-mono text-[11px] font-semibold text-verified-ink">
+                  Live Preview
+                </span>
+              </div>
 
-            <div className="overflow-hidden rounded-[22px] border border-border">
-              <StorefrontShell
-                workspace={workspace}
-                products={publishedProducts}
-                previewMode
-              />
+              <div className="overflow-hidden rounded-[22px] border border-border">
+                <StorefrontShell
+                  workspace={workspace}
+                  products={publishedProducts}
+                  previewMode
+                />
+              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        </div>
       </div>
     </div>
   );

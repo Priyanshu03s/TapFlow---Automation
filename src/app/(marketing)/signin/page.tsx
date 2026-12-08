@@ -12,10 +12,23 @@ interface SigninPageProps {
 }
 
 function resolveSafeNextPath(rawNext?: string): string {
-  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
+  if (
+    !rawNext ||
+    !rawNext.startsWith("/") ||
+    rawNext.startsWith("//") ||
+    rawNext.startsWith("/\\")
+  ) {
     return "/dashboard/storefront";
   }
-  return rawNext;
+  try {
+    const parsed = new URL(rawNext, "http://tapflow.local");
+    if (parsed.origin !== "http://tapflow.local") {
+      return "/dashboard/storefront";
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "/dashboard/storefront";
+  }
 }
 
 export default async function SigninPage({ searchParams }: SigninPageProps) {

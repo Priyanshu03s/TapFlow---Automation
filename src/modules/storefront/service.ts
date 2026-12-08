@@ -416,6 +416,7 @@ export async function upsertProduct(
 ) {
   await requireWorkspaceRole(db, userId, workspaceId, "editor");
   const input = UpsertProductSchema.parse(rawInput);
+  const ws = await fetchWorkspaceProjection(db, workspaceId);
 
   if (input.id) {
     await fetchProductProjection(db, workspaceId, input.id);
@@ -432,7 +433,10 @@ export async function upsertProduct(
       })
       .where(and(eq(products.id, input.id), eq(products.workspaceId, workspaceId)));
 
-    return { product: await fetchProductProjection(db, workspaceId, input.id) };
+    return {
+      product: await fetchProductProjection(db, workspaceId, input.id),
+      workspaceHandle: ws.handle,
+    };
   }
 
   const existing = await listWorkspaceProducts(db, workspaceId);
@@ -455,7 +459,10 @@ export async function upsertProduct(
     sortOrder: maxOrder + 1,
   });
 
-  return { product: await fetchProductProjection(db, workspaceId, newProductId) };
+  return {
+    product: await fetchProductProjection(db, workspaceId, newProductId),
+    workspaceHandle: ws.handle,
+  };
 }
 
 /**
@@ -470,6 +477,7 @@ export async function toggleProductStatus(
 ) {
   await requireWorkspaceRole(db, userId, workspaceId, "editor");
   const status = z.enum(PRODUCT_STATUSES).parse(rawStatus);
+  const ws = await fetchWorkspaceProjection(db, workspaceId);
   await fetchProductProjection(db, workspaceId, productId);
 
   await db
@@ -477,7 +485,10 @@ export async function toggleProductStatus(
     .set({ status })
     .where(and(eq(products.id, productId), eq(products.workspaceId, workspaceId)));
 
-  return { product: await fetchProductProjection(db, workspaceId, productId) };
+  return {
+    product: await fetchProductProjection(db, workspaceId, productId),
+    workspaceHandle: ws.handle,
+  };
 }
 
 /**
@@ -494,6 +505,7 @@ export async function reorderProduct(
   if (direction !== "up" && direction !== "down") {
     throw new Error("Invalid reorder direction");
   }
+  const ws = await fetchWorkspaceProjection(db, workspaceId);
 
   const ordered = await listWorkspaceProducts(db, workspaceId);
   const index = ordered.findIndex((item) => item.id === productId);
@@ -519,7 +531,7 @@ export async function reorderProduct(
     }
   }
 
-  return { products: ordered };
+  return { products: ordered, workspaceHandle: ws.handle };
 }
 
 /**

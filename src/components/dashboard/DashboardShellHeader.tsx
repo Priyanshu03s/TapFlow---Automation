@@ -137,7 +137,7 @@ export function DashboardShellHeader({
                 value={activeWorkspaceId ?? ""}
                 disabled={isPending}
                 onChange={(e) => handleWorkspaceChange(e.target.value)}
-                className="min-h-[40px] max-w-[200px] truncate rounded-lg bg-transparent px-1.5 font-mono text-xs font-medium text-foreground focus:outline-none sm:max-w-[240px]"
+                className="min-h-[44px] max-w-[200px] truncate rounded-lg bg-transparent px-1.5 font-mono text-xs font-medium text-foreground focus:outline-none sm:max-w-[240px]"
               >
                 {workspaces.map((ws) => (
                   <option key={ws.id} value={ws.id}>
