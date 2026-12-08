@@ -129,6 +129,15 @@ export function StorefrontBuilder({
   const [newPriceMajor, setNewPriceMajor] = useState("499");
   const [newDescription, setNewDescription] = useState("");
   const [newStatus, setNewStatus] = useState<"published" | "draft">("published");
+  const [newTaxRateBps, setNewTaxRateBps] = useState("0");
+  const [newBumpProductId, setNewBumpProductId] = useState("");
+  const [newBumpDiscountPct, setNewBumpDiscountPct] = useState("0");
+  const [newSplitLabel, setNewSplitLabel] = useState("");
+  const [newSplitRole, setNewSplitRole] = useState<"co_creator" | "affiliate">("co_creator");
+  const [newSplitPct, setNewSplitPct] = useState("0");
+  const [newBonusTitle, setNewBonusTitle] = useState("");
+  const [newBonusUrl, setNewBonusUrl] = useState("");
+  const [newShareThreshold, setNewShareThreshold] = useState("3");
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -247,6 +256,39 @@ export function StorefrontBuilder({
       return;
     }
 
+    const parsedBumpPct = Number(newBumpDiscountPct || "0");
+    if (!Number.isFinite(parsedBumpPct) || parsedBumpPct < 0 || parsedBumpPct > 100) {
+      setErrorMsg("Bump discount must be between 0% and 100%.");
+      return;
+    }
+
+    const parsedSplitPct = Number(newSplitPct || "0");
+    if (!Number.isFinite(parsedSplitPct) || parsedSplitPct < 0 || parsedSplitPct > 100) {
+      setErrorMsg("Co-creator split must be between 0% and 100%.");
+      return;
+    }
+
+    const splitRulesJson =
+      newSplitLabel.trim() && parsedSplitPct > 0
+        ? [
+            {
+              label: newSplitLabel.trim(),
+              role: newSplitRole,
+              shareBps: Math.round(parsedSplitPct * 100),
+            },
+          ]
+        : [];
+
+    const parsedThreshold = Math.max(1, Math.min(100, Math.round(Number(newShareThreshold || "3"))));
+    const hasFulfillmentBonus = Boolean(newBonusTitle.trim() || newBonusUrl.trim());
+    const fulfillmentJson = hasFulfillmentBonus
+      ? {
+          ...(newBonusTitle.trim() ? { bonusTitle: newBonusTitle.trim() } : {}),
+          ...(newBonusUrl.trim() ? { targetUrl: newBonusUrl.trim() } : {}),
+          ...(newBonusTitle.trim() ? { shareThreshold: parsedThreshold } : {}),
+        }
+      : undefined;
+
     setBusyAction("add-offer");
     try {
       const res = await upsertProductAction(workspace.id, {
@@ -256,6 +298,11 @@ export function StorefrontBuilder({
         priceMinor: Math.round(parsedMajor * 100),
         currency: workspace.currencyDefault === "USD" ? "USD" : "INR",
         status: newStatus,
+        taxRateBps: Number(newTaxRateBps) || 0,
+        bumpProductId: newBumpProductId.trim() || null,
+        bumpDiscountBps: newBumpProductId.trim() ? Math.round(parsedBumpPct * 100) : 0,
+        splitRulesJson,
+        fulfillmentJson,
       });
       if (!res.ok) {
         setErrorMsg(res.error);
@@ -265,6 +312,15 @@ export function StorefrontBuilder({
       setNewTitle("");
       setNewDescription("");
       setNewPriceMajor("499");
+      setNewTaxRateBps("0");
+      setNewBumpProductId("");
+      setNewBumpDiscountPct("0");
+      setNewSplitLabel("");
+      setNewSplitRole("co_creator");
+      setNewSplitPct("0");
+      setNewBonusTitle("");
+      setNewBonusUrl("");
+      setNewShareThreshold("3");
       setShowAddForm(false);
       setStatusMsg(`Added offer "${res.data.product.title}".`);
       router.refresh();
@@ -823,6 +879,203 @@ export function StorefrontBuilder({
                   />
                 </div>
 
+                <details className="rounded-xl border border-border bg-background px-3.5 py-2.5">
+                  <summary className="cursor-pointer py-1.5 text-xs font-semibold text-foreground">
+                    Checkout Options (GST, Order Bump &amp; Co-Creator Split)
+                  </summary>
+                  <fieldset className="mt-3 space-y-3 border-0 p-0">
+                    <legend className="sr-only">
+                      Checkout Options (GST, Order Bump and Co-Creator Split)
+                    </legend>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="offer-gst-rate"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          GST rate
+                        </label>
+                        <select
+                          id="offer-gst-rate"
+                          name="taxRateBps"
+                          value={newTaxRateBps}
+                          onChange={(e) => setNewTaxRateBps(e.target.value)}
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        >
+                          <option value="0">0% (Exempt)</option>
+                          <option value="500">5% GST</option>
+                          <option value="1200">12% GST</option>
+                          <option value="1800">18% GST</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-bump-product"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Order bump offer
+                        </label>
+                        <select
+                          id="offer-bump-product"
+                          name="bumpProductId"
+                          value={newBumpProductId}
+                          onChange={(e) => setNewBumpProductId(e.target.value)}
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        >
+                          <option value="">No order bump</option>
+                          {products.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.title} ({formatMinorCurrency(item.priceMinor, item.currency)})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-bump-discount"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Bump discount (%)
+                        </label>
+                        <input
+                          id="offer-bump-discount"
+                          name="bumpDiscountPct"
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="1"
+                          value={newBumpDiscountPct}
+                          onChange={(e) => setNewBumpDiscountPct(e.target.value)}
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="offer-split-label"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Co-creator / affiliate name
+                        </label>
+                        <input
+                          id="offer-split-label"
+                          name="splitLabel"
+                          type="text"
+                          value={newSplitLabel}
+                          onChange={(e) => setNewSplitLabel(e.target.value)}
+                          placeholder="e.g. Coach Maya"
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-split-role"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Split role
+                        </label>
+                        <select
+                          id="offer-split-role"
+                          name="splitRole"
+                          value={newSplitRole}
+                          onChange={(e) =>
+                            setNewSplitRole(
+                              e.target.value === "affiliate" ? "affiliate" : "co_creator"
+                            )
+                          }
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        >
+                          <option value="co_creator">Co-Creator</option>
+                          <option value="affiliate">Affiliate</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-split-pct"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Split share (%)
+                        </label>
+                        <input
+                          id="offer-split-pct"
+                          name="splitPct"
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="1"
+                          value={newSplitPct}
+                          onChange={(e) => setNewSplitPct(e.target.value)}
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="offer-bonus-title"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Share-to-unlock bonus title
+                        </label>
+                        <input
+                          id="offer-bonus-title"
+                          name="bonusTitle"
+                          type="text"
+                          value={newBonusTitle}
+                          onChange={(e) => setNewBonusTitle(e.target.value)}
+                          placeholder="Bonus Macro Checklist"
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-bonus-url"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Bonus / access URL
+                        </label>
+                        <input
+                          id="offer-bonus-url"
+                          name="bonusUrl"
+                          type="url"
+                          value={newBonusUrl}
+                          onChange={(e) => setNewBonusUrl(e.target.value)}
+                          placeholder="https://example.com/bonus"
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="offer-share-threshold"
+                          className="block text-xs font-semibold text-foreground"
+                        >
+                          Share unlock visits
+                        </label>
+                        <input
+                          id="offer-share-threshold"
+                          name="shareThreshold"
+                          type="number"
+                          min="1"
+                          max="100"
+                          step="1"
+                          value={newShareThreshold}
+                          onChange={(e) => setNewShareThreshold(e.target.value)}
+                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
+                        />
+                      </div>
+                    </div>
+                  </fieldset>
+                </details>
+
                 <button
                   type="submit"
                   disabled={busyAction !== null}
@@ -862,6 +1115,26 @@ export function StorefrontBuilder({
                           >
                             {product.status}
                           </span>
+                          {product.taxRateBps > 0 ? (
+                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              {(product.taxRateBps / 100).toFixed(0)}% GST
+                            </span>
+                          ) : null}
+                          {product.bumpProductId ? (
+                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              Order Bump
+                            </span>
+                          ) : null}
+                          {product.splitRulesJson?.length > 0 ? (
+                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              Split
+                            </span>
+                          ) : null}
+                          {product.fulfillmentJson?.bonusTitle ? (
+                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              Share Bonus
+                            </span>
+                          ) : null}
                         </div>
 
                         <h3 className="mt-2 text-sm font-semibold text-foreground">

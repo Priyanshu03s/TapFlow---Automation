@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, LayoutGrid, LogOut, Store } from "lucide-react";
+import {
+  ArrowUpRight,
+  BarChart3,
+  LayoutGrid,
+  LogOut,
+  Receipt,
+  Store,
+  Wallet,
+} from "lucide-react";
 import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { BrandLogo } from "@/components/brand/BrandLogo";
@@ -23,6 +31,14 @@ const ROLE_BADGE_STYLES: Record<string, string> = {
   editor: "bg-surface-subtle text-foreground border-border",
   analyst: "bg-surface-warm text-foreground border-border",
 };
+
+const DASHBOARD_NAV_ITEMS = [
+  { href: "/dashboard", label: "Overview", icon: LayoutGrid },
+  { href: "/dashboard/storefront", label: "Storefront Studio", icon: Store },
+  { href: "/dashboard/orders", label: "Orders & Splits", icon: Receipt },
+  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/dashboard/payments", label: "Payments", icon: Wallet },
+] as const;
 
 export function DashboardShellHeader({
   userName,
@@ -78,31 +94,24 @@ export function DashboardShellHeader({
           </Link>
 
           <nav aria-label="Dashboard" className="flex flex-wrap items-center gap-1.5">
-            <Link
-              href="/dashboard"
-              aria-current={pathname === "/dashboard" ? "page" : undefined}
-              className={
-                pathname === "/dashboard"
-                  ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground"
-                  : "inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
-              }
-            >
-              <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Overview</span>
-            </Link>
-
-            <Link
-              href="/dashboard/storefront"
-              aria-current={pathname === "/dashboard/storefront" ? "page" : undefined}
-              className={
-                pathname === "/dashboard/storefront"
-                  ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground"
-                  : "inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
-              }
-            >
-              <Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Storefront Studio</span>
-            </Link>
+            {DASHBOARD_NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+              const isCurrent = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={
+                    isCurrent
+                      ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 text-xs font-semibold text-foreground"
+                      : "inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
+                  }
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
