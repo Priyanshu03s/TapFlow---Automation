@@ -70,6 +70,10 @@ export async function requireWorkspaceRole(
   workspaceId: string,
   minRole: WorkspaceRole
 ) {
+  if (!Object.hasOwn(ROLE_WEIGHT, minRole)) {
+    throw new Error(`Invalid required workspace role: ${String(minRole)}`);
+  }
+
   const [membership] = await db
     .select({
       workspaceId: workspaceMembers.workspaceId,

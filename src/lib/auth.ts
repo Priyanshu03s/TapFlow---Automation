@@ -28,7 +28,7 @@ export function createAuth(db: TapFlowDb, env: TapFlowEnv = loadEnvConfig()) {
       expiresIn: 60 * 60 * 24 * 7,
       cookieCache: { enabled: true, strategy: "jwe", maxAge: 60 * 5 },
       additionalFields: {
-        activeWorkspaceId: { type: "string", required: false },
+        activeWorkspaceId: { type: "string", required: false, input: false },
       },
     },
     rateLimit: {

@@ -9,6 +9,7 @@ import {
   createWorkspaceForUser,
   requireWorkspaceRole,
   listWorkspacesForUser,
+  type WorkspaceRole,
 } from "@/modules/workspaces/rbac";
 import { createAuth, getAuth } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
@@ -93,6 +94,9 @@ describe("Workspace & Agency RBAC", () => {
     await expect(requireWorkspaceRole(db, "u_analyst", ws.id, "editor")).rejects.toThrow(/forbidden/i);
     await expect(requireWorkspaceRole(db, "u_agency", ws.id, "owner")).rejects.toThrow(/forbidden/i);
     await expect(requireWorkspaceRole(db, "u_stranger", ws.id, "analyst")).rejects.toThrow(/forbidden/i);
+    await expect(
+      requireWorkspaceRole(db, "u_owner", ws.id, "superadmin" as WorkspaceRole)
+    ).rejects.toThrow(/invalid/i);
 
     const clientList = await listWorkspacesForUser(db, "u_agency");
     expect(clientList).toEqual([
@@ -190,6 +194,27 @@ describe("Better Auth HttpOnly Cookies & DB Rate Limits", () => {
     expect(sessionBody.user.email).toBe("creator1@example.com");
     expect(sessionBody.session.activeWorkspaceId).toBe("ws_test123");
 
+    // Client must never be able to overwrite activeWorkspaceId via /api/auth/update-session.
+    const updateSessionRes = await authPostHandler(
+      new Request("http://localhost:3000/api/auth/update-session", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "http://localhost:3000",
+          cookie: cookiePair,
+          "x-forwarded-for": "198.51.100.10",
+        },
+        body: JSON.stringify({ activeWorkspaceId: "ws_foreign" }),
+      })
+    );
+    expect(updateSessionRes.status).toBe(400);
+
+    const [afterUpdateRow] = await db
+      .select({ activeWorkspaceId: session.activeWorkspaceId })
+      .from(session)
+      .where(eq(session.id, createdSession.id));
+    expect(afterUpdateRow?.activeWorkspaceId).toBe("ws_test123");
+
     const rlRows = await db
       .select({ key: rateLimit.key, count: rateLimit.count, lastRequest: rateLimit.lastRequest })
       .from(rateLimit);
@@ -197,7 +222,7 @@ describe("Better Auth HttpOnly Cookies & DB Rate Limits", () => {
     expect(typeof rlRows[0]?.lastRequest).toBe("number");
 
     // Better Auth special rule for /sign-in/* allows 3 attempts per 10s window; 4th triggers 429 from DB storage.
-    let statusCode = 0;
+    const statuses: number[] = [];
     for (let i = 0; i < 4; i++) {
       const attempt = await authPostHandler(
         new Request("http://localhost:3000/api/auth/sign-in/email", {
@@ -213,9 +238,9 @@ describe("Better Auth HttpOnly Cookies & DB Rate Limits", () => {
           }),
         })
       );
-      statusCode = attempt.status;
+      statuses.push(attempt.status);
     }
-    expect(statusCode).toBe(429);
+    expect(statuses).toEqual([401, 401, 401, 429]);
   }, 20_000);
 
   it("gates Secure cookie prefix/attribute behind env.useSecureCookies", async () => {
