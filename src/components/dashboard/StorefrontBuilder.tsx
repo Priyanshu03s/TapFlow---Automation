@@ -3,92 +3,117 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowDown,
-  ArrowUp,
   ArrowUpRight,
-  Download,
+  BarChart3,
+  Check,
+  Copy,
   Eye,
   FileJson,
-  Plus,
-  Sparkles,
+  Palette,
+  QrCode,
+  Settings,
+  Store,
   Wand2,
 } from "lucide-react";
 import { FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
-import { BrandMark } from "@/components/brand/BrandLogo";
-import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { formatMinorCurrency } from "@/lib/pricing";
 import {
   exportWorkspaceJsonAction,
   generateStarterStoreAction,
   reorderProductAction,
   toggleProductStatusAction,
+  updateStorefrontSettingsAction,
   updateStorefrontThemeAction,
   upsertProductAction,
 } from "@/modules/storefront/actions";
 import type { DashboardProduct, DashboardWorkspace } from "@/modules/storefront/service";
+import type {
+  StoreBgMode,
+  StoreButtonShape,
+  StoreCardStyle,
+  StoreFontPair,
+  StorePatternId,
+  UpdateStoreSettingsInput,
+} from "@/modules/storefront/settings";
 import { renderStoryOfferSvg } from "@/modules/storefront/story-card";
+import type { StorefrontStudioAnalyticsDto } from "@/modules/storefront/studio-analytics";
 import type { StoreLayoutMode, StorePresetId } from "@/modules/storefront/themes";
 import type { WorkspaceRole } from "@/modules/workspaces/rbac";
+import { StoreAnalyticsTab } from "./storefront/StoreAnalyticsTab";
+import { PRESET_OPTIONS, StoreAppearanceTab } from "./storefront/StoreAppearanceTab";
+import { StoreLaunchChecklist } from "./storefront/StoreLaunchChecklist";
+import {
+  PRODUCT_KIND_OPTIONS,
+  StoreOffersPanel,
+  type OfferFormState,
+  type ProductKindValue,
+} from "./storefront/StoreOffersPanel";
+import { StoreSettingsTab } from "./storefront/StoreSettingsTab";
+import { StorefrontQrPopover } from "./storefront/StorefrontQrPopover";
+
+export type StudioTabKey = "store" | "appearance" | "analytics" | "settings";
 
 interface StorefrontBuilderProps {
   initialWorkspace: DashboardWorkspace;
   initialProducts: DashboardProduct[];
   role: WorkspaceRole;
+  initialTab?: StudioTabKey;
+  hasActivePaymentRail?: boolean;
+  analytics7d?: StorefrontStudioAnalyticsDto;
+  analytics30d?: StorefrontStudioAnalyticsDto;
 }
 
-const NICHE_OPTIONS = [
-  { value: "fitness", label: "Fitness & Nutrition" },
-  { value: "tech", label: "Tech & Indie Dev" },
-  { value: "finance", label: "Personal Finance" },
-  { value: "creator", label: "General Creator / Coaching" },
-] as const;
+function createEmptyAnalyticsSummary(
+  windowDays: 7 | 30 | 90,
+  defaultCurrency: string
+): StorefrontStudioAnalyticsDto {
+  return {
+    windowDays,
+    defaultCurrency,
+    storefrontViews: 0,
+    offerClicks: 0,
+    checkoutsStarted: 0,
+    paidOrders: 0,
+    ctrBps: 0,
+    checkoutRateBps: 0,
+    currencyRevenue: [],
+    topOffers: [],
+    topChannels: [],
+  };
+}
 
-const PRESET_OPTIONS: ReadonlyArray<{
-  id: StorePresetId;
+const STUDIO_SECTIONS: ReadonlyArray<{
+  id: StudioTabKey;
   label: string;
-  swatchBg: string;
-  swatchAccent: string;
-  accentHex: string;
+  icon: typeof Store;
 }> = [
-  {
-    id: "studio_paper",
-    label: "Studio Paper",
-    swatchBg: "bg-[#fafbfd]",
-    swatchAccent: "bg-[#2f45ff]",
-    accentHex: "#2F45FF",
-  },
-  {
-    id: "minimal_mono",
-    label: "Minimal Mono",
-    swatchBg: "bg-white",
-    swatchAccent: "bg-[#141418]",
-    accentHex: "#141418",
-  },
-  {
-    id: "sandstone_warm",
-    label: "Sandstone Warm",
-    swatchBg: "bg-[#fbf5ee]",
-    swatchAccent: "bg-[#2f45ff]",
-    accentHex: "#2F45FF",
-  },
-  {
-    id: "midnight_slate",
-    label: "Midnight Slate",
-    swatchBg: "bg-[#1f2024]",
-    swatchAccent: "bg-[#5b6dff]",
-    accentHex: "#5B6DFF",
-  },
+  { id: "store", label: "Store", icon: Store },
+  { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
-const PRODUCT_KIND_OPTIONS = [
-  { value: "digital", label: "Digital Download" },
-  { value: "booking_1on1", label: "1:1 Session" },
-  { value: "webinar", label: "Live Webinar" },
-  { value: "course", label: "Cohort / Course" },
-  { value: "community", label: "Community Access" },
-  { value: "link", label: "Featured Link" },
-] as const;
+function createEmptyOfferForm(currencyDefault: string): OfferFormState {
+  return {
+    editingProductId: null,
+    title: "",
+    kind: "digital",
+    priceMajor: currencyDefault === "USD" ? "15" : "499",
+    description: "",
+    targetUrl: "",
+    status: "published",
+    taxRateBps: "0",
+    bumpProductId: "",
+    bumpDiscountPct: "0",
+    splitLabel: "",
+    splitRole: "co_creator",
+    splitPct: "0",
+    bonusTitle: "",
+    bonusUrl: "",
+    shareThreshold: "3",
+  };
+}
 
 function triggerFileDownload(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -106,15 +131,26 @@ export function StorefrontBuilder({
   initialWorkspace,
   initialProducts,
   role,
+  initialTab = "store",
+  hasActivePaymentRail = false,
+  analytics7d: analytics7dProp,
+  analytics30d: analytics30dProp,
 }: StorefrontBuilderProps) {
+  const analytics7d =
+    analytics7dProp ?? createEmptyAnalyticsSummary(7, initialWorkspace.currencyDefault);
+  const analytics30d =
+    analytics30dProp ?? createEmptyAnalyticsSummary(30, initialWorkspace.currencyDefault);
   const router = useRouter();
   const studioTabId = useId();
   const canEdit = role !== "analyst";
 
   const [workspace, setWorkspace] = useState<DashboardWorkspace>(initialWorkspace);
   const [products, setProducts] = useState<DashboardProduct[]>(initialProducts);
+  const [studioTab, setStudioTab] = useState<StudioTabKey>(initialTab);
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
   const [isMobile, setIsMobile] = useState(false);
+  const [showSharePopover, setShowSharePopover] = useState(false);
+  const [copiedStoreLink, setCopiedStoreLink] = useState(false);
 
   const editorTabRef = useRef<HTMLButtonElement>(null);
   const previewTabRef = useRef<HTMLButtonElement>(null);
@@ -124,20 +160,9 @@ export function StorefrontBuilder({
   const [bioInput, setBioInput] = useState(initialWorkspace.bio);
 
   const [showAddForm, setShowAddForm] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newKind, setNewKind] = useState<(typeof PRODUCT_KIND_OPTIONS)[number]["value"]>("digital");
-  const [newPriceMajor, setNewPriceMajor] = useState("499");
-  const [newDescription, setNewDescription] = useState("");
-  const [newStatus, setNewStatus] = useState<"published" | "draft">("published");
-  const [newTaxRateBps, setNewTaxRateBps] = useState("0");
-  const [newBumpProductId, setNewBumpProductId] = useState("");
-  const [newBumpDiscountPct, setNewBumpDiscountPct] = useState("0");
-  const [newSplitLabel, setNewSplitLabel] = useState("");
-  const [newSplitRole, setNewSplitRole] = useState<"co_creator" | "affiliate">("co_creator");
-  const [newSplitPct, setNewSplitPct] = useState("0");
-  const [newBonusTitle, setNewBonusTitle] = useState("");
-  const [newBonusUrl, setNewBonusUrl] = useState("");
-  const [newShareThreshold, setNewShareThreshold] = useState("3");
+  const [offerForm, setOfferForm] = useState<OfferFormState>(() =>
+    createEmptyOfferForm(initialWorkspace.currencyDefault)
+  );
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -157,6 +182,17 @@ export function StorefrontBuilder({
     mediaQuery.addEventListener("change", syncViewport);
     return () => mediaQuery.removeEventListener("change", syncViewport);
   }, []);
+
+  function switchStudioTab(next: StudioTabKey) {
+    setStudioTab(next);
+    setMobileTab("editor");
+    clearMessages();
+    if (typeof window !== "undefined") {
+      const nextUrl =
+        next === "store" ? "/dashboard/storefront" : `/dashboard/storefront?tab=${next}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }
 
   function handleTabListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -182,10 +218,41 @@ export function StorefrontBuilder({
   const publishedProducts = products.filter((item) => item.status === "published");
   const currentPresetMeta =
     PRESET_OPTIONS.find((p) => p.id === workspace.themeConfigJson.preset) ?? PRESET_OPTIONS[0];
+  const showDesktopPreview = studioTab === "store" || studioTab === "appearance";
 
   function clearMessages() {
     setStatusMsg(null);
     setErrorMsg(null);
+  }
+
+  async function handleCopyStoreLink() {
+    clearMessages();
+    const url =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/@${workspace.handle}`
+        : `https://tapflow.bio/@${workspace.handle}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Clipboard API may fail on insecure contexts; fall back silently to status banner.
+    }
+    setCopiedStoreLink(true);
+    setStatusMsg(`Copied storefront URL: ${url}`);
+    window.setTimeout(() => setCopiedStoreLink(false), 2500);
+  }
+
+  async function handleCopyOfferLink(product: DashboardProduct) {
+    clearMessages();
+    const url =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/@${workspace.handle}#offer-${product.slug}`
+        : `https://tapflow.bio/@${workspace.handle}#offer-${product.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Fall back gracefully without interrupting UI.
+    }
+    setStatusMsg(`Copied direct link for "${product.title}".`);
   }
 
   async function handleGenerateStarterStore() {
@@ -215,6 +282,11 @@ export function StorefrontBuilder({
     preset?: StorePresetId;
     layout?: StoreLayoutMode;
     hideBrandBadge?: boolean;
+    bgMode?: StoreBgMode;
+    patternId?: StorePatternId;
+    buttonShape?: StoreButtonShape;
+    cardStyle?: StoreCardStyle;
+    fontPair?: StoreFontPair;
     bio?: string;
     displayName?: string;
   }) {
@@ -230,7 +302,7 @@ export function StorefrontBuilder({
       setWorkspace(res.data.workspace);
       setDisplayNameInput(res.data.workspace.displayName);
       setBioInput(res.data.workspace.bio);
-      setStatusMsg("Storefront theme and profile updated.");
+      setStatusMsg("Storefront appearance and profile updated.");
       router.refresh();
     } finally {
       setBusyAction(null);
@@ -245,62 +317,140 @@ export function StorefrontBuilder({
     });
   }
 
-  async function handleCreateOffer(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveSettings(input: UpdateStoreSettingsInput) {
+    if (!canEdit || busyAction) return;
+    clearMessages();
+    setBusyAction("settings");
+    try {
+      const res = await updateStorefrontSettingsAction(workspace.id, input);
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        return;
+      }
+      setWorkspace((prev) => ({
+        ...prev,
+        storeSettingsJson: res.data.storeSettingsJson,
+      }));
+      setStatusMsg("Storefront SEO, social links, and settings saved.");
+      router.refresh();
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  function handleOfferFormChange<K extends keyof OfferFormState>(
+    key: K,
+    value: OfferFormState[K]
+  ) {
+    setOfferForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function handlePickQuickTemplate(tpl: {
+    kind: ProductKindValue;
+    defaultPriceInr: string;
+    defaultPriceUsd: string;
+    sampleTitle: string;
+  }) {
+    clearMessages();
+    setShowAddForm(true);
+    setOfferForm({
+      ...createEmptyOfferForm(workspace.currencyDefault),
+      kind: tpl.kind,
+      priceMajor: workspace.currencyDefault === "USD" ? tpl.defaultPriceUsd : tpl.defaultPriceInr,
+      title: tpl.sampleTitle,
+    });
+  }
+
+  function handleStartEditOffer(product: DashboardProduct) {
+    clearMessages();
+    setShowAddForm(true);
+    const kindMatch = PRODUCT_KIND_OPTIONS.some((o) => o.value === product.kind)
+      ? (product.kind as ProductKindValue)
+      : "digital";
+    const firstSplit = product.splitRulesJson?.[0];
+    setOfferForm({
+      editingProductId: product.id,
+      title: product.title,
+      kind: kindMatch,
+      priceMajor: (product.priceMinor / 100).toFixed(product.priceMinor % 100 === 0 ? 0 : 2),
+      description: product.description,
+      targetUrl: product.fulfillmentJson?.targetUrl ?? "",
+      status: product.status === "draft" ? "draft" : "published",
+      taxRateBps: String(product.taxRateBps ?? 0),
+      bumpProductId: product.bumpProductId ?? "",
+      bumpDiscountPct: String(Math.round((product.bumpDiscountBps ?? 0) / 100)),
+      splitLabel: firstSplit?.label ?? "",
+      splitRole: firstSplit?.role ?? "co_creator",
+      splitPct: String(Math.round((firstSplit?.shareBps ?? 0) / 100)),
+      bonusTitle: product.fulfillmentJson?.bonusTitle ?? "",
+      bonusUrl: product.fulfillmentJson?.targetUrl ?? "",
+      shareThreshold: String(product.fulfillmentJson?.shareThreshold ?? 3),
+    });
+  }
+
+  async function handleSubmitOffer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canEdit || busyAction) return;
     clearMessages();
 
-    const parsedMajor = Number(newPriceMajor);
+    const parsedMajor = Number(offerForm.priceMajor);
     if (!Number.isFinite(parsedMajor) || parsedMajor < 0) {
       setErrorMsg("Enter a valid non-negative offer price.");
       return;
     }
 
-    const parsedBumpPct = Number(newBumpDiscountPct || "0");
+    const parsedBumpPct = Number(offerForm.bumpDiscountPct || "0");
     if (!Number.isFinite(parsedBumpPct) || parsedBumpPct < 0 || parsedBumpPct > 100) {
       setErrorMsg("Bump discount must be between 0% and 100%.");
       return;
     }
 
-    const parsedSplitPct = Number(newSplitPct || "0");
+    const parsedSplitPct = Number(offerForm.splitPct || "0");
     if (!Number.isFinite(parsedSplitPct) || parsedSplitPct < 0 || parsedSplitPct > 100) {
       setErrorMsg("Co-creator split must be between 0% and 100%.");
       return;
     }
 
     const splitRulesJson =
-      newSplitLabel.trim() && parsedSplitPct > 0
+      offerForm.splitLabel.trim() && parsedSplitPct > 0
         ? [
             {
-              label: newSplitLabel.trim(),
-              role: newSplitRole,
+              label: offerForm.splitLabel.trim(),
+              role: offerForm.splitRole,
               shareBps: Math.round(parsedSplitPct * 100),
             },
           ]
         : [];
 
-    const parsedThreshold = Math.max(1, Math.min(100, Math.round(Number(newShareThreshold || "3"))));
-    const hasFulfillmentBonus = Boolean(newBonusTitle.trim() || newBonusUrl.trim());
-    const fulfillmentJson = hasFulfillmentBonus
+    const parsedThreshold = Math.max(
+      1,
+      Math.min(100, Math.round(Number(offerForm.shareThreshold || "3")))
+    );
+    const resolvedTargetUrl = offerForm.bonusUrl.trim() || offerForm.targetUrl.trim();
+    const hasFulfillment = Boolean(offerForm.bonusTitle.trim() || resolvedTargetUrl);
+    const fulfillmentJson = hasFulfillment
       ? {
-          ...(newBonusTitle.trim() ? { bonusTitle: newBonusTitle.trim() } : {}),
-          ...(newBonusUrl.trim() ? { targetUrl: newBonusUrl.trim() } : {}),
-          ...(newBonusTitle.trim() ? { shareThreshold: parsedThreshold } : {}),
+          ...(offerForm.bonusTitle.trim() ? { bonusTitle: offerForm.bonusTitle.trim() } : {}),
+          ...(resolvedTargetUrl ? { targetUrl: resolvedTargetUrl } : {}),
+          ...(offerForm.bonusTitle.trim() ? { shareThreshold: parsedThreshold } : {}),
         }
       : undefined;
+
+    const editingId = offerForm.editingProductId;
 
     setBusyAction("add-offer");
     try {
       const res = await upsertProductAction(workspace.id, {
-        title: newTitle.trim(),
-        description: newDescription.trim(),
-        kind: newKind,
+        ...(editingId ? { id: editingId } : {}),
+        title: offerForm.title.trim(),
+        description: offerForm.description.trim(),
+        kind: offerForm.kind,
         priceMinor: Math.round(parsedMajor * 100),
         currency: workspace.currencyDefault === "USD" ? "USD" : "INR",
-        status: newStatus,
-        taxRateBps: Number(newTaxRateBps) || 0,
-        bumpProductId: newBumpProductId.trim() || null,
-        bumpDiscountBps: newBumpProductId.trim() ? Math.round(parsedBumpPct * 100) : 0,
+        status: offerForm.status,
+        taxRateBps: Number(offerForm.taxRateBps) || 0,
+        bumpProductId: offerForm.bumpProductId.trim() || null,
+        bumpDiscountBps: offerForm.bumpProductId.trim() ? Math.round(parsedBumpPct * 100) : 0,
         splitRulesJson,
         fulfillmentJson,
       });
@@ -308,21 +458,19 @@ export function StorefrontBuilder({
         setErrorMsg(res.error);
         return;
       }
-      setProducts((prev) => [...prev, res.data.product]);
-      setNewTitle("");
-      setNewDescription("");
-      setNewPriceMajor("499");
-      setNewTaxRateBps("0");
-      setNewBumpProductId("");
-      setNewBumpDiscountPct("0");
-      setNewSplitLabel("");
-      setNewSplitRole("co_creator");
-      setNewSplitPct("0");
-      setNewBonusTitle("");
-      setNewBonusUrl("");
-      setNewShareThreshold("3");
+
+      if (editingId) {
+        setProducts((prev) =>
+          prev.map((item) => (item.id === editingId ? res.data.product : item))
+        );
+        setStatusMsg(`Updated offer "${res.data.product.title}".`);
+      } else {
+        setProducts((prev) => [...prev, res.data.product]);
+        setStatusMsg(`Added offer "${res.data.product.title}".`);
+      }
+
+      setOfferForm(createEmptyOfferForm(workspace.currencyDefault));
       setShowAddForm(false);
-      setStatusMsg(`Added offer "${res.data.product.title}".`);
       router.refresh();
     } finally {
       setBusyAction(null);
@@ -410,44 +558,111 @@ export function StorefrontBuilder({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-background p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
-        <div className="min-w-0">
-          <p className="font-mono text-xs font-medium text-muted-foreground">
-            tapflow.bio/@{workspace.handle}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Storefront Studio
-          </h1>
-          {!canEdit ? (
-            <p className="mt-1 text-xs font-medium text-muted-foreground">
-              Analyst role: read-only studio preview and JSON export enabled.
+    <div className="space-y-5">
+      <div className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="min-w-0">
+            <p className="font-mono text-xs font-medium text-muted-foreground">
+              tapflow.bio/@{workspace.handle}
             </p>
-          ) : null}
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Storefront Studio
+            </h1>
+            {!canEdit ? (
+              <p className="mt-1 text-xs font-medium text-muted-foreground">
+                Analyst role: read-only studio preview and JSON export enabled.
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyStoreLink}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-4 text-xs font-semibold text-foreground transition-colors hover:bg-background"
+            >
+              {copiedStoreLink ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-verified" aria-hidden="true" />
+                  <span>Copied Link</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Copy Storefront Link</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-expanded={showSharePopover}
+              onClick={() => setShowSharePopover((prev) => !prev)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+            >
+              <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Share &amp; QR</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportWorkspaceJson}
+              disabled={busyAction !== null}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-60"
+            >
+              <FileJson className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {busyAction === "export-json" ? "Exporting..." : "Export Workspace JSON"}
+              </span>
+            </button>
+
+            <Link
+              href={`/@${workspace.handle}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs transition-[transform,background-color] duration-150 hover:bg-primary-hover active:scale-[0.98]"
+            >
+              <span>View Live Storefront</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExportWorkspaceJson}
-            disabled={busyAction !== null}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-60"
-          >
-            <FileJson className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              {busyAction === "export-json" ? "Exporting..." : "Export Workspace JSON"}
-            </span>
-          </button>
-
-          <Link
-            href={`/@${workspace.handle}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs transition-[transform,background-color] duration-150 hover:bg-primary-hover active:scale-[0.98]"
-          >
-            <span>View Live Storefront</span>
-            <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </Link>
-        </div>
+        <nav
+          aria-label="Storefront studio sections"
+          className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4"
+        >
+          {STUDIO_SECTIONS.map((section) => {
+            const Icon = section.icon;
+            const isActive = studioTab === section.id;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => switchStudioTab(section.id)}
+                className={
+                  isActive
+                    ? "inline-flex min-h-[44px] items-center gap-2 rounded-full bg-foreground px-4 text-xs font-semibold text-background shadow-xs"
+                    : "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-surface-subtle px-4 text-xs font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+                }
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{section.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
+
+      {showSharePopover ? (
+        <StorefrontQrPopover
+          workspaceHandle={workspace.handle}
+          accentHex={currentPresetMeta.accentHex}
+          copied={copiedStoreLink}
+          onCopyLink={handleCopyStoreLink}
+          onClose={() => setShowSharePopover(false)}
+          onStatusMessage={(msg) => setStatusMsg(msg)}
+        />
+      ) : null}
 
       {errorMsg ? (
         <div
@@ -512,704 +727,122 @@ export function StorefrontBuilder({
         </button>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start">
+      <div
+        className={
+          showDesktopPreview
+            ? "grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-start"
+            : "space-y-6"
+        }
+      >
         <div
           id={`${studioTabId}-editor-panel`}
           role={isMobile ? "tabpanel" : undefined}
           aria-labelledby={isMobile ? `${studioTabId}-editor-tab` : undefined}
           className={mobileTab === "editor" ? "min-w-0 space-y-6" : "hidden min-w-0 space-y-6 md:block"}
         >
-          <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-                  <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Prompt-to-Store Starter</span>
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Zero-key deterministic storefront generator: seeds 3 published offers and 1
-                  AutoDM keyword flow tailored to your niche.
-                </p>
-              </div>
-            </div>
+          {studioTab === "store" ? (
+            <>
+              <StoreLaunchChecklist
+                workspaceHandle={workspace.handle}
+                publishedCount={publishedProducts.length}
+                hasActivePaymentRail={hasActivePaymentRail}
+                onStartQuickOffer={() => {
+                  setOfferForm(createEmptyOfferForm(workspace.currencyDefault));
+                  setShowAddForm(true);
+                }}
+                onCopyStoreLink={handleCopyStoreLink}
+              />
 
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1">
-                <label htmlFor="niche-select" className="block text-xs font-semibold text-foreground">
-                  Creator niche
-                </label>
-                <select
-                  id="niche-select"
-                  name="niche"
-                  disabled={!canEdit || busyAction !== null}
-                  value={niche}
-                  onChange={(e) => setNiche(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground disabled:opacity-60"
-                >
-                  {NICHE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                disabled={!canEdit || busyAction !== null}
-                onClick={handleGenerateStarterStore}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-xs transition-[transform,background-color] duration-150 hover:bg-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Wand2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {busyAction === "generate" ? "Generating..." : "Generate Starter Store"}
-                </span>
-              </button>
-            </div>
-          </section>
-
-          <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
-            <h2 className="text-base font-semibold text-foreground">Theme &amp; Layout Studio</h2>
-
-            <div className="mt-4 space-y-5">
-              <div>
-                <p className="text-xs font-semibold text-foreground">Theme Preset</p>
-                <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {PRESET_OPTIONS.map((preset) => {
-                    const isSelected = workspace.themeConfigJson.preset === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        disabled={!canEdit || busyAction !== null}
-                        aria-pressed={isSelected}
-                        onClick={() => handleThemeChange({ preset: preset.id })}
-                        className={
-                          isSelected
-                            ? "flex min-h-[44px] flex-col items-start gap-2 rounded-2xl border-2 border-primary bg-surface-subtle p-3 text-left text-xs font-semibold text-foreground"
-                            : "flex min-h-[44px] flex-col items-start gap-2 rounded-2xl border border-border bg-background p-3 text-left text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground disabled:opacity-60"
-                        }
-                      >
-                        <span className="flex items-center gap-1.5" aria-hidden="true">
-                          <span
-                            className={`h-4 w-4 rounded-full border border-border ${preset.swatchBg}`}
-                          />
-                          <span className={`h-4 w-4 rounded-full ${preset.swatchAccent}`} />
-                        </span>
-                        <span>{preset.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold text-foreground">Card Layout</p>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={!canEdit || busyAction !== null}
-                    aria-pressed={workspace.themeConfigJson.layout === "list"}
-                    onClick={() => handleThemeChange({ layout: "list" })}
-                    className={
-                      workspace.themeConfigJson.layout === "list"
-                        ? "min-h-[44px] rounded-xl border-2 border-primary bg-surface-subtle px-4 text-xs font-semibold text-foreground"
-                        : "min-h-[44px] rounded-xl border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
+              <StoreOffersPanel
+                workspaceHandle={workspace.handle}
+                currencyDefault={workspace.currencyDefault}
+                canEdit={canEdit}
+                busyAction={busyAction}
+                niche={niche}
+                onNicheChange={setNiche}
+                onGenerateStarterStore={handleGenerateStarterStore}
+                layout={workspace.themeConfigJson.layout}
+                onLayoutChange={(layout) => handleThemeChange({ layout })}
+                products={products}
+                showOfferForm={showAddForm}
+                onToggleOfferForm={() => {
+                  setShowAddForm((prev) => {
+                    const next = !prev;
+                    if (!next) {
+                      setOfferForm(createEmptyOfferForm(workspace.currencyDefault));
                     }
-                  >
-                    Classic List
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!canEdit || busyAction !== null}
-                    aria-pressed={workspace.themeConfigJson.layout === "bento_pro"}
-                    onClick={() => handleThemeChange({ layout: "bento_pro" })}
-                    className={
-                      workspace.themeConfigJson.layout === "bento_pro"
-                        ? "min-h-[44px] rounded-xl border-2 border-primary bg-surface-subtle px-4 text-xs font-semibold text-foreground"
-                        : "min-h-[44px] rounded-xl border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
-                    }
-                  >
-                    Bento Pro
-                  </button>
-                </div>
-              </div>
+                    return next;
+                  });
+                }}
+                onPickQuickTemplate={handlePickQuickTemplate}
+                onStartEditOffer={handleStartEditOffer}
+                onCancelEditOffer={() => {
+                  setOfferForm(createEmptyOfferForm(workspace.currencyDefault));
+                  setShowAddForm(false);
+                }}
+                offerForm={offerForm}
+                onOfferFormChange={handleOfferFormChange}
+                onSubmitOffer={handleSubmitOffer}
+                onToggleStatus={handleToggleStatus}
+                onReorder={handleReorder}
+                onDownloadStorySvg={handleDownloadStorySvg}
+                onCopyOfferLink={handleCopyOfferLink}
+              />
+            </>
+          ) : null}
 
-              {(() => {
-                const brandAttribution = resolveBrandAttribution({
-                  planTier: workspace.planTier,
-                  hideBrandBadge: workspace.themeConfigJson.hideBrandBadge,
-                });
-                const isWhiteLabel = !brandAttribution.showBadge;
+          {studioTab === "appearance" ? (
+            <StoreAppearanceTab
+              themeConfig={workspace.themeConfigJson}
+              canEdit={canEdit}
+              busyAction={busyAction}
+              onThemeUpdate={handleThemeChange}
+            />
+          ) : null}
 
-                return (
-                  <div className="rounded-2xl border border-border bg-surface-subtle p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <BrandMark
-                          size={24}
-                          variant={
-                            workspace.themeConfigJson.preset === "midnight_slate" ? "ice" : "badge"
-                          }
-                        />
-                        <div>
-                          <p className="text-xs font-semibold text-foreground">
-                            Storefront Co-Branding
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {brandAttribution.canHideBadge
-                              ? isWhiteLabel
-                                ? "White-label mode active: TapFlow footer badge hidden."
-                                : "Showing theme-matched TapFlow 0% Fee badge."
-                              : "Free plan displays the theme-matched TapFlow 0% Fee trust badge."}
-                          </p>
-                        </div>
-                      </div>
+          {studioTab === "analytics" ? (
+            <StoreAnalyticsTab
+              workspaceHandle={workspace.handle}
+              analytics7d={analytics7d}
+              analytics30d={analytics30d}
+              onCopyStoreLink={handleCopyStoreLink}
+            />
+          ) : null}
 
-                      {brandAttribution.canHideBadge ? (
-                        <button
-                          type="button"
-                          disabled={!canEdit || busyAction !== null}
-                          aria-pressed={isWhiteLabel}
-                          onClick={() =>
-                            handleThemeChange({ hideBrandBadge: !isWhiteLabel })
-                          }
-                          className={
-                            isWhiteLabel
-                              ? "min-h-[44px] rounded-full border-2 border-primary bg-background px-4 text-xs font-semibold text-foreground"
-                              : "min-h-[44px] rounded-full border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
-                          }
-                        >
-                          {isWhiteLabel ? "White-Label On" : "Hide TapFlow Badge"}
-                        </button>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-medium text-muted-foreground">
-                          Pro · White-Label Unlock
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <form onSubmit={handleProfileSubmit} className="space-y-3 border-t border-border pt-4">
-                <div>
-                  <label
-                    htmlFor="storefront-display-name"
-                    className="block text-xs font-semibold text-foreground"
-                  >
-                    Display name
-                  </label>
-                  <input
-                    id="storefront-display-name"
-                    name="displayName"
-                    type="text"
-                    required
-                    disabled={!canEdit || busyAction !== null}
-                    value={displayNameInput}
-                    onChange={(e) => setDisplayNameInput(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="storefront-bio"
-                    className="block text-xs font-semibold text-foreground"
-                  >
-                    Creator bio
-                  </label>
-                  <textarea
-                    id="storefront-bio"
-                    name="bio"
-                    rows={2}
-                    maxLength={500}
-                    disabled={!canEdit || busyAction !== null}
-                    value={bioInput}
-                    onChange={(e) => setBioInput(e.target.value)}
-                    placeholder="What buyers get when they tap your storefront links..."
-                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 disabled:opacity-60"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={!canEdit || busyAction !== null}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-surface-subtle px-5 text-xs font-semibold text-foreground transition-colors hover:bg-background disabled:opacity-60"
-                >
-                  {busyAction === "theme" ? "Saving..." : "Save Profile & Bio"}
-                </button>
-              </form>
-            </div>
-          </section>
-
-          <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-foreground">
-                  Offers &amp; Story Cards
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Publish digital downloads, 1:1 bookings, or download 1080x1920 Story SVG cards.
-                </p>
-              </div>
-
-              {canEdit ? (
-                <button
-                  type="button"
-                  onClick={() => setShowAddForm((prev) => !prev)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-4 text-xs font-semibold text-foreground transition-colors hover:bg-background"
-                >
-                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{showAddForm ? "Close Offer Form" : "Add Offer"}</span>
-                </button>
-              ) : null}
-            </div>
-
-            {showAddForm && canEdit ? (
-              <form
-                onSubmit={handleCreateOffer}
-                className="mt-4 space-y-3 rounded-2xl border border-border bg-surface-subtle p-4"
-              >
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="offer-title"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Offer title
-                    </label>
-                    <input
-                      id="offer-title"
-                      name="title"
-                      type="text"
-                      required
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="30-Min Portfolio Audit"
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="offer-kind"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Offer type
-                    </label>
-                    <select
-                      id="offer-kind"
-                      name="kind"
-                      value={newKind}
-                      onChange={(e) =>
-                        setNewKind(
-                          e.target.value as (typeof PRODUCT_KIND_OPTIONS)[number]["value"]
-                        )
-                      }
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
-                    >
-                      {PRODUCT_KIND_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="offer-price"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Price ({workspace.currencyDefault})
-                    </label>
-                    <input
-                      id="offer-price"
-                      name="priceMajor"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      required
-                      value={newPriceMajor}
-                      onChange={(e) => setNewPriceMajor(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="offer-status"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Visibility
-                    </label>
-                    <select
-                      id="offer-status"
-                      name="status"
-                      value={newStatus}
-                      onChange={(e) =>
-                        setNewStatus(e.target.value === "draft" ? "draft" : "published")
-                      }
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
-                    >
-                      <option value="published">Published (Live)</option>
-                      <option value="draft">Draft (Hidden)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="offer-description"
-                    className="block text-xs font-semibold text-foreground"
-                  >
-                    Short description
-                  </label>
-                  <textarea
-                    id="offer-description"
-                    name="description"
-                    rows={2}
-                    value={newDescription}
-                    onChange={(e) => setNewDescription(e.target.value)}
-                    placeholder="What is included when buyers complete checkout..."
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
-                  />
-                </div>
-
-                <details className="rounded-xl border border-border bg-background px-3.5 py-2.5">
-                  <summary className="cursor-pointer py-1.5 text-xs font-semibold text-foreground">
-                    Checkout Options (GST, Order Bump &amp; Co-Creator Split)
-                  </summary>
-                  <fieldset className="mt-3 space-y-3 border-0 p-0">
-                    <legend className="sr-only">
-                      Checkout Options (GST, Order Bump and Co-Creator Split)
-                    </legend>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div>
-                        <label
-                          htmlFor="offer-gst-rate"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          GST rate
-                        </label>
-                        <select
-                          id="offer-gst-rate"
-                          name="taxRateBps"
-                          value={newTaxRateBps}
-                          onChange={(e) => setNewTaxRateBps(e.target.value)}
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        >
-                          <option value="0">0% (Exempt)</option>
-                          <option value="500">5% GST</option>
-                          <option value="1200">12% GST</option>
-                          <option value="1800">18% GST</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-bump-product"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Order bump offer
-                        </label>
-                        <select
-                          id="offer-bump-product"
-                          name="bumpProductId"
-                          value={newBumpProductId}
-                          onChange={(e) => setNewBumpProductId(e.target.value)}
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        >
-                          <option value="">No order bump</option>
-                          {products.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.title} ({formatMinorCurrency(item.priceMinor, item.currency)})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-bump-discount"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Bump discount (%)
-                        </label>
-                        <input
-                          id="offer-bump-discount"
-                          name="bumpDiscountPct"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="1"
-                          value={newBumpDiscountPct}
-                          onChange={(e) => setNewBumpDiscountPct(e.target.value)}
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div>
-                        <label
-                          htmlFor="offer-split-label"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Co-creator / affiliate name
-                        </label>
-                        <input
-                          id="offer-split-label"
-                          name="splitLabel"
-                          type="text"
-                          value={newSplitLabel}
-                          onChange={(e) => setNewSplitLabel(e.target.value)}
-                          placeholder="e.g. Coach Maya"
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-split-role"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Split role
-                        </label>
-                        <select
-                          id="offer-split-role"
-                          name="splitRole"
-                          value={newSplitRole}
-                          onChange={(e) =>
-                            setNewSplitRole(
-                              e.target.value === "affiliate" ? "affiliate" : "co_creator"
-                            )
-                          }
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        >
-                          <option value="co_creator">Co-Creator</option>
-                          <option value="affiliate">Affiliate</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-split-pct"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Split share (%)
-                        </label>
-                        <input
-                          id="offer-split-pct"
-                          name="splitPct"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="1"
-                          value={newSplitPct}
-                          onChange={(e) => setNewSplitPct(e.target.value)}
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div>
-                        <label
-                          htmlFor="offer-bonus-title"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Share-to-unlock bonus title
-                        </label>
-                        <input
-                          id="offer-bonus-title"
-                          name="bonusTitle"
-                          type="text"
-                          value={newBonusTitle}
-                          onChange={(e) => setNewBonusTitle(e.target.value)}
-                          placeholder="Bonus Macro Checklist"
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-bonus-url"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Bonus / access URL
-                        </label>
-                        <input
-                          id="offer-bonus-url"
-                          name="bonusUrl"
-                          type="url"
-                          value={newBonusUrl}
-                          onChange={(e) => setNewBonusUrl(e.target.value)}
-                          placeholder="https://example.com/bonus"
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 text-xs text-foreground"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="offer-share-threshold"
-                          className="block text-xs font-semibold text-foreground"
-                        >
-                          Share unlock visits
-                        </label>
-                        <input
-                          id="offer-share-threshold"
-                          name="shareThreshold"
-                          type="number"
-                          min="1"
-                          max="100"
-                          step="1"
-                          value={newShareThreshold}
-                          onChange={(e) => setNewShareThreshold(e.target.value)}
-                          className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface-subtle px-3 font-mono text-xs text-foreground"
-                        />
-                      </div>
-                    </div>
-                  </fieldset>
-                </details>
-
-                <button
-                  type="submit"
-                  disabled={busyAction !== null}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary-hover disabled:opacity-60"
-                >
-                  {busyAction === "add-offer" ? "Saving Offer..." : "Save Offer"}
-                </button>
-              </form>
-            ) : null}
-
-            <div className="mt-4 space-y-3">
-              {products.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-surface-subtle p-6 text-center">
-                  <p className="text-sm font-medium text-foreground">No offers created yet</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Choose a niche above and click Generate Starter Store, or add a custom offer.
-                  </p>
-                </div>
-              ) : (
-                products.map((product, index) => (
-                  <article
-                    key={product.id}
-                    className="rounded-2xl border border-border bg-surface-subtle p-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
-                            {product.kind}
-                          </span>
-                          <span
-                            className={
-                              product.status === "published"
-                                ? "rounded-full bg-verified-surface px-2.5 py-0.5 font-mono text-[11px] font-semibold text-verified-ink"
-                                : "rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground"
-                            }
-                          >
-                            {product.status}
-                          </span>
-                          {product.taxRateBps > 0 ? (
-                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                              {(product.taxRateBps / 100).toFixed(0)}% GST
-                            </span>
-                          ) : null}
-                          {product.bumpProductId ? (
-                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                              Order Bump
-                            </span>
-                          ) : null}
-                          {product.splitRulesJson?.length > 0 ? (
-                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                              Split
-                            </span>
-                          ) : null}
-                          {product.fulfillmentJson?.bonusTitle ? (
-                            <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                              Share Bonus
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <h3 className="mt-2 text-sm font-semibold text-foreground">
-                          {product.title}
-                        </h3>
-                        {product.description ? (
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            {product.description}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <p className="shrink-0 font-mono text-base font-semibold tabular-nums text-foreground">
-                        {formatMinorCurrency(product.priceMinor, product.currency)}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                      {canEdit ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busyAction !== null}
-                            onClick={() => handleToggleStatus(product)}
-                            className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-60"
-                          >
-                            {product.status === "published" ? "Unpublish" : "Publish"}
-                          </button>
-
-                          <button
-                            type="button"
-                            aria-label={`Move ${product.title} up`}
-                            disabled={index === 0 || busyAction !== null}
-                            onClick={() => handleReorder(product.id, "up")}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-40"
-                          >
-                            <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                          </button>
-
-                          <button
-                            type="button"
-                            aria-label={`Move ${product.title} down`}
-                            disabled={index === products.length - 1 || busyAction !== null}
-                            onClick={() => handleReorder(product.id, "down")}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-40"
-                          >
-                            <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </>
-                      ) : null}
-
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadStorySvg(product)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-subtle"
-                      >
-                        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Download Story Offer SVG</span>
-                      </button>
-                    </div>
-                  </article>
-                ))
-              )}
-            </div>
-          </section>
+          {studioTab === "settings" ? (
+            <StoreSettingsTab
+              workspaceHandle={workspace.handle}
+              planTier={workspace.planTier}
+              preset={workspace.themeConfigJson.preset}
+              hideBrandBadge={workspace.themeConfigJson.hideBrandBadge}
+              displayNameInput={displayNameInput}
+              bioInput={bioInput}
+              onDisplayNameChange={setDisplayNameInput}
+              onBioChange={setBioInput}
+              onProfileSubmit={handleProfileSubmit}
+              onToggleBrandBadge={(hide) => handleThemeChange({ hideBrandBadge: hide })}
+              storeSettings={workspace.storeSettingsJson}
+              canEdit={canEdit}
+              busyAction={busyAction}
+              onSaveSettings={handleSaveSettings}
+            />
+          ) : null}
         </div>
 
         <div
           id={`${studioTabId}-preview-panel`}
           role={isMobile ? "tabpanel" : undefined}
           aria-labelledby={isMobile ? `${studioTabId}-preview-tab` : undefined}
-          className={mobileTab === "preview" ? "min-w-0" : "hidden min-w-0 md:block"}
+          className={
+            mobileTab === "preview"
+              ? "min-w-0"
+              : showDesktopPreview
+                ? "hidden min-w-0 md:block"
+                : "hidden min-w-0"
+          }
         >
           <aside aria-label="Live storefront mobile preview">
-            <div className="mx-auto w-full max-w-[390px] rounded-[30px] border border-border bg-background p-3 shadow-sm md:sticky md:top-24">
+            <div className="mx-auto w-full max-w-[390px] rounded-[30px] border border-border bg-background p-3 shadow-sm md:sticky md:top-20 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto">
               <div className="mb-2.5 flex items-center justify-between rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs">
                 <span className="truncate font-mono text-muted-foreground">
                   tapflow.bio/@{workspace.handle}

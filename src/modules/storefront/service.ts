@@ -93,6 +93,11 @@ const UpdateThemeSchema = z.object({
   preset: z.enum(THEME_PRESET_IDS).optional(),
   layout: z.enum(LAYOUT_MODES).optional(),
   hideBrandBadge: z.boolean().optional(),
+  bgMode: z.enum(["solid", "gradient", "pattern"]).optional(),
+  patternId: z.enum(["grid", "dots", "diagonal"]).optional(),
+  buttonShape: z.enum(["sharp", "rounded", "pill"]).optional(),
+  cardStyle: z.enum(["filled", "outline", "soft_shadow", "hard_shadow"]).optional(),
+  fontPair: z.enum(["jakarta", "serif", "mono"]).optional(),
   bio: z.string().trim().max(500).optional(),
   displayName: z.string().trim().min(1).max(80).optional(),
 });
@@ -107,6 +112,7 @@ const NON_SECRET_WORKSPACE_COLUMNS = {
   bio: workspaces.bio,
   avatarUrl: workspaces.avatarUrl,
   themeConfigJson: workspaces.themeConfigJson,
+  storeSettingsJson: workspaces.storeSettingsJson,
   currencyDefault: workspaces.currencyDefault,
   planTier: workspaces.planTier,
 };
@@ -143,7 +149,13 @@ export type DashboardWorkspace = {
     preset: StorePresetId;
     layout: StoreLayoutMode;
     hideBrandBadge?: boolean;
+    bgMode?: "solid" | "gradient" | "pattern";
+    patternId?: "grid" | "dots" | "diagonal";
+    buttonShape?: "sharp" | "rounded" | "pill";
+    cardStyle?: "filled" | "outline" | "soft_shadow" | "hard_shadow";
+    fontPair?: "jakarta" | "serif" | "mono";
   };
+  storeSettingsJson?: import("./settings").StoreSettingsConfig | null;
   currencyDefault: string;
   planTier: string;
 };
@@ -730,12 +742,23 @@ export async function updateStorefrontTheme(
       ? input.hideBrandBadge
       : ws.themeConfigJson.hideBrandBadge;
 
+  const nextBgMode = input.bgMode ?? ws.themeConfigJson.bgMode;
+  const nextPatternId = input.patternId ?? ws.themeConfigJson.patternId;
+  const nextButtonShape = input.buttonShape ?? ws.themeConfigJson.buttonShape;
+  const nextCardStyle = input.cardStyle ?? ws.themeConfigJson.cardStyle;
+  const nextFontPair = input.fontPair ?? ws.themeConfigJson.fontPair;
+
   const nextTheme: DashboardWorkspace["themeConfigJson"] = {
     preset: input.preset ?? ws.themeConfigJson.preset,
     layout: input.layout ?? ws.themeConfigJson.layout,
     ...(typeof nextHideBrandBadge === "boolean"
       ? { hideBrandBadge: nextHideBrandBadge }
       : {}),
+    ...(nextBgMode ? { bgMode: nextBgMode } : {}),
+    ...(nextPatternId ? { patternId: nextPatternId } : {}),
+    ...(nextButtonShape ? { buttonShape: nextButtonShape } : {}),
+    ...(nextCardStyle ? { cardStyle: nextCardStyle } : {}),
+    ...(nextFontPair ? { fontPair: nextFontPair } : {}),
   };
 
   await db
@@ -787,6 +810,7 @@ export async function exportWorkspaceJson(db: TapFlowDb, userId: string, workspa
       bio: workspaces.bio,
       avatarUrl: workspaces.avatarUrl,
       themeConfigJson: workspaces.themeConfigJson,
+      storeSettingsJson: workspaces.storeSettingsJson,
       currencyDefault: workspaces.currencyDefault,
       countryCode: workspaces.countryCode,
       planTier: workspaces.planTier,

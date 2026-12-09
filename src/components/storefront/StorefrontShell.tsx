@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowUpRight,
   BookOpen,
   Calendar,
@@ -15,10 +16,12 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatMinorCurrency } from "@/lib/pricing";
 import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { BrandMark } from "@/components/brand/BrandLogo";
+import { StorefrontSocialBar } from "./StorefrontSocialBar";
+import { resolveStorefrontVisualClasses } from "./storefront-visuals";
 import type {
   PublicGatewayRailType,
   PublicPaymentCapabilities,
@@ -26,6 +29,7 @@ import type {
   PublicStorefrontProduct,
   PublicStorefrontWorkspace,
 } from "@/modules/storefront/queries";
+import { normalizeStoreSettings } from "@/modules/storefront/settings";
 import { resolveThemeVariables } from "@/modules/storefront/themes";
 
 interface StorefrontShellProps {
@@ -144,6 +148,18 @@ export function StorefrontShell({
     return rails;
   }, [paymentCapabilities, allowSandboxFallback]);
 
+  const storeSettings = useMemo(
+    () => normalizeStoreSettings(workspace.storeSettingsJson),
+    [workspace.storeSettingsJson]
+  );
+  const visuals = useMemo(
+    () => resolveStorefrontVisualClasses(workspace.themeConfigJson, themeVars),
+    [workspace.themeConfigJson, themeVars]
+  );
+
+  const [sensitiveAccepted, setSensitiveAccepted] = useState(false);
+  const viewTrackedRef = useRef(false);
+
   const [selectedProduct, setSelectedProduct] = useState<PublicStorefrontProduct | null>(null);
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
@@ -184,6 +200,23 @@ export function StorefrontShell({
     if (typeof window === "undefined") return;
 
     const params = new URLSearchParams(window.location.search);
+    if (!viewTrackedRef.current) {
+      viewTrackedRef.current = true;
+      const detectedChannel =
+        params.get("utm_source")?.trim() ||
+        (params.get("kw")?.trim() ? "keyword" : params.get("ref")?.trim() ? "referral" : "direct");
+      void fetch("/api/storefront/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          workspaceId: workspace.id,
+          eventName: "storefront_view",
+          sourceChannel: detectedChannel.toLowerCase().slice(0, 32),
+        }),
+      }).catch(() => undefined);
+    }
+
     const secretParam = params.get("secretToken") ?? params.get("secret");
     if (secretParam?.trim()) {
       setSecretTokenFromUrl(secretParam.trim());
@@ -218,6 +251,18 @@ export function StorefrontShell({
   }, [previewMode, workspace.id]);
 
   function openCheckoutDialog(product: PublicStorefrontProduct) {
+    if (!previewMode) {
+      void fetch("/api/storefront/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          workspaceId: workspace.id,
+          eventName: "offer_click",
+          productId: product.id,
+        }),
+      }).catch(() => undefined);
+    }
     setPreviewConfirmed(false);
     setCheckoutError(null);
     setUpiPending(null);
@@ -442,14 +487,17 @@ export function StorefrontShell({
   }
 
   const containerWidthClass = layoutMode === "bento_pro" ? "max-w-3xl" : "max-w-xl";
+  const showSensitiveGate =
+    storeSettings.sensitiveWarning && !previewMode && !sensitiveAccepted;
+  const isPinnedFooter = !previewMode && storeSettings.footerPosition === "pinned";
 
   return (
     <div
-      style={themeVars as CSSProperties}
+      style={visuals.surfaceStyle}
       className={
         previewMode
-          ? "min-h-[540px] rounded-[22px] bg-[var(--store-bg)] text-[var(--store-ink)] transition-colors duration-150"
-          : "min-h-dvh bg-[var(--store-bg)] text-[var(--store-ink)] transition-colors duration-150"
+          ? `min-h-[540px] rounded-[22px] text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass}`
+          : `min-h-dvh text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass} ${isPinnedFooter ? "pb-24" : ""}`
       }
     >
       <div
@@ -490,7 +538,9 @@ export function StorefrontShell({
             </span>
           </div>
 
-          <HeadingTag className="mt-4 text-3xl font-semibold tracking-tight text-[var(--store-ink)] sm:text-4xl">
+          <HeadingTag
+            className={`mt-4 text-3xl text-[var(--store-ink)] sm:text-4xl ${visuals.headingFontClass}`}
+          >
             {workspace.displayName}
           </HeadingTag>
 
@@ -499,10 +549,50 @@ export function StorefrontShell({
               {workspace.bio}
             </p>
           ) : null}
+
+          <StorefrontSocialBar socialLinks={storeSettings.socialLinks} />
+
+          {previewMode && storeSettings.sensitiveWarning ? (
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3 py-1 text-[11px] font-medium text-[var(--store-muted)]">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>18+ Sensitive notice active for visitors</span>
+            </p>
+          ) : null}
         </header>
 
         <MainTag className="mt-10 space-y-12">
-          {products.length === 0 ? (
+          {showSensitiveGate ? (
+            <section
+              aria-label="Sensitive content confirmation"
+              className="rounded-3xl border border-[var(--store-border)] bg-[var(--store-card)] p-6 text-center shadow-xs sm:p-8"
+            >
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--store-border)] bg-[var(--store-bg)] text-[var(--store-accent)]">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className={`mt-4 text-xl text-[var(--store-ink)] ${visuals.headingFontClass}`}>
+                Creator content notice (18+)
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--store-muted)]">
+                @{workspace.handle} enabled an age and content notice for this storefront.
+                Confirm before viewing offers or starting checkout.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSensitiveAccepted(true)}
+                  className={`inline-flex min-h-[44px] items-center justify-center bg-[var(--store-accent)] px-5 text-sm font-semibold text-[var(--store-accent-fg)] transition-opacity hover:opacity-90 ${visuals.pillRadiusClass}`}
+                >
+                  I understand, view storefront
+                </button>
+                <Link
+                  href="/"
+                  className={`inline-flex min-h-[44px] items-center justify-center border border-[var(--store-border)] bg-[var(--store-bg)] px-5 text-sm font-medium text-[var(--store-ink)] hover:border-[var(--store-accent)] ${visuals.pillRadiusClass}`}
+                >
+                  Leave page
+                </Link>
+              </div>
+            </section>
+          ) : products.length === 0 ? (
             <div className="rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-8 text-center">
               <p className="text-sm font-medium text-[var(--store-ink)]">
                 No public offers published yet.
@@ -534,11 +624,7 @@ export function StorefrontShell({
                   <article
                     key={product.id}
                     id={`offer-${product.slug}`}
-                    className={
-                      isFeaturedBento
-                        ? "group relative flex min-h-[140px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-6 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] has-[button:focus-visible]:border-[var(--store-accent)] has-[button:active]:scale-[0.98] sm:col-span-2"
-                        : "group relative flex min-h-[116px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-5 text-left transition-[transform,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] has-[button:focus-visible]:border-[var(--store-accent)] has-[button:active]:scale-[0.98]"
-                    }
+                    className={isFeaturedBento ? visuals.featuredCardClass : visuals.cardClass}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
@@ -546,7 +632,9 @@ export function StorefrontShell({
                           <KindIcon kind={product.kind} />
                           <span>{kindLabel}</span>
                         </span>
-                        <h2 className="mt-2 text-lg font-semibold leading-snug text-[var(--store-ink)]">
+                        <h2
+                          className={`mt-2 text-lg leading-snug text-[var(--store-ink)] ${visuals.headingFontClass}`}
+                        >
                           {product.title}
                         </h2>
                         {product.description ? (
@@ -573,7 +661,7 @@ export function StorefrontShell({
                         type="button"
                         onClick={() => openCheckoutDialog(product)}
                         aria-label={`Open quick checkout: ${product.title}`}
-                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between text-xs font-semibold text-[var(--store-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--store-accent)] after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                        className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between text-xs font-semibold text-[var(--store-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--store-accent)] after:absolute after:inset-0 after:content-[''] ${visuals.buttonRadiusClass}`}
                       >
                         <span>{previewMode ? "Open quick checkout" : "Get instant access"}</span>
                         <ArrowUpRight
@@ -588,7 +676,7 @@ export function StorefrontShell({
             </div>
           )}
 
-          {reviews.length > 0 ? (
+          {!showSensitiveGate && reviews.length > 0 ? (
             <section aria-labelledby={proofWallHeadingId} className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2
@@ -642,7 +730,13 @@ export function StorefrontShell({
           ) : null}
         </MainTag>
 
-        <footer className="mt-14 flex flex-col items-center gap-2 border-t border-[var(--store-border)] pt-6 text-center text-xs text-[var(--store-muted)]">
+        <footer
+          className={
+            isPinnedFooter
+              ? "fixed inset-x-0 bottom-0 z-20 flex flex-col items-center gap-1 border-t border-[var(--store-border)] bg-[var(--store-card)]/95 px-4 py-2 text-center text-xs text-[var(--store-muted)] backdrop-blur-xs"
+              : "mt-14 flex flex-col items-center gap-2 border-t border-[var(--store-border)] pt-6 text-center text-xs text-[var(--store-muted)]"
+          }
+        >
           {resolveBrandAttribution({
             planTier: workspace.planTier,
             hideBrandBadge: workspace.themeConfigJson.hideBrandBadge,

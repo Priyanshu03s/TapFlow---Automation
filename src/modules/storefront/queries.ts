@@ -8,6 +8,8 @@ import {
 import { isReservedHandle, normalizeHandle } from "@/modules/workspaces/reserved-handles";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
 
+import type { StoreSettingsConfig, WorkspaceThemeConfig } from "./settings";
+
 export type PublicGatewayRailType = "razorpay_byo" | "cashfree_byo" | "stripe_byo";
 
 const GATEWAY_RAIL_TYPES = new Set<string>(["razorpay_byo", "cashfree_byo", "stripe_byo"]);
@@ -18,11 +20,8 @@ export interface PublicStorefrontWorkspace {
   displayName: string;
   bio: string;
   avatarUrl: string | null;
-  themeConfigJson: {
-    preset: StorePresetId;
-    layout: StoreLayoutMode;
-    hideBrandBadge?: boolean;
-  };
+  themeConfigJson: WorkspaceThemeConfig;
+  storeSettingsJson?: StoreSettingsConfig | null;
   currencyDefault: string;
   planTier: string;
 }
@@ -100,6 +99,7 @@ export async function getPublicStorefrontByHandle(
       bio: workspaces.bio,
       avatarUrl: workspaces.avatarUrl,
       themeConfigJson: workspaces.themeConfigJson,
+      storeSettingsJson: workspaces.storeSettingsJson,
       currencyDefault: workspaces.currencyDefault,
       planTier: workspaces.planTier,
     })

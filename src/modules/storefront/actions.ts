@@ -18,6 +18,8 @@ import {
   type UpdateStorefrontThemeInput,
   type UpsertProductInput,
 } from "./service";
+import type { UpdateStoreSettingsInput } from "./settings";
+import { updateStorefrontSettings } from "./settings-service";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -154,6 +156,16 @@ export async function updateStorefrontThemeAction(
   return runAuthorizedAction(
     ({ db, userId }) => updateStorefrontTheme(db, userId, workspaceId, input),
     { getHandle: (res) => res.workspace.handle }
+  );
+}
+
+export async function updateStorefrontSettingsAction(
+  workspaceId: string,
+  input: UpdateStoreSettingsInput
+): Promise<ActionResult<Awaited<ReturnType<typeof updateStorefrontSettings>>>> {
+  return runAuthorizedAction(
+    ({ db, userId }) => updateStorefrontSettings(db, userId, workspaceId, input),
+    { getHandle: (res) => res.workspaceHandle }
   );
 }
 

@@ -711,6 +711,7 @@ async function applyStorefrontThemeProposal(
       : ws.themeConfigJson.hideBrandBadge;
 
   const nextThemeConfig = {
+    ...ws.themeConfigJson,
     preset: after.preset ?? ws.themeConfigJson.preset,
     layout: after.layout ?? ws.themeConfigJson.layout,
     ...(typeof nextHideBadge === "boolean" ? { hideBrandBadge: nextHideBadge } : {}),

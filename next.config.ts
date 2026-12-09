@@ -13,7 +13,13 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
+const isDevServer =
+  process.env.npm_lifecycle_event === "dev" ||
+  process.argv.includes("dev") ||
+  process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
+  distDir: isDevServer ? ".next-dev" : ".next",
   serverExternalPackages: ["@electric-sql/pglite"],
   async headers() {
     return [

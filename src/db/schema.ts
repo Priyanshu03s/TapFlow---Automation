@@ -27,9 +27,33 @@ export const workspaces = pgTable(
         preset: "studio_paper" | "minimal_mono" | "sandstone_warm" | "midnight_slate";
         layout: "list" | "bento_pro";
         hideBrandBadge?: boolean;
+        bgMode?: "solid" | "gradient" | "pattern";
+        patternId?: "grid" | "dots" | "diagonal";
+        buttonShape?: "sharp" | "rounded" | "pill";
+        cardStyle?: "filled" | "outline" | "soft_shadow" | "hard_shadow";
+        fontPair?: "jakarta" | "serif" | "mono";
       }>()
       .notNull()
       .default({ preset: "studio_paper", layout: "list" }),
+    storeSettingsJson: jsonb("store_settings_json")
+      .$type<{
+        metaTitle?: string;
+        metaDescription?: string;
+        sensitiveWarning?: boolean;
+        footerPosition?: "bottom" | "pinned";
+        gaMeasurementId?: string;
+        metaPixelId?: string;
+        socialLinks?: {
+          instagram?: string;
+          youtube?: string;
+          x?: string;
+          linkedin?: string;
+          whatsapp?: string;
+          website?: string;
+        };
+      }>()
+      .notNull()
+      .default({}),
     currencyDefault: text("currency_default").notNull().default("INR"),
     countryCode: text("country_code").notNull().default("IN"),
     taxProfileJson: jsonb("tax_profile_json").$type<{

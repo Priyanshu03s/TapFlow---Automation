@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { AggregateRating, Graph, Product, ProfilePage } from "schema-dts";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
+import { StorefrontTrackingPixels } from "@/components/storefront/StorefrontTrackingPixels";
 import { getInitializedDb } from "@/db";
 import { loadEnvConfig } from "@/lib/env";
 import { parseStorefrontHandleParam } from "@/lib/handle-routing";
 import { recordShareBonusVisit } from "@/modules/commerce/reviews-referrals";
 import { getPublicBaseUrl } from "@/modules/mcp/catalog";
 import { getPublicStorefrontByHandle } from "@/modules/storefront/queries";
+import { normalizeStoreSettings, resolveStorefrontSeoMetadata } from "@/modules/storefront/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -67,20 +69,22 @@ export async function generateMetadata({ params }: HandlePageProps): Promise<Met
   }
 
   const { workspace } = storefront;
-  const title = `${workspace.displayName} (@${workspace.handle})`;
-  const description =
-    workspace.bio.trim() ||
-    `Explore digital offers, bookings, and direct checkout from @${workspace.handle} on TapFlow.`;
+  const seo = resolveStorefrontSeoMetadata({
+    handle: workspace.handle,
+    displayName: workspace.displayName,
+    bio: workspace.bio,
+    settings: workspace.storeSettingsJson,
+  });
 
   return {
-    title,
-    description,
+    title: seo.title,
+    description: seo.description,
     alternates: {
       canonical: `/@${workspace.handle}`,
     },
     openGraph: {
-      title,
-      description,
+      title: seo.title,
+      description: seo.description,
       type: "profile",
     },
   };
@@ -159,11 +163,17 @@ export default async function PublicStorefrontPage({ params, searchParams }: Han
 
   const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
+  const cleanSettings = normalizeStoreSettings(storefront.workspace.storeSettingsJson);
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd }}
+      />
+      <StorefrontTrackingPixels
+        gaMeasurementId={cleanSettings.gaMeasurementId}
+        metaPixelId={cleanSettings.metaPixelId}
       />
       <StorefrontShell
         workspace={storefront.workspace}
