@@ -2,6 +2,30 @@
 
 Creator commerce, storefronts, and social DM automation platform built with Next.js 15, React 19, Drizzle ORM, and PostgreSQL (Neon / local PGlite).
 
+## Promo Reel
+
+![TapFlow Cinematic Promo Reel](./docs/media/tapflow-promo.gif)
+
+Watch the full HD 1280×720 clip: [`docs/media/tapflow-promo.mp4`](./docs/media/tapflow-promo.mp4)
+
+## Screenshots
+
+| Landing & Interactive Channel Sandbox | Storefront Studio |
+| --- | --- |
+| ![TapFlow Landing Page](./docs/media/01-landing.png) | ![TapFlow Storefront Studio](./docs/media/04-storefront-studio.png) |
+
+| Omnichannel AutoDM & Shadow Simulator | AI Control Plane & MCP Portal |
+| --- | --- |
+| ![TapFlow Automations Studio](./docs/media/05-automations-studio.png) | ![TapFlow MCP Portal](./docs/media/03-mcp-portal.png) |
+
+| Lead Magnets & Giveaways | Audience CRM & Promo Engine |
+| --- | --- |
+| ![TapFlow Lead Magnets](./docs/media/07-lead-magnets.png) | ![TapFlow Audience CRM](./docs/media/08-audience-coupons.png) |
+
+| 1:1 Bookings & Availability | Pricing |
+| --- | --- |
+| ![TapFlow Bookings Calendar](./docs/media/06-bookings-calendar.png) | ![TapFlow Pricing](./docs/media/02-pricing.png) |
+
 ## Features
 
 - **Storefront Studio** — Customizable public creator storefronts (`/[handle]`) with themes, offers, appearance settings, and social links.
