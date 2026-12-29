@@ -12,3 +12,4 @@ test-results/
 tsconfig.tsbuildinfo
 next-env.d.ts
 superprofile-analysis/rea/scripts-*/
+superprofile-analysis/rea/app-graph-*.json
