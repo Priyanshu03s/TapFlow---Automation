@@ -4,20 +4,62 @@ import { escapeBrandXml, sanitizeHexColor, TAPFLOW_COLORS } from "@/lib/brand-id
 import { UserFacingError } from "@/lib/errors";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
 
-export const BG_MODES = ["solid", "gradient", "pattern"] as const;
+export const BG_MODES = ["solid", "gradient", "mesh", "pattern", "animated", "image"] as const;
 export type StoreBgMode = (typeof BG_MODES)[number];
 
-export const PATTERN_IDS = ["grid", "dots", "diagonal"] as const;
+export const PATTERN_IDS = [
+  "dots",
+  "grid",
+  "diagonal",
+  "waves",
+  "stairs",
+  "terrain",
+  "cornered_stairs",
+  "sunset_mountains",
+  "mint_zigzag",
+  "golden_waves",
+  "neon_mesh",
+  "terracotta_rings",
+  "rose_dusk",
+  "crimson_steps",
+  "tangerine_grid",
+  "midnight_diagonal",
+] as const;
 export type StorePatternId = (typeof PATTERN_IDS)[number];
+
+export const ANIMATED_STYLES = ["sunburst", "tessellation", "stripes", "diamonds"] as const;
+export type StoreAnimatedStyle = (typeof ANIMATED_STYLES)[number];
 
 export const BUTTON_SHAPES = ["sharp", "rounded", "pill"] as const;
 export type StoreButtonShape = (typeof BUTTON_SHAPES)[number];
 
-export const CARD_STYLES = ["filled", "outline", "soft_shadow", "hard_shadow"] as const;
+export const BUTTON_FILLS = ["filled", "outline"] as const;
+export type StoreButtonFill = (typeof BUTTON_FILLS)[number];
+
+export const CARD_STYLES = ["filled", "outline", "soft_shadow", "hard_shadow", "glass"] as const;
 export type StoreCardStyle = (typeof CARD_STYLES)[number];
 
-export const FONT_PAIRS = ["jakarta", "serif", "mono"] as const;
+export const FONT_PAIRS = [
+  "jakarta",
+  "poppins",
+  "dm_sans",
+  "space_grotesk",
+  "oswald",
+  "serif",
+  "lora",
+  "playfair",
+  "roboto_slab",
+  "mono",
+  "kalam",
+  "patrick_hand",
+] as const;
 export type StoreFontPair = (typeof FONT_PAIRS)[number];
+
+export const HEADER_STYLES = ["classic", "banner", "split"] as const;
+export type StoreHeaderStyle = (typeof HEADER_STYLES)[number];
+
+export const SOCIAL_STYLES = ["themed", "original"] as const;
+export type StoreSocialStyle = (typeof SOCIAL_STYLES)[number];
 
 export const FOOTER_POSITIONS = ["bottom", "pinned"] as const;
 export type StoreFooterPosition = (typeof FOOTER_POSITIONS)[number];
@@ -39,16 +81,42 @@ export interface WorkspaceThemeConfig {
   bgMode?: StoreBgMode;
   patternId?: StorePatternId;
   buttonShape?: StoreButtonShape;
+  buttonFill?: StoreButtonFill;
   cardStyle?: StoreCardStyle;
   fontPair?: StoreFontPair;
+  headerStyle?: StoreHeaderStyle;
+  socialStyle?: StoreSocialStyle;
+  accentHex?: string;
+  bannerColorHex?: string;
+  bgColorHex?: string;
+  gradientStartHex?: string;
+  gradientEndHex?: string;
+  gradientAngle?: number;
+  animatedStyle?: StoreAnimatedStyle;
+  animatedColorHex?: string;
+  bgImageUrl?: string;
+  bgScrimPct?: number;
 }
 
 export interface ResolvedThemeAppearance {
   bgMode: StoreBgMode;
   patternId: StorePatternId;
   buttonShape: StoreButtonShape;
+  buttonFill: StoreButtonFill;
   cardStyle: StoreCardStyle;
   fontPair: StoreFontPair;
+  headerStyle: StoreHeaderStyle;
+  socialStyle: StoreSocialStyle;
+  accentHex?: string;
+  bannerColorHex?: string;
+  bgColorHex?: string;
+  gradientStartHex: string;
+  gradientEndHex: string;
+  gradientAngle: number;
+  animatedStyle: StoreAnimatedStyle;
+  animatedColorHex?: string;
+  bgImageUrl?: string;
+  bgScrimPct: number;
 }
 
 export type StoreSocialLinks = Partial<Record<SocialLinkKey, string>>;
@@ -122,9 +190,107 @@ export const SOCIAL_PLATFORMS: ReadonlyArray<{
   },
 ];
 
+const STRICT_HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export function computeHexLuminance(hex: string): number {
+  const clean = hex.trim();
+  if (!STRICT_HEX_COLOR_RE.test(clean)) return 0.9;
+  const rRaw = parseInt(clean.slice(1, 3), 16) / 255;
+  const gRaw = parseInt(clean.slice(3, 5), 16) / 255;
+  const bRaw = parseInt(clean.slice(5, 7), 16) / 255;
+  const toLinear = (c: number) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return 0.2126 * toLinear(rRaw) + 0.7152 * toLinear(gRaw) + 0.0722 * toLinear(bRaw);
+}
+
+/**
+ * Computes WCAG relative luminance for a `#RRGGBB` hex color and returns
+ * a high-contrast foreground text color (`#111827` or `#FFFFFF`).
+ */
+export function resolveContrastForegroundHex(bgHex: string): "#111827" | "#FFFFFF" {
+  if (!STRICT_HEX_COLOR_RE.test(bgHex.trim())) {
+    return "#FFFFFF";
+  }
+  return computeHexLuminance(bgHex) > 0.34 ? "#111827" : "#FFFFFF";
+}
+
+/**
+ * Computes a complete readable surface token palette (`ink`, `muted`, `card`, `border`)
+ * from any light or dark background luminance so custom solid/gradient colors stay WCAG AA safe.
+ */
+export function resolveSurfaceContrastPalette(isDarkBackground: boolean): {
+  ink: string;
+  muted: string;
+  card: string;
+  border: string;
+} {
+  if (isDarkBackground) {
+    return {
+      ink: "#F8FAFC",
+      muted: "#CBD5E1",
+      card: "#222631",
+      border: "rgba(255, 255, 255, 0.16)",
+    };
+  }
+  return {
+    ink: "#141418",
+    muted: "#52525B",
+    card: "#FFFFFF",
+    border: "rgba(20, 20, 24, 0.12)",
+  };
+}
+
+export function sanitizeOptionalHexColor(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim().toUpperCase();
+  if (!trimmed) return undefined;
+  return STRICT_HEX_COLOR_RE.test(trimmed) ? trimmed : undefined;
+}
+
+export function sanitizeBackgroundImageUrl(raw?: string | null): string | undefined {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return undefined;
+  if (trimmed.length > 400 || hasControlOrWhitespace(trimmed)) {
+    throw new UserFacingError("Background image URL cannot contain spaces or control characters.");
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new UserFacingError("Enter a valid https:// background image URL.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new UserFacingError("Background image URL must start with https://.");
+  }
+  return parsed.toString();
+}
+
 export function resolveThemeAppearance(
   raw?: Partial<WorkspaceThemeConfig> | null
 ): ResolvedThemeAppearance {
+  const accentHex = sanitizeOptionalHexColor(raw?.accentHex);
+  const bannerColorHex = sanitizeOptionalHexColor(raw?.bannerColorHex);
+  const bgColorHex = sanitizeOptionalHexColor(raw?.bgColorHex);
+  const gradientStartHex = sanitizeOptionalHexColor(raw?.gradientStartHex) ?? "#3D444B";
+  const gradientEndHex = sanitizeOptionalHexColor(raw?.gradientEndHex) ?? "#000000";
+  const rawAngle = typeof raw?.gradientAngle === "number" ? raw.gradientAngle : 180;
+  const gradientAngle = Number.isFinite(rawAngle)
+    ? ((Math.round(rawAngle) % 360) + 360) % 360
+    : 180;
+  const animatedColorHex = sanitizeOptionalHexColor(raw?.animatedColorHex);
+  let bgImageUrl: string | undefined;
+  if (typeof raw?.bgImageUrl === "string" && raw.bgImageUrl.trim()) {
+    try {
+      bgImageUrl = sanitizeBackgroundImageUrl(raw.bgImageUrl);
+    } catch {
+      bgImageUrl = undefined;
+    }
+  }
+  const rawScrim = typeof raw?.bgScrimPct === "number" ? raw.bgScrimPct : 35;
+  const bgScrimPct = Number.isFinite(rawScrim)
+    ? Math.max(0, Math.min(80, Math.round(rawScrim)))
+    : 35;
+
   return {
     bgMode: BG_MODES.includes(raw?.bgMode as StoreBgMode) ? (raw!.bgMode as StoreBgMode) : "solid",
     patternId: PATTERN_IDS.includes(raw?.patternId as StorePatternId)
@@ -133,12 +299,33 @@ export function resolveThemeAppearance(
     buttonShape: BUTTON_SHAPES.includes(raw?.buttonShape as StoreButtonShape)
       ? (raw!.buttonShape as StoreButtonShape)
       : "rounded",
+    buttonFill: BUTTON_FILLS.includes(raw?.buttonFill as StoreButtonFill)
+      ? (raw!.buttonFill as StoreButtonFill)
+      : "outline",
     cardStyle: CARD_STYLES.includes(raw?.cardStyle as StoreCardStyle)
       ? (raw!.cardStyle as StoreCardStyle)
       : "filled",
     fontPair: FONT_PAIRS.includes(raw?.fontPair as StoreFontPair)
       ? (raw!.fontPair as StoreFontPair)
       : "jakarta",
+    headerStyle: HEADER_STYLES.includes(raw?.headerStyle as StoreHeaderStyle)
+      ? (raw!.headerStyle as StoreHeaderStyle)
+      : "classic",
+    socialStyle: SOCIAL_STYLES.includes(raw?.socialStyle as StoreSocialStyle)
+      ? (raw!.socialStyle as StoreSocialStyle)
+      : "themed",
+    ...(accentHex ? { accentHex } : {}),
+    ...(bannerColorHex ? { bannerColorHex } : {}),
+    ...(bgColorHex ? { bgColorHex } : {}),
+    gradientStartHex,
+    gradientEndHex,
+    gradientAngle,
+    animatedStyle: ANIMATED_STYLES.includes(raw?.animatedStyle as StoreAnimatedStyle)
+      ? (raw!.animatedStyle as StoreAnimatedStyle)
+      : "stripes",
+    ...(animatedColorHex ? { animatedColorHex } : {}),
+    ...(bgImageUrl ? { bgImageUrl } : {}),
+    bgScrimPct,
   };
 }
 
@@ -150,6 +337,48 @@ function hasControlOrWhitespace(value: string): boolean {
     }
   }
   return false;
+}
+
+const SAFE_RASTER_DATA_URI_RE =
+  /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+/**
+ * Validates and normalizes a creator profile picture URL or compressed raster data URI.
+ * Blocks SVG data URIs and non-HTTPS URLs.
+ */
+export function sanitizeAvatarUrl(rawValue: string | null | undefined): string | null {
+  const trimmed = (rawValue ?? "").trim();
+  if (!trimmed) return null;
+
+  if (hasControlOrWhitespace(trimmed)) {
+    throw new UserFacingError("Profile picture URL contains invalid spaces or control characters.");
+  }
+
+  if (trimmed.startsWith("data:")) {
+    if (trimmed.length > 300_000 || !SAFE_RASTER_DATA_URI_RE.test(trimmed)) {
+      throw new UserFacingError(
+        "Uploaded profile picture must be a valid PNG, JPG, GIF, or WebP image under 220 KB."
+      );
+    }
+    return trimmed;
+  }
+
+  if (trimmed.length > 500) {
+    throw new UserFacingError("Profile picture URL must be 500 characters or fewer.");
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new UserFacingError("Profile picture URL must start with https://.");
+  }
+
+  if (parsed.protocol !== "https:") {
+    throw new UserFacingError("Profile picture URL must start with https://.");
+  }
+
+  return parsed.toString();
 }
 
 /**

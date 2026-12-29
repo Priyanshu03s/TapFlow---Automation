@@ -14,6 +14,7 @@ import {
 import { isReservedHandle, normalizeHandle } from "@/modules/workspaces/reserved-handles";
 import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { buildStarterStoreDraft } from "./prompt-to-store";
+import { sanitizeAvatarUrl } from "./settings";
 import type { StoreLayoutMode, StorePresetId } from "./themes";
 
 export { UserFacingError } from "@/lib/errors";
@@ -56,11 +57,22 @@ const SplitRuleSchema = z.object({
   shareBps: z.number().int().min(0).max(10_000),
 });
 
+const CourseLessonSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  title: z.string().trim().min(1, "Lesson title is required").max(140),
+  durationMin: z.number().int().min(1).max(600).optional(),
+  videoUrl: z.string().trim().max(500).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
 const ProductFulfillmentSchema = z.object({
   fileKey: z.string().trim().max(256).optional(),
   targetUrl: z.string().trim().max(500).optional(),
   bonusTitle: z.string().trim().max(120).optional(),
   shareThreshold: z.number().int().min(1).max(100).optional(),
+  courseLessons: z.array(CourseLessonSchema).max(50).optional(),
+  eventStartsAt: z.string().trim().max(64).optional(),
+  eventLocation: z.string().trim().max(240).optional(),
 });
 
 const UpsertProductSchema = z.object({
@@ -93,13 +105,100 @@ const UpdateThemeSchema = z.object({
   preset: z.enum(THEME_PRESET_IDS).optional(),
   layout: z.enum(LAYOUT_MODES).optional(),
   hideBrandBadge: z.boolean().optional(),
-  bgMode: z.enum(["solid", "gradient", "pattern"]).optional(),
-  patternId: z.enum(["grid", "dots", "diagonal"]).optional(),
+  bgMode: z.enum(["solid", "gradient", "mesh", "pattern", "animated", "image"]).optional(),
+  patternId: z
+    .enum([
+      "dots",
+      "grid",
+      "diagonal",
+      "waves",
+      "stairs",
+      "terrain",
+      "cornered_stairs",
+      "sunset_mountains",
+      "mint_zigzag",
+      "golden_waves",
+      "neon_mesh",
+      "terracotta_rings",
+      "rose_dusk",
+      "crimson_steps",
+      "tangerine_grid",
+      "midnight_diagonal",
+    ])
+    .optional(),
   buttonShape: z.enum(["sharp", "rounded", "pill"]).optional(),
-  cardStyle: z.enum(["filled", "outline", "soft_shadow", "hard_shadow"]).optional(),
-  fontPair: z.enum(["jakarta", "serif", "mono"]).optional(),
+  buttonFill: z.enum(["filled", "outline"]).optional(),
+  cardStyle: z.enum(["filled", "outline", "soft_shadow", "hard_shadow", "glass"]).optional(),
+  fontPair: z
+    .enum([
+      "jakarta",
+      "poppins",
+      "dm_sans",
+      "space_grotesk",
+      "oswald",
+      "serif",
+      "lora",
+      "playfair",
+      "roboto_slab",
+      "mono",
+      "kalam",
+      "patrick_hand",
+    ])
+    .optional(),
+  headerStyle: z.enum(["classic", "banner", "split"]).optional(),
+  socialStyle: z.enum(["themed", "original"]).optional(),
+  accentHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Accent color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  bannerColorHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Banner color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  bgColorHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Background color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  gradientStartHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Gradient start color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  gradientEndHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Gradient end color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  gradientAngle: z.number().int().min(0).max(360).optional(),
+  animatedStyle: z.enum(["sunburst", "tessellation", "stripes", "diamonds"]).optional(),
+  animatedColorHex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Animated color must be a #RRGGBB hex code")
+    .nullable()
+    .optional(),
+  bgImageUrl: z
+    .string()
+    .trim()
+    .max(400)
+    .refine(
+      (val) => !val || val.startsWith("https://"),
+      "Background image URL must start with https://"
+    )
+    .nullable()
+    .optional(),
+  bgScrimPct: z.number().int().min(0).max(80).optional(),
   bio: z.string().trim().max(500).optional(),
   displayName: z.string().trim().min(1).max(80).optional(),
+  avatarUrl: z.string().max(300_000).nullable().optional(),
 });
 
 export type UpsertProductInput = z.input<typeof UpsertProductSchema>;
@@ -145,16 +244,7 @@ export type DashboardWorkspace = {
   displayName: string;
   bio: string;
   avatarUrl: string | null;
-  themeConfigJson: {
-    preset: StorePresetId;
-    layout: StoreLayoutMode;
-    hideBrandBadge?: boolean;
-    bgMode?: "solid" | "gradient" | "pattern";
-    patternId?: "grid" | "dots" | "diagonal";
-    buttonShape?: "sharp" | "rounded" | "pill";
-    cardStyle?: "filled" | "outline" | "soft_shadow" | "hard_shadow";
-    fontPair?: "jakarta" | "serif" | "mono";
-  };
+  themeConfigJson: import("./settings").WorkspaceThemeConfig;
   storeSettingsJson?: import("./settings").StoreSettingsConfig | null;
   currencyDefault: string;
   planTier: string;
@@ -181,6 +271,15 @@ export type DashboardProduct = {
     targetUrl?: string;
     bonusTitle?: string;
     shareThreshold?: number;
+    courseLessons?: Array<{
+      id: string;
+      title: string;
+      durationMin?: number;
+      videoUrl?: string;
+      notes?: string;
+    }>;
+    eventStartsAt?: string;
+    eventLocation?: string;
   };
   status: string;
   sortOrder: number;
@@ -529,6 +628,20 @@ function sanitizeProductFulfillmentJson(
   ) {
     cleaned.shareThreshold = raw.shareThreshold;
   }
+  if (Array.isArray(raw.courseLessons) && raw.courseLessons.length > 0) {
+    cleaned.courseLessons = raw.courseLessons
+      .filter((l) => l.title?.trim())
+      .slice(0, 50)
+      .map((l) => ({
+        id: l.id.trim(),
+        title: l.title.trim(),
+        ...(typeof l.durationMin === "number" ? { durationMin: l.durationMin } : {}),
+        ...(l.videoUrl?.trim() ? { videoUrl: l.videoUrl.trim() } : {}),
+        ...(l.notes?.trim() ? { notes: l.notes.trim() } : {}),
+      }));
+  }
+  if (raw.eventStartsAt?.trim()) cleaned.eventStartsAt = raw.eventStartsAt.trim();
+  if (raw.eventLocation?.trim()) cleaned.eventLocation = raw.eventLocation.trim();
   return cleaned;
 }
 
@@ -745,8 +858,44 @@ export async function updateStorefrontTheme(
   const nextBgMode = input.bgMode ?? ws.themeConfigJson.bgMode;
   const nextPatternId = input.patternId ?? ws.themeConfigJson.patternId;
   const nextButtonShape = input.buttonShape ?? ws.themeConfigJson.buttonShape;
+  const nextButtonFill = input.buttonFill ?? ws.themeConfigJson.buttonFill;
   const nextCardStyle = input.cardStyle ?? ws.themeConfigJson.cardStyle;
   const nextFontPair = input.fontPair ?? ws.themeConfigJson.fontPair;
+  const nextHeaderStyle = input.headerStyle ?? ws.themeConfigJson.headerStyle;
+  const nextSocialStyle = input.socialStyle ?? ws.themeConfigJson.socialStyle;
+  const nextAccentHex =
+    input.accentHex === null
+      ? undefined
+      : (input.accentHex?.toUpperCase() ?? ws.themeConfigJson.accentHex);
+  const nextBannerColorHex =
+    input.bannerColorHex === null
+      ? undefined
+      : (input.bannerColorHex?.toUpperCase() ?? ws.themeConfigJson.bannerColorHex);
+  const nextBgColorHex =
+    input.bgColorHex === null
+      ? undefined
+      : (input.bgColorHex?.toUpperCase() ?? ws.themeConfigJson.bgColorHex);
+  const nextGradientStartHex =
+    input.gradientStartHex === null
+      ? undefined
+      : (input.gradientStartHex?.toUpperCase() ?? ws.themeConfigJson.gradientStartHex);
+  const nextGradientEndHex =
+    input.gradientEndHex === null
+      ? undefined
+      : (input.gradientEndHex?.toUpperCase() ?? ws.themeConfigJson.gradientEndHex);
+  const nextGradientAngle = input.gradientAngle ?? ws.themeConfigJson.gradientAngle;
+  const nextAnimatedStyle = input.animatedStyle ?? ws.themeConfigJson.animatedStyle;
+  const nextAnimatedColorHex =
+    input.animatedColorHex === null
+      ? undefined
+      : (input.animatedColorHex?.toUpperCase() ?? ws.themeConfigJson.animatedColorHex);
+  const nextBgImageUrl =
+    input.bgImageUrl === null
+      ? undefined
+      : input.bgImageUrl !== undefined
+        ? input.bgImageUrl.trim() || undefined
+        : ws.themeConfigJson.bgImageUrl;
+  const nextBgScrimPct = input.bgScrimPct ?? ws.themeConfigJson.bgScrimPct;
 
   const nextTheme: DashboardWorkspace["themeConfigJson"] = {
     preset: input.preset ?? ws.themeConfigJson.preset,
@@ -757,9 +906,25 @@ export async function updateStorefrontTheme(
     ...(nextBgMode ? { bgMode: nextBgMode } : {}),
     ...(nextPatternId ? { patternId: nextPatternId } : {}),
     ...(nextButtonShape ? { buttonShape: nextButtonShape } : {}),
+    ...(nextButtonFill ? { buttonFill: nextButtonFill } : {}),
     ...(nextCardStyle ? { cardStyle: nextCardStyle } : {}),
     ...(nextFontPair ? { fontPair: nextFontPair } : {}),
+    ...(nextHeaderStyle ? { headerStyle: nextHeaderStyle } : {}),
+    ...(nextSocialStyle ? { socialStyle: nextSocialStyle } : {}),
+    ...(nextAccentHex ? { accentHex: nextAccentHex } : {}),
+    ...(nextBannerColorHex ? { bannerColorHex: nextBannerColorHex } : {}),
+    ...(nextBgColorHex ? { bgColorHex: nextBgColorHex } : {}),
+    ...(nextGradientStartHex ? { gradientStartHex: nextGradientStartHex } : {}),
+    ...(nextGradientEndHex ? { gradientEndHex: nextGradientEndHex } : {}),
+    ...(typeof nextGradientAngle === "number" ? { gradientAngle: nextGradientAngle } : {}),
+    ...(nextAnimatedStyle ? { animatedStyle: nextAnimatedStyle } : {}),
+    ...(nextAnimatedColorHex ? { animatedColorHex: nextAnimatedColorHex } : {}),
+    ...(nextBgImageUrl ? { bgImageUrl: nextBgImageUrl } : {}),
+    ...(typeof nextBgScrimPct === "number" ? { bgScrimPct: nextBgScrimPct } : {}),
   };
+
+  const nextAvatarUrl =
+    input.avatarUrl !== undefined ? sanitizeAvatarUrl(input.avatarUrl) : ws.avatarUrl;
 
   await db
     .update(workspaces)
@@ -767,6 +932,7 @@ export async function updateStorefrontTheme(
       themeConfigJson: nextTheme,
       bio: input.bio !== undefined ? input.bio : ws.bio,
       displayName: input.displayName !== undefined ? input.displayName : ws.displayName,
+      avatarUrl: nextAvatarUrl,
       updatedAt: new Date(),
     })
     .where(eq(workspaces.id, workspaceId));

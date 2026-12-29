@@ -25,6 +25,10 @@ export interface DashboardFlowDto {
     keywords: string[];
     fuzzyHinglish: boolean;
     excludeKeywords?: string[];
+    triggerSource?: "post_reel_comment" | "story_reply" | "dm_message" | "bot_command";
+    postScope?: "any_post" | "specific_post";
+    postUrlOrId?: string;
+    publicCommentReply?: string;
   };
   draftStepsJson: AutoDmStep[];
   liveStepsJson: AutoDmStep[] | null;

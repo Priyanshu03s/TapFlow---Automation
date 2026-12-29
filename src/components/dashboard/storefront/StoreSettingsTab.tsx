@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Globe, LineChart, Search, ShieldCheck } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { AlertTriangle, Globe, LineChart, Search, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { type ChangeEvent, FormEvent, useState } from "react";
 import { BrandMark } from "@/components/brand/BrandLogo";
 import { resolveBrandAttribution } from "@/lib/brand-identity";
 import {
@@ -24,10 +24,12 @@ interface StoreSettingsTabProps {
   planTier: string;
   preset: StorePresetId;
   hideBrandBadge?: boolean;
+  avatarUrl?: string | null;
   displayNameInput: string;
   bioInput: string;
   onDisplayNameChange: (val: string) => void;
   onBioChange: (val: string) => void;
+  onAvatarUpdate: (avatarUrl: string | null) => Promise<void> | void;
   onProfileSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onToggleBrandBadge: (hide: boolean) => void;
   storeSettings: StoreSettingsConfig | null | undefined;
@@ -36,15 +38,69 @@ interface StoreSettingsTabProps {
   onSaveSettings: (input: UpdateStoreSettingsInput) => Promise<void>;
 }
 
+function getCreatorInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "TF";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+async function compressAvatarFile(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please select an image file (PNG, JPG, GIF, or WebP).");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Image must be 5 MB or smaller.");
+  }
+
+  const bitmapUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not decode that image file."));
+      el.src = bitmapUrl;
+    });
+
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Canvas image processing is unavailable in this browser.");
+    }
+
+    const minSide = Math.min(img.naturalWidth || size, img.naturalHeight || size);
+    const sx = Math.max(0, Math.floor(((img.naturalWidth || size) - minSide) / 2));
+    const sy = Math.max(0, Math.floor(((img.naturalHeight || size) - minSide) / 2));
+    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+    const webp = canvas.toDataURL("image/webp", 0.88);
+    if (webp.startsWith("data:image/webp;base64,") && webp.length <= 280_000) {
+      return webp;
+    }
+    const jpeg = canvas.toDataURL("image/jpeg", 0.86);
+    if (jpeg.length > 295_000) {
+      throw new Error("Processed image is still too large. Please try a simpler photo.");
+    }
+    return jpeg;
+  } finally {
+    URL.revokeObjectURL(bitmapUrl);
+  }
+}
+
 export function StoreSettingsTab({
   workspaceHandle,
   planTier,
   preset,
   hideBrandBadge,
+  avatarUrl,
   displayNameInput,
   bioInput,
   onDisplayNameChange,
   onBioChange,
+  onAvatarUpdate,
   onProfileSubmit,
   onToggleBrandBadge,
   storeSettings,
@@ -66,6 +122,47 @@ export function StoreSettingsTab({
 
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [avatarUrlInput, setAvatarUrlInput] = useState(
+    avatarUrl && avatarUrl.startsWith("https://") ? avatarUrl : ""
+  );
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  async function handleAvatarFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !canEdit || busyAction !== null) return;
+
+    setAvatarError(null);
+    setUploadingAvatar(true);
+    try {
+      const dataUrl = await compressAvatarFile(file);
+      setAvatarUrlInput("");
+      await onAvatarUpdate(dataUrl);
+    } catch (error) {
+      setAvatarError(
+        error instanceof Error ? error.message : "Unable to process profile picture."
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  async function handleApplyAvatarUrl() {
+    if (!canEdit || busyAction !== null) return;
+    const trimmed = avatarUrlInput.trim();
+    if (!trimmed) {
+      setAvatarError(null);
+      await onAvatarUpdate(null);
+      return;
+    }
+    if (!trimmed.startsWith("https://")) {
+      setAvatarError("Image URL must start with https://");
+      return;
+    }
+    setAvatarError(null);
+    await onAvatarUpdate(trimmed);
+  }
 
   const brandAttribution = resolveBrandAttribution({ planTier, hideBrandBadge });
   const isWhiteLabel = !brandAttribution.showBadge;
@@ -164,8 +261,107 @@ export function StoreSettingsTab({
       <section className="rounded-3xl border border-border bg-background p-5 shadow-xs sm:p-6">
         <h2 className="text-base font-semibold text-foreground">Creator Profile &amp; Bio</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Update the public display name and bio shown at the top of tapflow.bio/@{workspaceHandle}.
+          Update your profile picture, public display name, and bio shown at the top of tapflow.bio/@{workspaceHandle}.
         </p>
+
+        <div className="mt-4 rounded-2xl border border-border bg-surface-subtle/60 p-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={displayNameInput ? `${displayNameInput} profile picture` : "Creator profile picture"}
+                width={64}
+                height={64}
+                className="h-16 w-16 shrink-0 rounded-full border border-border object-cover shadow-xs"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground shadow-xs"
+              >
+                {getCreatorInitials(displayNameInput || workspaceHandle)}
+              </div>
+            )}
+
+            <div className="min-w-0 flex-1 space-y-2">
+              <div>
+                <p className="text-xs font-semibold text-foreground">Profile Picture</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Upload a PNG, JPG, GIF, or WebP photo (auto-cropped square) or paste an HTTPS link.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  className={
+                    !canEdit || busyAction !== null || uploadingAvatar
+                      ? "inline-flex min-h-[40px] cursor-not-allowed items-center gap-1.5 rounded-full bg-primary/60 px-4 text-xs font-semibold text-primary-foreground"
+                      : "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+                  }
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{uploadingAvatar ? "Uploading..." : "Upload Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    disabled={!canEdit || busyAction !== null || uploadingAvatar}
+                    onChange={handleAvatarFileChange}
+                    aria-label="Upload profile picture"
+                    className="sr-only"
+                  />
+                </label>
+
+                {avatarUrl ? (
+                  <button
+                    type="button"
+                    disabled={!canEdit || busyAction !== null || uploadingAvatar}
+                    onClick={() => {
+                      setAvatarUrlInput("");
+                      setAvatarError(null);
+                      void onAvatarUpdate(null);
+                    }}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Remove</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+            <label htmlFor="profile-avatar-url" className="sr-only">
+              Profile picture HTTPS URL
+            </label>
+            <input
+              id="profile-avatar-url"
+              type="url"
+              disabled={!canEdit || busyAction !== null || uploadingAvatar}
+              value={avatarUrlInput}
+              onChange={(e) => {
+                setAvatarUrlInput(e.target.value);
+                setAvatarError(null);
+              }}
+              placeholder="Or paste https://... image URL"
+              className="min-h-[40px] min-w-[200px] flex-1 rounded-xl border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground disabled:opacity-60"
+            />
+            <button
+              type="button"
+              disabled={!canEdit || busyAction !== null || uploadingAvatar}
+              onClick={handleApplyAvatarUrl}
+              className="min-h-[40px] rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground hover:bg-surface-subtle disabled:opacity-60"
+            >
+              Apply URL
+            </button>
+          </div>
+
+          {avatarError ? (
+            <p role="alert" className="mt-2 text-[11px] font-medium text-red-700">
+              {avatarError}
+            </p>
+          ) : null}
+        </div>
 
         <form onSubmit={onProfileSubmit} className="mt-4 space-y-3">
           <div>

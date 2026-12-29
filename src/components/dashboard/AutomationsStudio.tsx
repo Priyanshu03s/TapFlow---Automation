@@ -8,6 +8,7 @@ import {
   FlaskConical,
   Play,
   Plus,
+  Search,
   Send,
   Sparkles,
   Users,
@@ -29,12 +30,24 @@ import type {
 } from "@/modules/automations/engine";
 import type { ChannelKind } from "@/modules/channels/types";
 import type { WorkspaceRole } from "@/modules/workspaces/rbac";
+import {
+  CHANNEL_META,
+  CHANNEL_TAB_ORDER,
+  ChannelAutomationOverview,
+  renderChannelIcon,
+  type AutomationChannelTab,
+  type ChannelStarterTemplate,
+} from "./automations/ChannelAutomationOverview";
+import { CreateAutomationModal } from "./automations/CreateAutomationModal";
 
 interface AutomationsStudioProps {
   workspaceId: string;
   workspaceHandle: string;
   initialState: DashboardAutomationsStateDto;
   role: WorkspaceRole;
+  initialChannel?: AutomationChannelTab;
+  justConnected?: boolean;
+  oauthError?: string;
 }
 
 type ChannelScopeOption =
@@ -44,10 +57,22 @@ type ChannelScopeOption =
   | "messenger"
   | "telegram";
 
+type TriggerSourceOption =
+  | "post_reel_comment"
+  | "story_reply"
+  | "dm_message"
+  | "bot_command";
+
+type PostScopeOption = "any_post" | "specific_post";
+
 interface EditorDraftFormState {
   id?: string;
   name: string;
   channelScope: ChannelScopeOption;
+  triggerSource: TriggerSourceOption;
+  postScope: PostScopeOption;
+  postUrlOrId: string;
+  publicCommentReply: string;
   keywordsText: string;
   excludeKeywordsText: string;
   fuzzyHinglish: boolean;
@@ -93,11 +118,24 @@ const SIM_TEXT_PARAM_ATTRS: Record<string, string> = {
     "Inbound follower message text to dry-run against Draft and Live AutoDM flows.",
 };
 
-function flowToEditorState(flow?: DashboardFlowDto | null): EditorDraftFormState {
+function defaultTriggerSourceForScope(scope: ChannelScopeOption): TriggerSourceOption {
+  if (scope === "instagram" || scope === "messenger") return "post_reel_comment";
+  if (scope === "telegram") return "bot_command";
+  return "dm_message";
+}
+
+function flowToEditorState(
+  flow?: DashboardFlowDto | null,
+  defaultScope: ChannelScopeOption = "omnichannel"
+): EditorDraftFormState {
   if (!flow) {
     return {
       name: "",
-      channelScope: "omnichannel",
+      channelScope: defaultScope,
+      triggerSource: defaultTriggerSourceForScope(defaultScope),
+      postScope: "any_post",
+      postUrlOrId: "",
+      publicCommentReply: "",
       keywordsText: "guide, link, macro",
       excludeKeywordsText: "",
       fuzzyHinglish: true,
@@ -132,13 +170,22 @@ function flowToEditorState(flow?: DashboardFlowDto | null): EditorDraftFormState
       : "omnichannel"
   ) as ChannelScopeOption;
 
+  const rules = flow.triggerRulesJson;
+  const triggerSource: TriggerSourceOption =
+    rules.triggerSource ?? defaultTriggerSourceForScope(scope);
+  const postScope: PostScopeOption = rules.postScope ?? "any_post";
+
   return {
     id: flow.id,
     name: flow.name,
     channelScope: scope,
-    keywordsText: flow.triggerRulesJson.keywords.join(", "),
-    excludeKeywordsText: (flow.triggerRulesJson.excludeKeywords ?? []).join(", "),
-    fuzzyHinglish: flow.triggerRulesJson.fuzzyHinglish,
+    triggerSource,
+    postScope,
+    postUrlOrId: rules.postUrlOrId ?? "",
+    publicCommentReply: rules.publicCommentReply ?? "",
+    keywordsText: rules.keywords.join(", "),
+    excludeKeywordsText: (rules.excludeKeywords ?? []).join(", "),
+    fuzzyHinglish: rules.fuzzyHinglish,
     replyText: replyStep?.text ?? "Here is your storefront offer: {{secret_link}}",
     attachProductId: attachStep?.productId ?? "",
     secretDiscountPct:
@@ -165,46 +212,160 @@ export function AutomationsStudio({
   workspaceHandle,
   initialState,
   role,
+  initialChannel = "all",
+  justConnected = false,
+  oauthError,
 }: AutomationsStudioProps) {
   const router = useRouter();
   const runsCaptionId = useId();
   const canEdit = role !== "analyst";
 
+  const [activeChannel, setActiveChannel] = useState<AutomationChannelTab>(initialChannel);
   const [flows, setFlows] = useState<DashboardFlowDto[]>(initialState.flows);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "live" | "draft" | "paused">("all");
   const recentRuns = initialState.recentRuns;
   const dmJobsList = initialState.dmJobs;
   const leadsList = initialState.leads;
+  const connections = initialState.connections;
+
+  const visibleFlows =
+    activeChannel === "all"
+      ? flows
+      : flows.filter(
+          (f) => f.channelScope === activeChannel || f.channelScope === "omnichannel"
+        );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredFlows = visibleFlows.filter((flow) => {
+    if (statusFilter !== "all" && flow.status !== statusFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      flow.name.toLowerCase().includes(normalizedQuery) ||
+      flow.channelScope.toLowerCase().includes(normalizedQuery) ||
+      flow.triggerRulesJson.keywords.some((kw) => kw.toLowerCase().includes(normalizedQuery))
+    );
+  });
+  const visibleRuns =
+    activeChannel === "all"
+      ? recentRuns
+      : recentRuns.filter((r) => r.channel === activeChannel);
+  const visibleLeads =
+    activeChannel === "all"
+      ? leadsList
+      : leadsList.filter((l) => l.sourceChannel === activeChannel);
 
   const [selectedFlowId, setSelectedFlowId] = useState<string | null>(
-    initialState.flows[0]?.id ?? null
+    visibleFlows[0]?.id ?? null
   );
   const [formState, setFormState] = useState<EditorDraftFormState>(() =>
-    flowToEditorState(initialState.flows[0] ?? null)
+    flowToEditorState(
+      visibleFlows[0] ?? null,
+      initialChannel === "all" ? "omnichannel" : initialChannel
+    )
   );
 
-  const [simChannel, setSimChannel] = useState<ChannelKind>("whatsapp");
-  const [simTriggerKind, setSimTriggerKind] = useState<"dm_message" | "comment_trigger">(
-    "dm_message"
+  const [simChannel, setSimChannel] = useState<ChannelKind>(
+    initialChannel === "all" ? "whatsapp" : initialChannel
   );
-  const [simText, setSimText] = useState("bhai macro guide link bhej do");
+  const [simTriggerKind, setSimTriggerKind] = useState<"dm_message" | "comment_trigger">(
+    initialChannel === "all" ? "dm_message" : CHANNEL_META[initialChannel].defaultTrigger
+  );
+  const [simText, setSimText] = useState(
+    initialChannel === "all"
+      ? "bhai macro guide link bhej do"
+      : CHANNEL_META[initialChannel].defaultSimText
+  );
   const [simResult, setSimResult] = useState<Extract<
     ExecuteInboundAutomationResult,
     { mode: "dry_run_shadow" }
   > | null>(null);
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(() =>
+    justConnected && initialChannel !== "all"
+      ? `${CHANNEL_META[initialChannel].label} connected and encrypted in your vault!`
+      : justConnected
+        ? "Channel connected and encrypted in your vault!"
+        : null
+  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => oauthError ?? null);
 
   const selectedFlow = flows.find((f) => f.id === selectedFlowId) ?? null;
   const queuedJobsCount = dmJobsList.filter((j) => j.status === "queued").length;
-  const liveFlowsCount = flows.filter((f) => f.status === "live").length;
+  const liveFlowsCount = visibleFlows.filter((f) => f.status === "live").length;
+
+  function switchChannelTab(nextChannel: AutomationChannelTab) {
+    setActiveChannel(nextChannel);
+    setStatusMsg(null);
+    setErrorMsg(null);
+    setSimResult(null);
+
+    if (typeof window !== "undefined") {
+      const nextUrl =
+        nextChannel === "all"
+          ? "/dashboard/automations"
+          : `/dashboard/automations?channel=${nextChannel}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+
+    const nextVisibleFlows =
+      nextChannel === "all"
+        ? flows
+        : flows.filter(
+            (f) => f.channelScope === nextChannel || f.channelScope === "omnichannel"
+          );
+    const firstMatch = nextVisibleFlows[0] ?? null;
+    setSelectedFlowId(firstMatch?.id ?? null);
+    setFormState(
+      flowToEditorState(firstMatch, nextChannel === "all" ? "omnichannel" : nextChannel)
+    );
+
+    if (nextChannel !== "all") {
+      setSimChannel(nextChannel);
+      setSimTriggerKind(CHANNEL_META[nextChannel].defaultTrigger);
+      setSimText(CHANNEL_META[nextChannel].defaultSimText);
+    }
+  }
+
+  function applyChannelTemplate(tpl: ChannelStarterTemplate) {
+    setStatusMsg(null);
+    setErrorMsg(null);
+    setSelectedFlowId(null);
+    setFormState({
+      name: tpl.flowName,
+      channelScope: tpl.channelScope,
+      triggerSource:
+        tpl.triggerKind === "comment_trigger"
+          ? "post_reel_comment"
+          : defaultTriggerSourceForScope(tpl.channelScope),
+      postScope: "any_post",
+      postUrlOrId: "",
+      publicCommentReply:
+        tpl.triggerKind === "comment_trigger" ? "Sent to your DM! Check your inbox." : "",
+      keywordsText: tpl.keywordsText,
+      excludeKeywordsText: "",
+      fuzzyHinglish: true,
+      replyText: tpl.replyText,
+      attachProductId: initialState.publishedProducts[0]?.id ?? "",
+      secretDiscountPct: "20",
+      secretExpiryMinutes: "60",
+      captureLead: tpl.captureLead,
+      delayMinutes: tpl.delayMinutes,
+      followupText: tpl.followupText,
+    });
+    setSimChannel(tpl.channelScope);
+    setSimTriggerKind(tpl.triggerKind);
+    setStatusMsg(`Loaded "${tpl.title}" playbook — customize your message and click Save Draft.`);
+  }
 
   function selectFlow(flow: DashboardFlowDto | null) {
     setStatusMsg(null);
     setErrorMsg(null);
     setSelectedFlowId(flow?.id ?? null);
-    setFormState(flowToEditorState(flow));
+    setFormState(
+      flowToEditorState(flow, activeChannel === "all" ? "omnichannel" : activeChannel)
+    );
   }
 
   function buildStepsFromForm(): AutoDmStep[] {
@@ -259,6 +420,12 @@ export function AutomationsStudio({
         ...(formState.id ? { id: formState.id } : {}),
         name: formState.name.trim(),
         channelScope: formState.channelScope,
+        triggerSource: formState.triggerSource,
+        postScope: formState.postScope,
+        ...(formState.postUrlOrId.trim() ? { postUrlOrId: formState.postUrlOrId.trim() } : {}),
+        ...(formState.publicCommentReply.trim()
+          ? { publicCommentReply: formState.publicCommentReply.trim() }
+          : {}),
         keywords,
         excludeKeywords,
         fuzzyHinglish: formState.fuzzyHinglish,
@@ -439,18 +606,16 @@ export function AutomationsStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="rounded-2xl border border-border bg-surface-subtle px-4 py-2 text-xs">
-              <span className="text-muted-foreground">Live Flows: </span>
-              <span className="font-mono font-semibold tabular-nums text-foreground">
-                {liveFlowsCount}
-              </span>
-            </div>
-            <div className="rounded-2xl border border-border bg-surface-subtle px-4 py-2 text-xs">
-              <span className="text-muted-foreground">Captured Leads: </span>
-              <span className="font-mono font-semibold tabular-nums text-foreground">
-                {leadsList.length}
-              </span>
-            </div>
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={() => setCreateModalOpen(true)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Create Automation</span>
+              </button>
+            ) : null}
             <Link
               href="/dashboard/channels"
               className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
@@ -459,6 +624,72 @@ export function AutomationsStudio({
             </Link>
           </div>
         </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-border bg-surface-subtle/60 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              DMs Sent
+            </p>
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-foreground">
+              {visibleRuns.length}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface-subtle/60 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Leads Captured
+            </p>
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-foreground">
+              {visibleLeads.length}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface-subtle/60 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Live Flows
+            </p>
+            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-foreground">
+              {liveFlowsCount}
+            </p>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Automation channels"
+          className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4"
+        >
+          <button
+            type="button"
+            aria-current={activeChannel === "all" ? "page" : undefined}
+            onClick={() => switchChannelTab("all")}
+            className={
+              activeChannel === "all"
+                ? "inline-flex min-h-[42px] items-center gap-2 rounded-full bg-foreground px-4 text-xs font-semibold text-background"
+                : "inline-flex min-h-[42px] items-center gap-2 rounded-full border border-border bg-surface-subtle px-4 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground"
+            }
+          >
+            {renderChannelIcon("all")}
+            <span>All Channels</span>
+          </button>
+
+          {CHANNEL_TAB_ORDER.map((ch) => {
+            const isCurrent = activeChannel === ch;
+            return (
+              <button
+                key={ch}
+                type="button"
+                aria-current={isCurrent ? "page" : undefined}
+                onClick={() => switchChannelTab(ch)}
+                className={
+                  isCurrent
+                    ? "inline-flex min-h-[42px] items-center gap-2 rounded-full bg-foreground px-4 text-xs font-semibold text-background"
+                    : "inline-flex min-h-[42px] items-center gap-2 rounded-full border border-border bg-surface-subtle px-4 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground"
+                }
+              >
+                {renderChannelIcon(ch)}
+                <span>{CHANNEL_META[ch].label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
         {statusMsg ? (
           <div
@@ -477,6 +708,17 @@ export function AutomationsStudio({
           </div>
         ) : null}
       </section>
+
+      <ChannelAutomationOverview
+        activeChannel={activeChannel}
+        flows={flows}
+        runs={recentRuns}
+        leads={leadsList}
+        connections={connections}
+        canEdit={canEdit}
+        onSelectChannel={switchChannelTab}
+        onApplyTemplate={applyChannelTemplate}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="space-y-4 rounded-3xl border border-border bg-background p-6 shadow-xs lg:col-span-7">
@@ -501,40 +743,83 @@ export function AutomationsStudio({
             ) : null}
           </div>
 
-          {flows.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {flows.map((flow) => {
-                const isActive = flow.id === selectedFlowId;
-                return (
-                  <button
-                    key={flow.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => selectFlow(flow)}
-                    className={
-                      isActive
-                        ? "inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-primary bg-surface-subtle px-4 text-xs font-semibold text-foreground"
-                        : "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
-                    }
-                  >
-                    <span>{flow.name}</span>
-                    <span
+          {visibleFlows.length > 0 ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <search className="relative min-w-[200px] flex-1">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    aria-label="Search automations by name or keyword"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search automations by name or keyword..."
+                    className="min-h-[40px] w-full rounded-full border border-border bg-surface-subtle pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground focus:bg-background focus:outline-none"
+                  />
+                </search>
+
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Filter flows by status">
+                  {(["all", "live", "draft", "paused"] as const).map((statusOpt) => (
+                    <button
+                      key={statusOpt}
+                      type="button"
+                      aria-pressed={statusFilter === statusOpt}
+                      onClick={() => setStatusFilter(statusOpt)}
                       className={
-                        flow.status === "live"
-                          ? "rounded-full bg-verified-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-verified-ink"
-                          : "rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        statusFilter === statusOpt
+                          ? "min-h-[36px] rounded-full bg-foreground px-3 text-[11px] font-semibold capitalize text-background"
+                          : "min-h-[36px] rounded-full border border-border bg-background px-3 text-[11px] font-medium capitalize text-muted-foreground hover:text-foreground"
                       }
                     >
-                      {flow.status}
-                    </span>
-                    {flow.hasDraftDiff ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
-                        draft diff
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
+                      {statusOpt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredFlows.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {filteredFlows.map((flow) => {
+                    const isActive = flow.id === selectedFlowId;
+                    return (
+                      <button
+                        key={flow.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => selectFlow(flow)}
+                        className={
+                          isActive
+                            ? "inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-primary bg-surface-subtle px-4 text-xs font-semibold text-foreground"
+                            : "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        }
+                      >
+                        <span>{flow.name}</span>
+                        <span
+                          className={
+                            flow.status === "live"
+                              ? "rounded-full bg-verified-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-verified-ink"
+                              : "rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                          }
+                        >
+                          {flow.status}
+                        </span>
+                        {flow.hasDraftDiff ? (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
+                            draft diff
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No automations match your current search or status filter.
+                </p>
+              )}
             </div>
           ) : null}
 
@@ -574,12 +859,14 @@ export function AutomationsStudio({
                   name="channelScope"
                   disabled={!canEdit || busyAction !== null}
                   value={formState.channelScope}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextScope = e.target.value as ChannelScopeOption;
                     setFormState((prev) => ({
                       ...prev,
-                      channelScope: e.target.value as ChannelScopeOption,
-                    }))
-                  }
+                      channelScope: nextScope,
+                      triggerSource: defaultTriggerSourceForScope(nextScope),
+                    }));
+                  }}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground disabled:opacity-60"
                 >
                   <option value="omnichannel">Omnichannel (All Connected)</option>
@@ -589,6 +876,114 @@ export function AutomationsStudio({
                   <option value="telegram">Telegram Bot</option>
                 </select>
               </div>
+            </div>
+
+            <div className="space-y-3 rounded-2xl border border-border bg-surface-subtle/50 p-3.5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="flow-trigger-source"
+                    className="block text-xs font-semibold text-foreground"
+                  >
+                    Trigger event
+                  </label>
+                  <select
+                    id="flow-trigger-source"
+                    name="triggerSource"
+                    disabled={!canEdit || busyAction !== null}
+                    value={formState.triggerSource}
+                    onChange={(e) =>
+                      setFormState((prev) => ({
+                        ...prev,
+                        triggerSource: e.target.value as TriggerSourceOption,
+                      }))
+                    }
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground disabled:opacity-60"
+                  >
+                    <option value="post_reel_comment">Post or Reel Comment</option>
+                    <option value="story_reply">Story Reply</option>
+                    <option value="dm_message">Direct Message (DM)</option>
+                    <option value="bot_command">/start Bot Command</option>
+                  </select>
+                </div>
+
+                {formState.triggerSource === "post_reel_comment" ? (
+                  <div>
+                    <label
+                      htmlFor="flow-post-scope"
+                      className="block text-xs font-semibold text-foreground"
+                    >
+                      Post or Reel target
+                    </label>
+                    <select
+                      id="flow-post-scope"
+                      name="postScope"
+                      disabled={!canEdit || busyAction !== null}
+                      value={formState.postScope}
+                      onChange={(e) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          postScope: e.target.value as PostScopeOption,
+                        }))
+                      }
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground disabled:opacity-60"
+                    >
+                      <option value="any_post">Any Post or Reel</option>
+                      <option value="specific_post">Specific Post or Reel URL</option>
+                    </select>
+                  </div>
+                ) : null}
+              </div>
+
+              {formState.triggerSource === "post_reel_comment" &&
+              formState.postScope === "specific_post" ? (
+                <div>
+                  <label
+                    htmlFor="flow-post-url"
+                    className="block text-xs font-semibold text-foreground"
+                  >
+                    Post or Reel URL / Media ID
+                  </label>
+                  <input
+                    id="flow-post-url"
+                    name="postUrlOrId"
+                    type="text"
+                    disabled={!canEdit || busyAction !== null}
+                    value={formState.postUrlOrId}
+                    onChange={(e) =>
+                      setFormState((prev) => ({ ...prev, postUrlOrId: e.target.value }))
+                    }
+                    placeholder="https://www.instagram.com/reel/..."
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 font-mono text-xs text-foreground disabled:opacity-60"
+                  />
+                </div>
+              ) : null}
+
+              {formState.triggerSource === "post_reel_comment" ? (
+                <div>
+                  <label
+                    htmlFor="flow-public-comment-reply"
+                    className="block text-xs font-semibold text-foreground"
+                  >
+                    Public comment auto-reply (optional)
+                  </label>
+                  <input
+                    id="flow-public-comment-reply"
+                    name="publicCommentReply"
+                    type="text"
+                    disabled={!canEdit || busyAction !== null}
+                    value={formState.publicCommentReply}
+                    onChange={(e) =>
+                      setFormState((prev) => ({
+                        ...prev,
+                        publicCommentReply: e.target.value,
+                      }))
+                    }
+                    placeholder="Sent to your DM! Check your inbox."
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground disabled:opacity-60"
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1019,13 +1414,13 @@ export function AutomationsStudio({
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-3 py-1 font-mono text-xs text-muted-foreground">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{leadsList.length} leads captured</span>
+            <span>{visibleLeads.length} leads captured</span>
           </span>
         </div>
 
-        {recentRuns.length === 0 ? (
+        {visibleRuns.length === 0 ? (
           <p className="mt-4 text-xs text-muted-foreground">
-            No automation runs yet. Run the Shadow Dry-Run Simulator above to test a flow.
+            No automation runs yet for this channel. Run the Shadow Dry-Run Simulator above to test a flow.
           </p>
         ) : (
           <div
@@ -1054,7 +1449,7 @@ export function AutomationsStudio({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {recentRuns.map((run) => (
+                {visibleRuns.map((run) => (
                   <tr key={run.id}>
                     <th scope="row" className="px-3 py-3 font-mono font-medium text-foreground">
                       {run.channel}
@@ -1073,6 +1468,18 @@ export function AutomationsStudio({
           </div>
         )}
       </section>
+
+      <CreateAutomationModal
+        open={createModalOpen}
+        workspaceId={workspaceId}
+        connections={connections}
+        onClose={() => setCreateModalOpen(false)}
+        onSelectConnectedChannel={(ch) => {
+          setCreateModalOpen(false);
+          switchChannelTab(ch);
+          selectFlow(null);
+        }}
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   attributionTouches,
   bookingConfigs,
   bookings,
+  coupons,
   dmJobs,
   entitlements,
   ledgerSplits,
@@ -19,7 +20,9 @@ import {
 import { loadEnvConfig } from "@/lib/env";
 import { isUniqueConstraintViolation, UserFacingError } from "@/lib/errors";
 import { formatMinorCurrency } from "@/lib/pricing";
+import { evaluateCouponForCheckout, type EvaluatedCouponQuote } from "@/modules/audience/service";
 import { computeGstBreakdown, resolveOfferPrice } from "@/modules/commerce/pricing-tax";
+import { provisionCommunityAccessForOrder } from "@/modules/communities/service";
 import { createEmailSender } from "@/modules/email";
 import { getPaymentRailAdapter } from "@/modules/payments/adapters";
 import type { CheckoutSessionResult, PaymentRailType } from "@/modules/payments/types";
@@ -100,6 +103,9 @@ const ORDER_COLUMNS = {
   taxBreakdownJson: orders.taxBreakdownJson,
   shareCode: orders.shareCode,
   shareCount: orders.shareCount,
+  couponId: orders.couponId,
+  couponCode: orders.couponCode,
+  discountMinor: orders.discountMinor,
   createdAt: orders.createdAt,
 };
 
@@ -158,6 +164,9 @@ export type CheckoutOrderDto = {
   } | null;
   shareCode: string | null;
   shareCount: number;
+  couponId: string | null;
+  couponCode: string | null;
+  discountMinor: number;
   createdAt: Date;
 };
 
@@ -224,12 +233,19 @@ export interface CreateCheckoutOrderInput {
   attributionToken?: string | null;
   bookingStartsAt?: Date | string | null;
   bookingDurationMinutes?: number | null;
+  couponCode?: string | null;
 }
 
 export interface CheckoutInitResult {
   order: CheckoutOrderDto;
   product: CheckoutProductDto;
   paymentInit: CheckoutSessionResult;
+  autoSettled?: boolean;
+  appliedCoupon?: {
+    code: string;
+    discountMinor: number;
+    discountLabel: string;
+  } | null;
 }
 
 export interface SubmitUpiProofInput {
@@ -740,8 +756,21 @@ export async function createCheckoutOrder(
     secret: env.authSecret,
   });
 
+  let appliedCoupon: EvaluatedCouponQuote | null = null;
+  if (input.couponCode?.trim()) {
+    appliedCoupon = await evaluateCouponForCheckout(db, {
+      workspaceId: workspace.id,
+      productId: product.id,
+      code: input.couponCode,
+      subtotalMinor: quote.grossMinor,
+      currency: quote.currency,
+    });
+  }
+
+  const finalGrossMinor = appliedCoupon ? appliedCoupon.finalMinor : quote.grossMinor;
+
   const gst = computeGstBreakdown({
-    grossInclusiveMinor: quote.grossMinor,
+    grossInclusiveMinor: finalGrossMinor,
     taxRateBps: product.taxRateBps,
     sellerStateCode: workspace.taxProfileJson?.stateCode,
     buyerStateCode,
@@ -760,24 +789,35 @@ export async function createCheckoutOrder(
     .orderBy(desc(paymentRails.isDefault))
     .limit(1);
 
-  if (!rail && (input.railType !== "sandbox_test" || env.nodeEnv === "production")) {
+  if (
+    finalGrossMinor > 0 &&
+    !rail &&
+    (input.railType !== "sandbox_test" || env.nodeEnv === "production")
+  ) {
     throw new UserFacingError("Selected payment method is not configured or active");
   }
 
   const orderId = `ord_${nanoid(16)}`;
-  const paymentInit = getPaymentRailAdapter(input.railType).createCheckout({
-    orderId,
-    workspaceId: workspace.id,
-    productTitle: product.title,
-    amountMinor: quote.grossMinor,
-    currency: quote.currency,
-    buyerEmail,
-    publicConfig: {
-      ...rail?.publicConfigJson,
-      upiName: rail?.publicConfigJson?.upiName?.trim() || workspace.displayName,
-    },
-    appUrl: env.appUrl,
-  });
+  const paymentInit: CheckoutSessionResult =
+    finalGrossMinor === 0
+      ? {
+          railType: input.railType,
+          mode: "sandbox_instant",
+          externalSessionId: `free_${orderId}`,
+        }
+      : getPaymentRailAdapter(input.railType).createCheckout({
+          orderId,
+          workspaceId: workspace.id,
+          productTitle: product.title,
+          amountMinor: finalGrossMinor,
+          currency: quote.currency,
+          buyerEmail,
+          publicConfig: {
+            ...rail?.publicConfigJson,
+            upiName: rail?.publicConfigJson?.upiName?.trim() || workspace.displayName,
+          },
+          appUrl: env.appUrl,
+        });
 
   const attributionId = await resolveAttributionId(db, workspace.id, input.attributionToken);
 
@@ -805,13 +845,16 @@ export async function createCheckoutOrder(
         buyerPhone,
         buyerUserId,
         railType: input.railType,
-        grossMinor: quote.grossMinor,
+        grossMinor: finalGrossMinor,
         taxMinor: gst.taxMinor,
         currency: quote.currency,
         status: "pending",
         attributionId,
         bumpProductId: bumpProduct ? bumpProduct.id : null,
         bumpMinor: quote.bumpMinor,
+        couponId: appliedCoupon?.couponId ?? null,
+        couponCode: appliedCoupon?.code ?? null,
+        discountMinor: appliedCoupon?.discountMinor ?? 0,
         buyerGstin: buyerGstin ?? null,
         buyerStateCode: buyerStateCode ?? null,
         taxBreakdownJson: {
@@ -844,7 +887,7 @@ export async function createCheckoutOrder(
       productId: product.id,
       buyerEmail,
       offerTitle: product.title,
-      grossMinor: quote.grossMinor,
+      grossMinor: finalGrossMinor,
       currency: quote.currency,
     },
     runAt: new Date(Date.now() + ABANDONED_CART_DELAY_MS),
@@ -861,7 +904,9 @@ export async function createCheckoutOrder(
     orderId,
     metaJson: {
       railType: input.railType,
-      grossMinor: quote.grossMinor,
+      grossMinor: finalGrossMinor,
+      discountMinor: appliedCoupon?.discountMinor ?? 0,
+      couponCode: appliedCoupon?.code ?? null,
       taxMinor: gst.taxMinor,
       bumpMinor: quote.bumpMinor,
       currency: quote.currency,
@@ -869,8 +914,20 @@ export async function createCheckoutOrder(
     },
   });
 
+  let finalOrder = insertedOrder;
+  let autoSettled = false;
+  if (finalGrossMinor === 0) {
+    const settled = await settleOrderAsPaid(db, {
+      orderId,
+      gatewayRef: appliedCoupon ? `FREE_COUPON_${appliedCoupon.code}` : `FREE_OFFER_${orderId}`,
+      expectedAmountMinor: 0,
+    });
+    finalOrder = settled.order;
+    autoSettled = true;
+  }
+
   return {
-    order: insertedOrder,
+    order: finalOrder,
     product: {
       id: product.id,
       workspaceId: product.workspaceId,
@@ -887,6 +944,14 @@ export async function createCheckoutOrder(
       status: product.status,
     },
     paymentInit,
+    autoSettled,
+    appliedCoupon: appliedCoupon
+      ? {
+          code: appliedCoupon.code,
+          discountMinor: appliedCoupon.discountMinor,
+          discountLabel: appliedCoupon.discountLabel,
+        }
+      : null,
   };
 }
 
@@ -1178,6 +1243,29 @@ export async function settleOrderAsPaid(
         return buildPaidResult(db, reread, true);
       }
       throw new UserFacingError("Order could not be settled");
+    }
+
+    await provisionCommunityAccessForOrder(db, {
+      orderId: paidOrder.id,
+      workspaceId: paidOrder.workspaceId,
+      productId: paidOrder.productId,
+      buyerEmail: paidOrder.buyerEmail,
+      buyerPhone: paidOrder.buyerPhone ?? null,
+    });
+
+    if (paidOrder.couponId) {
+      await db
+        .update(coupons)
+        .set({
+          redeemedCount: sql`${coupons.redeemedCount} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(coupons.id, paidOrder.couponId),
+            eq(coupons.workspaceId, paidOrder.workspaceId)
+          )
+        );
     }
 
     await sendPaidReceiptEmail(paidOrder, product.title);

@@ -13,6 +13,10 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM_EMAIL: z.string().default("TapFlow <onboarding@resend.dev>"),
   UPLOAD_DIR: z.string().default(".uploads/tapflow"),
+  META_APP_ID: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  INSTAGRAM_APP_ID: z.string().optional(),
+  INSTAGRAM_APP_SECRET: z.string().optional(),
 });
 
 export interface TapFlowEnv {
@@ -28,6 +32,10 @@ export interface TapFlowEnv {
   resendApiKey?: string;
   resendFromEmail: string;
   uploadDir: string;
+  metaAppId?: string;
+  metaAppSecret?: string;
+  instagramAppId?: string;
+  instagramAppSecret?: string;
 }
 
 /**
@@ -71,5 +79,9 @@ export function loadEnvConfig(raw: Record<string, string | undefined> = process.
     resendApiKey: parsed.RESEND_API_KEY?.trim() || undefined,
     resendFromEmail: parsed.RESEND_FROM_EMAIL.trim() || "TapFlow <onboarding@resend.dev>",
     uploadDir: parsed.UPLOAD_DIR.trim() || ".uploads/tapflow",
+    metaAppId: parsed.META_APP_ID?.trim() || undefined,
+    metaAppSecret: parsed.META_APP_SECRET?.trim() || undefined,
+    instagramAppId: parsed.INSTAGRAM_APP_ID?.trim() || undefined,
+    instagramAppSecret: parsed.INSTAGRAM_APP_SECRET?.trim() || undefined,
   };
 }

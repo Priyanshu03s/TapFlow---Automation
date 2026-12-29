@@ -9,10 +9,15 @@ import {
   buildSanitizedStoreSettings,
   normalizeStoreSettings,
   renderStorefrontQrSvg,
+  resolveContrastForegroundHex,
   resolveStorefrontSeoMetadata,
+  resolveSurfaceContrastPalette,
   resolveThemeAppearance,
+  sanitizeAvatarUrl,
+  sanitizeBackgroundImageUrl,
   sanitizeGaMeasurementId,
   sanitizeMetaPixelId,
+  sanitizeOptionalHexColor,
   sanitizeSocialUrl,
 } from "@/modules/storefront/settings";
 import { updateStorefrontSettings } from "@/modules/storefront/settings-service";
@@ -57,15 +62,36 @@ describe("Storefront Studio v2 validation & SVG helpers", () => {
     expect(() => sanitizeMetaPixelId("12345abcde67890")).toThrow();
   });
 
-  it("builds safe appearance defaults and storefront SEO metadata fallbacks", () => {
+  it("builds safe appearance defaults, WCAG accent contrast, HTTPS backdrop URL, and SEO metadata", () => {
     const appearance = resolveThemeAppearance({ preset: "studio_paper", layout: "list" });
     expect(appearance).toEqual({
       bgMode: "solid",
       patternId: "dots",
       buttonShape: "rounded",
+      buttonFill: "outline",
       cardStyle: "filled",
       fontPair: "jakarta",
+      headerStyle: "classic",
+      socialStyle: "themed",
+      gradientStartHex: "#3D444B",
+      gradientEndHex: "#000000",
+      gradientAngle: 180,
+      animatedStyle: "stripes",
+      bgScrimPct: 35,
     });
+
+    expect(resolveContrastForegroundHex("#001389")).toBe("#FFFFFF");
+    expect(resolveContrastForegroundHex("#FFB703")).toBe("#111827");
+    expect(resolveSurfaceContrastPalette(true).ink).toBe("#F8FAFC");
+    expect(resolveSurfaceContrastPalette(false).ink).toBe("#141418");
+    expect(sanitizeOptionalHexColor(" #2f45ff ")).toBe("#2F45FF");
+    expect(sanitizeOptionalHexColor("not-a-hex")).toBeUndefined();
+
+    expect(sanitizeBackgroundImageUrl("https://images.unsplash.com/photo-1")).toBe(
+      "https://images.unsplash.com/photo-1"
+    );
+    expect(() => sanitizeBackgroundImageUrl("http://insecure.com/a.jpg")).toThrow();
+    expect(() => sanitizeBackgroundImageUrl("javascript:alert(1)")).toThrow();
 
     const fallbackSeo = resolveStorefrontSeoMetadata({
       handle: "rahul",
@@ -155,19 +181,36 @@ describe("Storefront Studio v2 DB integration (PGlite)", () => {
       preset: "sandstone_warm",
       layout: "bento_pro",
       bgMode: "pattern",
-      patternId: "grid",
+      patternId: "sunset_mountains",
       buttonShape: "pill",
-      cardStyle: "hard_shadow",
+      buttonFill: "filled",
+      cardStyle: "glass",
       fontPair: "serif",
+      headerStyle: "banner",
+      socialStyle: "original",
+      accentHex: "#001389",
+      bannerColorHex: "#1E293B",
+      gradientStartHex: "#3D444B",
+      gradientEndHex: "#000000",
+      gradientAngle: 135,
+      animatedStyle: "diamonds",
+      animatedColorHex: "#001389",
     });
     expect(themed.workspace.themeConfigJson).toMatchObject({
       preset: "sandstone_warm",
       layout: "bento_pro",
       bgMode: "pattern",
-      patternId: "grid",
+      patternId: "sunset_mountains",
       buttonShape: "pill",
-      cardStyle: "hard_shadow",
+      buttonFill: "filled",
+      cardStyle: "glass",
       fontPair: "serif",
+      headerStyle: "banner",
+      socialStyle: "original",
+      accentHex: "#001389",
+      bannerColorHex: "#1E293B",
+      gradientAngle: 135,
+      animatedStyle: "diamonds",
     });
 
     // Owner saves custom SEO, social links, 18+ warning & tracking IDs
@@ -243,5 +286,41 @@ describe("Storefront Studio v2 DB integration (PGlite)", () => {
     expect(analytics.topOffers[0]?.title).toBe("Creator Starter Kit");
     expect(analytics.topOffers[0]?.clicksCount).toBe(1);
     expect(analytics.topChannels.map((c) => c.channel)).toContain("instagram");
+  });
+
+  it("sanitizes profile picture URLs / raster uploads and persists avatarUrl on workspace", async () => {
+    expect(sanitizeAvatarUrl("")).toBeNull();
+    expect(sanitizeAvatarUrl("https://cdn.example.com/avatar.webp")).toBe(
+      "https://cdn.example.com/avatar.webp"
+    );
+    expect(sanitizeAvatarUrl("data:image/png;base64,iVBORw0KGgo=")).toBe(
+      "data:image/png;base64,iVBORw0KGgo="
+    );
+    expect(() => sanitizeAvatarUrl("data:image/svg+xml;base64,PHN2Zz4=")).toThrow();
+    expect(() => sanitizeAvatarUrl("javascript:alert(1)")).toThrow();
+    expect(() => sanitizeAvatarUrl("http://insecure.example.com/pic.jpg")).toThrow();
+
+    const db = await setupMemoryDb();
+    await db.insert(user).values({
+      id: "u_avatar",
+      name: "Avatar Creator",
+      email: "avatar@example.com",
+      emailVerified: true,
+    });
+
+    const created = await createStarterWorkspace(db, "u_avatar", {
+      handle: "avatarstudio",
+      displayName: "Avatar Creator",
+    });
+
+    const updated = await updateStorefrontTheme(db, "u_avatar", created.workspace.id, {
+      avatarUrl: "data:image/webp;base64,UklGRh4AAABXRUJQVlA4",
+    });
+    expect(updated.workspace.avatarUrl).toBe("data:image/webp;base64,UklGRh4AAABXRUJQVlA4");
+
+    const cleared = await updateStorefrontTheme(db, "u_avatar", created.workspace.id, {
+      avatarUrl: null,
+    });
+    expect(cleared.workspace.avatarUrl).toBeNull();
   });
 });

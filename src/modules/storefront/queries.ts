@@ -1,6 +1,6 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { TapFlowDb } from "@/db";
-import { paymentRails, products, workspaces } from "@/db/schema";
+import { leadMagnets, paymentRails, products, workspaces } from "@/db/schema";
 import {
   listPublishedReviewsForWorkspace,
   type PublicVerifiedReviewDto,
@@ -58,9 +58,21 @@ export interface PublicPaymentCapabilities {
 
 export type PublicReviewDto = PublicVerifiedReviewDto;
 
+export interface PublicStorefrontLeadMagnetCard {
+  id: string;
+  slug: string;
+  campaignType: "lead_magnet" | "giveaway";
+  title: string;
+  description: string;
+  rewardLabel: string;
+  buttonText: string | null;
+  entriesCount: number;
+}
+
 export interface PublicStorefrontDto {
   workspace: PublicStorefrontWorkspace;
   products: PublicStorefrontProduct[];
+  leadMagnets: PublicStorefrontLeadMagnetCard[];
   paymentCapabilities: PublicPaymentCapabilities;
   reviews: PublicReviewDto[];
 }
@@ -109,7 +121,7 @@ export async function getPublicStorefrontByHandle(
 
   if (!ws) return null;
 
-  const [rawProducts, activeRails, reviews] = await Promise.all([
+  const [rawProducts, activeRails, reviews, rawLeadMagnets] = await Promise.all([
     db
       .select({
         id: products.id,
@@ -141,6 +153,27 @@ export async function getPublicStorefrontByHandle(
       .from(paymentRails)
       .where(and(eq(paymentRails.workspaceId, ws.id), eq(paymentRails.isLive, true))),
     listPublishedReviewsForWorkspace(db, ws.id),
+    db
+      .select({
+        id: leadMagnets.id,
+        slug: leadMagnets.slug,
+        campaignType: leadMagnets.campaignType,
+        title: leadMagnets.title,
+        description: leadMagnets.description,
+        rewardLabel: leadMagnets.rewardLabel,
+        buttonText: leadMagnets.buttonText,
+        entriesCount: leadMagnets.entriesCount,
+      })
+      .from(leadMagnets)
+      .where(
+        and(
+          eq(leadMagnets.workspaceId, ws.id),
+          eq(leadMagnets.status, "active"),
+          eq(leadMagnets.showOnStorefront, true)
+        )
+      )
+      .orderBy(desc(leadMagnets.createdAt))
+      .limit(10),
   ]);
 
   const publishedProducts: PublicStorefrontProduct[] = rawProducts.map((item) => ({
@@ -171,6 +204,16 @@ export async function getPublicStorefrontByHandle(
   return {
     workspace: ws,
     products: publishedProducts,
+    leadMagnets: rawLeadMagnets.map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      campaignType: item.campaignType === "giveaway" ? "giveaway" : "lead_magnet",
+      title: item.title,
+      description: item.description,
+      rewardLabel: item.rewardLabel,
+      buttonText: item.buttonText,
+      entriesCount: item.entriesCount,
+    })),
     paymentCapabilities: {
       hasUpi,
       hasGateway: preferredGateway !== null,
@@ -181,4 +224,26 @@ export async function getPublicStorefrontByHandle(
     },
     reviews,
   };
+}
+
+/**
+ * Resolves a single published offer for standalone `/p/[handle]/[slug]` payment & locked-content pages
+ * alongside workspace storefront context and verified reviews.
+ */
+export async function getPublicOfferPageByHandleAndSlug(
+  db: TapFlowDb,
+  rawHandle: string,
+  rawSlug: string
+): Promise<{
+  storefront: PublicStorefrontDto;
+  offer: PublicStorefrontProduct;
+} | null> {
+  const storefront = await getPublicStorefrontByHandle(db, rawHandle);
+  if (!storefront) return null;
+
+  const cleanSlug = rawSlug.trim().toLowerCase();
+  const offer = storefront.products.find((p) => p.slug.toLowerCase() === cleanSlug);
+  if (!offer) return null;
+
+  return { storefront, offer };
 }

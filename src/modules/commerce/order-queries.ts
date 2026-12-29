@@ -11,6 +11,10 @@ import {
 } from "@/db/schema";
 import { loadEnvConfig } from "@/lib/env";
 import { createStorageAdapter } from "@/modules/storage";
+import {
+  getCommunityPassForOrder,
+  type OrderCommunityPassDto,
+} from "@/modules/communities/service";
 import { verifyOrderAccessToken } from "./order-capability";
 import {
   getShareBonusProgressForOrder,
@@ -62,6 +66,8 @@ export interface OrderDetailsDto {
     } | null;
     shareCode: string | null;
     shareCount: number;
+    couponCode: string | null;
+    discountMinor: number;
     createdAt: Date;
   };
   workspace: {
@@ -84,6 +90,17 @@ export interface OrderDetailsDto {
     currency: string;
     taxRateBps: number;
     fulfillmentUrl: string | null;
+    courseLessons: Array<{
+      id: string;
+      title: string;
+      durationMin?: number;
+      videoUrl?: string | null;
+      notes?: string;
+    }>;
+    eventDetails: {
+      startsAt: string | null;
+      location: string | null;
+    } | null;
   };
   bumpProduct: {
     id: string;
@@ -100,6 +117,7 @@ export interface OrderDetailsDto {
     meetingUrl: string | null;
   } | null;
   shareProgress: ShareBonusProgressDto;
+  communityPass: OrderCommunityPassDto | null;
   existingReview: {
     id: string;
     rating: number;
@@ -156,6 +174,8 @@ export async function getAuthorizedOrderDetails(
       taxBreakdownJson: orders.taxBreakdownJson,
       shareCode: orders.shareCode,
       shareCount: orders.shareCount,
+      couponCode: orders.couponCode,
+      discountMinor: orders.discountMinor,
       createdAt: orders.createdAt,
     })
     .from(orders)
@@ -195,6 +215,7 @@ export async function getAuthorizedOrderDetails(
     bookingRows,
     reviewRows,
     shareProgress,
+    communityPass,
   ] = await Promise.all([
     db
       .select({
@@ -271,6 +292,7 @@ export async function getAuthorizedOrderDetails(
       .where(eq(verifiedReviews.orderId, order.id))
       .limit(1),
     getShareBonusProgressForOrder(db, order.id),
+    order.status === "paid" ? getCommunityPassForOrder(db, order.id) : Promise.resolve(null),
   ]);
 
   if (!workspace || !product) {
@@ -324,6 +346,30 @@ export async function getAuthorizedOrderDetails(
       ? sanitizePublicFulfillmentUrl(product.fulfillmentJson?.targetUrl)
       : null;
 
+  const isPaidOrder = order.status === "paid";
+  const courseLessons =
+    isPaidOrder && Array.isArray(product.fulfillmentJson?.courseLessons)
+      ? product.fulfillmentJson.courseLessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          ...(typeof lesson.durationMin === "number" ? { durationMin: lesson.durationMin } : {}),
+          videoUrl: sanitizePublicFulfillmentUrl(lesson.videoUrl),
+          ...(lesson.notes ? { notes: lesson.notes } : {}),
+        }))
+      : [];
+
+  const eventDetails =
+    isPaidOrder &&
+    product.kind === "webinar" &&
+    (product.fulfillmentJson?.eventStartsAt || product.fulfillmentJson?.eventLocation)
+      ? {
+          startsAt: product.fulfillmentJson.eventStartsAt ?? null,
+          location: product.fulfillmentJson.eventLocation ?? null,
+        }
+      : isPaidOrder && product.kind === "webinar"
+        ? { startsAt: null, location: null }
+        : null;
+
   const existingBooking = bookingRows[0] ?? null;
   const existingReviewRow = reviewRows[0] ?? null;
 
@@ -340,6 +386,8 @@ export async function getAuthorizedOrderDetails(
       currency: product.currency,
       taxRateBps: product.taxRateBps,
       fulfillmentUrl,
+      courseLessons,
+      eventDetails,
     },
     bumpProduct: bumpRows[0] ?? null,
     entitlements: formattedEntitlements,
@@ -353,6 +401,7 @@ export async function getAuthorizedOrderDetails(
         }
       : null,
     shareProgress,
+    communityPass,
     existingReview: existingReviewRow
       ? {
           id: existingReviewRow.id,

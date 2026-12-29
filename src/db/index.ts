@@ -20,12 +20,17 @@ export type TapFlowDb =
 const globalForPglite = globalThis as typeof globalThis & {
   __tapflowPgliteRegistry?: Map<string, PGlite>;
   __tapflowInitPromises?: Map<string, Promise<void>>;
+  __tapflowInitSchemaVersions?: Map<string, string>;
 };
 
 const pgliteRegistry = (globalForPglite.__tapflowPgliteRegistry ??= new Map<string, PGlite>());
 const initPromiseRegistry = (globalForPglite.__tapflowInitPromises ??= new Map<
   string,
   Promise<void>
+>());
+const initVersionRegistry = (globalForPglite.__tapflowInitSchemaVersions ??= new Map<
+  string,
+  string
 >());
 
 const CORE_SQL_STATEMENTS = [
@@ -64,6 +69,9 @@ const CORE_SQL_STATEMENTS = [
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS tax_breakdown_json jsonb`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS share_code text`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS share_count integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_id text`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code text`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_minor integer NOT NULL DEFAULT 0`,
   `CREATE UNIQUE INDEX IF NOT EXISTS orders_share_code_idx ON orders (share_code)`,
   `CREATE INDEX IF NOT EXISTS orders_ws_status_created_idx ON orders (workspace_id, status, created_at)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS orders_ws_invoice_unique_idx ON orders (workspace_id, invoice_number) WHERE invoice_number IS NOT NULL`,
@@ -89,6 +97,46 @@ const CORE_SQL_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS verified_reviews_ws_status_idx ON verified_reviews (workspace_id, status, created_at)`,
   `CREATE TABLE IF NOT EXISTS analytics_events (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, event_name text NOT NULL, product_id text, attribution_id text, order_id text, meta_json jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS analytics_events_ws_name_created_idx ON analytics_events (workspace_id, event_name, created_at)`,
+  `CREATE TABLE IF NOT EXISTS short_links (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, slug text NOT NULL, title text NOT NULL, destination_url text NOT NULL, deep_link_app text NOT NULL DEFAULT 'auto', clicks_count integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'active', created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS short_links_slug_lower_idx ON short_links (lower(slug))`,
+  `CREATE INDEX IF NOT EXISTS short_links_ws_idx ON short_links (workspace_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS lead_magnets (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, slug text NOT NULL, campaign_type text NOT NULL DEFAULT 'lead_magnet', title text NOT NULL, description text NOT NULL DEFAULT '', reward_label text NOT NULL, delivery_url text, cover_image_url text, custom_thank_you_message text, success_title text, success_button_text text, button_text text, button_color_hex text, button_text_color_hex text, theme_style text NOT NULL DEFAULT 'light_cobalt', custom_fields_json jsonb NOT NULL DEFAULT '[]'::jsonb, show_on_storefront boolean NOT NULL DEFAULT false, template_enabled boolean NOT NULL DEFAULT false, template_code text, template_usage_count integer NOT NULL DEFAULT 0, automation_hook_channel text, require_phone boolean NOT NULL DEFAULT false, ends_at timestamp, winner_entry_id text, status text NOT NULL DEFAULT 'active', entries_count integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS cover_image_url text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS custom_thank_you_message text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS success_title text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS success_button_text text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS button_text text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS button_color_hex text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS button_text_color_hex text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS theme_style text NOT NULL DEFAULT 'light_cobalt'`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS custom_fields_json jsonb NOT NULL DEFAULT '[]'::jsonb`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS show_on_storefront boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS template_enabled boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS template_code text`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS template_usage_count integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE lead_magnets ADD COLUMN IF NOT EXISTS automation_hook_channel text`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS lead_magnets_ws_slug_idx ON lead_magnets (workspace_id, lower(slug))`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS lead_magnets_template_code_idx ON lead_magnets (upper(template_code))`,
+  `CREATE INDEX IF NOT EXISTS lead_magnets_ws_status_idx ON lead_magnets (workspace_id, status, created_at)`,
+  `CREATE TABLE IF NOT EXISTS lead_magnet_entries (id text PRIMARY KEY, campaign_id text NOT NULL REFERENCES lead_magnets(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name text NOT NULL, email text NOT NULL, phone text, social_handle text, responses_json jsonb NOT NULL DEFAULT '{}'::jsonb, referral_code text, referred_by_entry_id text, bonus_entries integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now())`,
+  `ALTER TABLE lead_magnet_entries ADD COLUMN IF NOT EXISTS responses_json jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  `ALTER TABLE lead_magnet_entries ADD COLUMN IF NOT EXISTS referral_code text`,
+  `ALTER TABLE lead_magnet_entries ADD COLUMN IF NOT EXISTS referred_by_entry_id text`,
+  `ALTER TABLE lead_magnet_entries ADD COLUMN IF NOT EXISTS bonus_entries integer NOT NULL DEFAULT 0`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS lead_magnet_entries_campaign_email_idx ON lead_magnet_entries (campaign_id, lower(email))`,
+  `CREATE INDEX IF NOT EXISTS lead_magnet_entries_ws_created_idx ON lead_magnet_entries (workspace_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS scheduled_posts (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, platform text NOT NULL DEFAULT 'instagram', post_format text NOT NULL DEFAULT 'post', caption text NOT NULL, media_url text, first_comment text, hashtags text, linked_flow_id text, linked_lead_magnet_id text, scheduled_for timestamp, timezone text NOT NULL DEFAULT 'Asia/Kolkata', status text NOT NULL DEFAULT 'draft', published_at timestamp, failure_reason text, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS scheduled_posts_ws_status_idx ON scheduled_posts (workspace_id, status, scheduled_for)`,
+  `CREATE TABLE IF NOT EXISTS communities (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, product_id text, platform text NOT NULL DEFAULT 'telegram', name text NOT NULL, description text NOT NULL DEFAULT '', handle_or_guild_id text NOT NULL, invite_url text NOT NULL, plans_json jsonb NOT NULL DEFAULT '[]'::jsonb, status text NOT NULL DEFAULT 'active', members_count integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS communities_ws_status_idx ON communities (workspace_id, status, created_at)`,
+  `CREATE TABLE IF NOT EXISTS community_memberships (id text PRIMARY KEY, community_id text NOT NULL REFERENCES communities(id) ON DELETE CASCADE, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, order_id text, plan_id text NOT NULL, plan_label text NOT NULL, member_name text NOT NULL, member_email text NOT NULL, member_phone text, platform_handle text, invite_token text NOT NULL, status text NOT NULL DEFAULT 'active', expires_at timestamp, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS community_memberships_ws_comm_idx ON community_memberships (workspace_id, community_id, status)`,
+  `CREATE INDEX IF NOT EXISTS community_memberships_order_idx ON community_memberships (order_id)`,
+  `CREATE TABLE IF NOT EXISTS coupons (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, code text NOT NULL, description text NOT NULL DEFAULT '', discount_type text NOT NULL DEFAULT 'percent', discount_value integer NOT NULL, currency text NOT NULL DEFAULT 'INR', min_order_minor integer NOT NULL DEFAULT 0, max_redemptions integer, redeemed_count integer NOT NULL DEFAULT 0, applies_to_product_id text, expires_at timestamp, status text NOT NULL DEFAULT 'active', created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS coupons_ws_code_idx ON coupons (workspace_id, upper(code))`,
+  `CREATE INDEX IF NOT EXISTS coupons_ws_status_idx ON coupons (workspace_id, status, created_at)`,
+  `CREATE TABLE IF NOT EXISTS broadcasts (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, segment text NOT NULL DEFAULT 'all', channel text NOT NULL DEFAULT 'email', subject text NOT NULL, body_text text NOT NULL, cta_label text, cta_url text, attached_coupon_code text, recipient_count integer NOT NULL DEFAULT 0, delivered_count integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'sent', created_at timestamp NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS broadcasts_ws_created_idx ON broadcasts (workspace_id, created_at)`,
 ] as const;
 
 /**
@@ -131,6 +179,21 @@ export async function createDb(options?: {
 }
 
 /**
+ * Deterministic fingerprint of CORE_SQL_STATEMENTS so Next.js HMR re-applies
+ * new tables/columns against a live dev server when schema DDL changes.
+ */
+const CORE_SQL_FINGERPRINT = (() => {
+  let hash = 2166136261;
+  for (const stmt of CORE_SQL_STATEMENTS) {
+    for (let i = 0; i < stmt.length; i += 1) {
+      hash ^= stmt.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+  }
+  return `${CORE_SQL_STATEMENTS.length}:${(hash >>> 0).toString(36)}`;
+})();
+
+/**
  * Idempotently bootstraps TapFlow tables, indexes, and partial locks for PGlite and local runs.
  */
 export async function applyCoreSqlConstraints(db: TapFlowDb): Promise<void> {
@@ -140,16 +203,21 @@ export async function applyCoreSqlConstraints(db: TapFlowDb): Promise<void> {
 }
 
 /**
- * Returns the shared runtime database instance and applies PGlite schema constraints once per data directory.
+ * Returns the shared runtime database instance and applies PGlite schema constraints once per schema version.
  */
 export async function getInitializedDb(): Promise<TapFlowDb> {
   const env = loadEnvConfig();
   const db = await createDb();
   if (env.dbDriver === "pglite") {
     let initPromise = initPromiseRegistry.get(env.pgliteDataDir);
-    if (!initPromise) {
+    const appliedVersion = initVersionRegistry.get(env.pgliteDataDir);
+    if (!initPromise || appliedVersion !== CORE_SQL_FINGERPRINT) {
+      initVersionRegistry.set(env.pgliteDataDir, CORE_SQL_FINGERPRINT);
       initPromise = applyCoreSqlConstraints(db).catch((error) => {
-        initPromiseRegistry.delete(env.pgliteDataDir);
+        if (initPromiseRegistry.get(env.pgliteDataDir) === initPromise) {
+          initPromiseRegistry.delete(env.pgliteDataDir);
+          initVersionRegistry.delete(env.pgliteDataDir);
+        }
         throw error;
       });
       initPromiseRegistry.set(env.pgliteDataDir, initPromise);

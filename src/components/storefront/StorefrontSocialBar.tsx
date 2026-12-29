@@ -4,19 +4,43 @@ import {
   sanitizeSocialUrl,
   type SocialLinkKey,
   type StoreSocialLinks,
+  type StoreSocialStyle,
 } from "@/modules/storefront/settings";
 
 interface StorefrontSocialBarProps {
   socialLinks?: StoreSocialLinks | null;
+  socialStyle?: StoreSocialStyle;
+  align?: "center" | "start";
 }
 
-const PLATFORM_LABELS: Record<SocialLinkKey, string> = {
-  instagram: "Instagram",
-  youtube: "YouTube",
-  x: "X",
-  linkedin: "LinkedIn",
-  whatsapp: "WhatsApp",
-  website: "Website",
+const PLATFORM_META: Record<
+  SocialLinkKey,
+  { label: string; originalClasses: string }
+> = {
+  instagram: {
+    label: "Instagram",
+    originalClasses: "border-[#E1306C]/30 bg-white text-[#E1306C] hover:border-[#E1306C]",
+  },
+  youtube: {
+    label: "YouTube",
+    originalClasses: "border-[#FF0000]/30 bg-white text-[#FF0000] hover:border-[#FF0000]",
+  },
+  x: {
+    label: "X",
+    originalClasses: "border-[#111827]/25 bg-white text-[#111827] hover:border-[#111827]",
+  },
+  linkedin: {
+    label: "LinkedIn",
+    originalClasses: "border-[#0A66C2]/30 bg-white text-[#0A66C2] hover:border-[#0A66C2]",
+  },
+  whatsapp: {
+    label: "WhatsApp",
+    originalClasses: "border-[#128C7E]/30 bg-white text-[#128C7E] hover:border-[#128C7E]",
+  },
+  website: {
+    label: "Website",
+    originalClasses: "border-[#2563EB]/30 bg-white text-[#2563EB] hover:border-[#2563EB]",
+  },
 };
 
 function renderPlatformIcon(platform: SocialLinkKey) {
@@ -41,7 +65,11 @@ function renderPlatformIcon(platform: SocialLinkKey) {
   }
 }
 
-export function StorefrontSocialBar({ socialLinks }: StorefrontSocialBarProps) {
+export function StorefrontSocialBar({
+  socialLinks,
+  socialStyle = "themed",
+  align = "center",
+}: StorefrontSocialBarProps) {
   if (!socialLinks) return null;
 
   const validItems: Array<{ key: SocialLinkKey; href: string; label: string }> = [];
@@ -54,30 +82,44 @@ export function StorefrontSocialBar({ socialLinks }: StorefrontSocialBarProps) {
         validItems.push({
           key,
           href: safeHref,
-          label: PLATFORM_LABELS[key],
+          label: PLATFORM_META[key].label,
         });
       }
     } catch {
-      // Skip malformed URLs gracefully instead of throwing during storefront SSR.
+      // Skip malformed URLs gracefully.
     }
   }
 
   if (validItems.length === 0) return null;
 
   return (
-    <nav aria-label="Creator social links" className="mt-4 flex flex-wrap items-center justify-center gap-2">
-      {validItems.map((item) => (
-        <a
-          key={item.key}
-          href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Visit creator ${item.label}`}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--store-border)] bg-[var(--store-card)] text-[var(--store-ink)] transition-colors hover:border-[var(--store-accent)] hover:text-[var(--store-accent)]"
-        >
-          {renderPlatformIcon(item.key)}
-        </a>
-      ))}
+    <nav
+      aria-label="Creator social links"
+      className={
+        align === "start"
+          ? "mt-3 flex flex-wrap items-center justify-start gap-2"
+          : "mt-4 flex flex-wrap items-center justify-center gap-2"
+      }
+    >
+      {validItems.map((item) => {
+        const styleClasses =
+          socialStyle === "original"
+            ? PLATFORM_META[item.key].originalClasses
+            : "border-[var(--store-border)] bg-[var(--store-card)] text-[var(--store-ink)] hover:border-[var(--store-accent)] hover:text-[var(--store-accent)]";
+
+        return (
+          <a
+            key={item.key}
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit creator ${item.label}`}
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors ${styleClasses}`}
+          >
+            {renderPlatformIcon(item.key)}
+          </a>
+        );
+      })}
     </nav>
   );
 }

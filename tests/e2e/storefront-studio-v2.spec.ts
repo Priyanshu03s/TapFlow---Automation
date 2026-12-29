@@ -73,23 +73,45 @@ test.describe("TapFlow Storefront Studio v2 End-to-End", () => {
       page.getByRole("img", { name: "Scannable QR code for @studiov2" })
     ).toBeVisible();
 
-    // 2. Appearance Tab -> preset, gradient, pill radius, hard shadow, editorial serif
+    // 2. Appearance Tab -> preset, header banner, gradient, glass cards, pill filled CTA, editorial serif & preview switcher
     const studioNav = page.getByRole("navigation", { name: "Storefront studio sections" });
     await studioNav.getByRole("button", { name: "Appearance" }).click();
     await expect(page).toHaveURL(/tab=appearance/);
 
-    await page.getByRole("button", { name: /Sandstone Warm/i }).click();
-    await expect(page.getByRole("button", { name: /Sandstone Warm/i })).toHaveAttribute(
+    await page.getByRole("button", { name: /Sandstone Warm/i }).first().click();
+
+    const appearanceSections = page.getByRole("group", { name: "Appearance sections" });
+    await appearanceSections.getByRole("button", { name: "Header" }).click();
+    await page.getByRole("button", { name: /Cover Banner/i }).click();
+    await expect(page.getByRole("button", { name: /Cover Banner/i })).toHaveAttribute(
       "aria-pressed",
       "true"
     );
-    await page.getByRole("button", { name: /Soft Gradient/i }).click();
-    await expect(page.getByRole("button", { name: /Soft Gradient/i })).toHaveAttribute(
+    await page.getByRole("button", { name: /Original Brand/i }).click();
+    await expect(page.getByRole("button", { name: /Original Brand/i })).toHaveAttribute(
       "aria-pressed",
       "true"
     );
-    await page.getByRole("button", { name: /Hard Shadow/i }).click();
-    await expect(page.getByRole("button", { name: /Hard Shadow/i })).toHaveAttribute(
+
+    await appearanceSections.getByRole("button", { name: "Background" }).click();
+    const bgModes = page.getByRole("group", { name: "Background surface modes" });
+    await bgModes.getByRole("button", { name: "Gradient" }).click();
+    await expect(page.getByLabel("Gradient start hex")).toBeVisible();
+    await bgModes.getByRole("button", { name: "Pattern" }).click();
+    await page.getByRole("button", { name: "Flat Mountains" }).click();
+    await expect(page.getByRole("button", { name: "Flat Mountains" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    await appearanceSections.getByRole("button", { name: "Cards & Type" }).click();
+    await page.getByRole("button", { name: /Frosted Glass/i }).click();
+    await expect(page.getByRole("button", { name: /Frosted Glass/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await page.getByRole("button", { name: /Filled CTA/i }).click();
+    await expect(page.getByRole("button", { name: /Filled CTA/i })).toHaveAttribute(
       "aria-pressed",
       "true"
     );
@@ -103,6 +125,13 @@ test.describe("TapFlow Storefront Studio v2 End-to-End", () => {
       "aria-pressed",
       "true"
     );
+
+    await page.getByRole("button", { name: "Preview desktop layout" }).click();
+    await expect(page.getByRole("button", { name: "Preview desktop layout" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await page.getByRole("button", { name: "Preview mobile layout" }).click();
 
     // 3. Settings Tab -> Social links, deferred GA4 validation, Custom SEO, 18+ notice
     await studioNav.getByRole("button", { name: "Settings" }).click();

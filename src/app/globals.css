@@ -56,6 +56,30 @@ dialog::backdrop {
   background: oklch(12.2% 0.032 272 / 0.48);
 }
 
+/* Sleek thin scrollbar for live storefront preview screen */
+.tf-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(70% 0.015 264 / 0.35) transparent;
+}
+
+.tf-thin-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-thumb {
+  background-color: oklch(70% 0.015 264 / 0.35);
+  border-radius: 9999px;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(55% 0.02 264 / 0.55);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     transition:
@@ -207,6 +231,90 @@ dialog::backdrop {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
+}
+
+/* Sleek thin scrollbar for live storefront preview screen */
+.tf-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(70% 0.015 264 / 0.35) transparent;
+}
+
+.tf-thin-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-thumb {
+  background-color: oklch(70% 0.015 264 / 0.35);
+  border-radius: 9999px;
+}
+
+.tf-thin-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(55% 0.02 264 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tf-animated-aurora {
+    animation: tf-aurora-drift 16s ease-in-out infinite alternate;
+  }
+
+  .tf-anim-stripes {
+    animation: tf-bg-pan-diagonal 12s linear infinite;
+  }
+
+  .tf-anim-diamonds {
+    animation: tf-bg-pan-diagonal 18s linear infinite;
+  }
+
+  .tf-anim-tessellation {
+    animation: tf-bg-pan-tessellation 16s linear infinite;
+  }
+
+  .tf-anim-sunburst {
+    animation: tf-bg-breathe 10s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes tf-aurora-drift {
+  0% {
+    background-position: 0% 25%;
+  }
+  100% {
+    background-position: 100% 75%;
+  }
+}
+
+@keyframes tf-bg-pan-diagonal {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 56px 56px;
+  }
+}
+
+@keyframes tf-bg-pan-tessellation {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 48px 84px;
+  }
+}
+
+@keyframes tf-bg-breathe {
+  0% {
+    background-position: 45% 20%;
+    background-size: 130% 130%;
+  }
+  100% {
+    background-position: 55% 40%;
+    background-size: 165% 165%;
+  }
 }
 
 @media print {

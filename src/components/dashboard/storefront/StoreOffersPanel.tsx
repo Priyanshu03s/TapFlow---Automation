@@ -8,6 +8,7 @@ import {
   Calendar,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   Pencil,
   Plus,
@@ -15,6 +16,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import Link from "next/link";
 import { FormEvent } from "react";
 import { formatMinorCurrency } from "@/lib/pricing";
 import type { DashboardProduct } from "@/modules/storefront/service";
@@ -115,6 +117,14 @@ function QuickKindIcon({ kind }: { kind: ProductKindValue }) {
   }
 }
 
+export interface CourseLessonDraft {
+  id: string;
+  title: string;
+  durationMin: string;
+  videoUrl: string;
+  notes: string;
+}
+
 export interface OfferFormState {
   editingProductId: string | null;
   title: string;
@@ -132,6 +142,9 @@ export interface OfferFormState {
   bonusTitle: string;
   bonusUrl: string;
   shareThreshold: string;
+  courseLessons: CourseLessonDraft[];
+  eventStartsAt: string;
+  eventLocation: string;
 }
 
 interface StoreOffersPanelProps {
@@ -468,6 +481,125 @@ export function StoreOffersPanel({
               />
             </div>
 
+            {offerForm.kind === "course" ? (
+              <fieldset className="space-y-3 rounded-xl border border-border bg-background p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <legend className="text-xs font-semibold text-foreground">
+                    Course Curriculum Lessons
+                  </legend>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOfferFormChange("courseLessons", [
+                        ...offerForm.courseLessons,
+                        {
+                          id: `lsn_${Date.now()}_${offerForm.courseLessons.length}`,
+                          title: "",
+                          durationMin: "10",
+                          videoUrl: "",
+                          notes: "",
+                        },
+                      ])
+                    }
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-border bg-surface-subtle px-3 text-[11px] font-semibold text-foreground hover:border-primary"
+                  >
+                    <Plus className="h-3 w-3" aria-hidden="true" />
+                    <span>Add Lesson</span>
+                  </button>
+                </div>
+
+                {offerForm.courseLessons.length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    Add structured lessons so buyers unlock an interactive Course Classroom after checkout.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {offerForm.courseLessons.map((lesson, lIdx) => (
+                      <div
+                        key={lesson.id}
+                        className="grid gap-2 rounded-xl border border-border bg-surface-subtle p-3 sm:grid-cols-2"
+                      >
+                        <input
+                          type="text"
+                          aria-label={`Lesson ${lIdx + 1} title`}
+                          placeholder={`Lesson ${lIdx + 1} title`}
+                          value={lesson.title}
+                          onChange={(e) => {
+                            const updated = offerForm.courseLessons.map((item, i) =>
+                              i === lIdx ? { ...item, title: e.target.value } : item
+                            );
+                            onOfferFormChange("courseLessons", updated);
+                          }}
+                          className="min-h-[38px] rounded-lg border border-border bg-background px-2.5 text-xs text-foreground"
+                        />
+                        <div className="flex gap-2">
+                          <input
+                            type="url"
+                            aria-label={`Lesson ${lIdx + 1} video URL`}
+                            placeholder="Video / Notion link (https://...)"
+                            value={lesson.videoUrl}
+                            onChange={(e) => {
+                              const updated = offerForm.courseLessons.map((item, i) =>
+                                i === lIdx ? { ...item, videoUrl: e.target.value } : item
+                              );
+                              onOfferFormChange("courseLessons", updated);
+                            }}
+                            className="min-h-[38px] flex-1 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOfferFormChange(
+                                "courseLessons",
+                                offerForm.courseLessons.filter((_, i) => i !== lIdx)
+                              )
+                            }
+                            className="min-h-[38px] rounded-lg border border-border bg-background px-2.5 text-[11px] font-medium text-red-700"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+            ) : null}
+
+            {offerForm.kind === "webinar" ? (
+              <fieldset className="grid gap-3 rounded-xl border border-border bg-background p-3.5 sm:grid-cols-2">
+                <legend className="px-1 text-xs font-semibold text-foreground">
+                  Event Schedule &amp; QR Ticket Info
+                </legend>
+                <div>
+                  <label htmlFor="offer-event-date" className="block text-[11px] font-semibold text-foreground">
+                    Event date &amp; time
+                  </label>
+                  <input
+                    id="offer-event-date"
+                    type="text"
+                    value={offerForm.eventStartsAt}
+                    onChange={(e) => onOfferFormChange("eventStartsAt", e.target.value)}
+                    placeholder="Sat, 18 Jan 2027 · 7:00 PM IST"
+                    className="mt-1 min-h-[38px] w-full rounded-lg border border-border bg-surface-subtle px-2.5 text-xs text-foreground"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="offer-event-location" className="block text-[11px] font-semibold text-foreground">
+                    Live stream link or venue
+                  </label>
+                  <input
+                    id="offer-event-location"
+                    type="text"
+                    value={offerForm.eventLocation}
+                    onChange={(e) => onOfferFormChange("eventLocation", e.target.value)}
+                    placeholder="Zoom / Google Meet / Mumbai Studio"
+                    className="mt-1 min-h-[38px] w-full rounded-lg border border-border bg-surface-subtle px-2.5 text-xs text-foreground"
+                  />
+                </div>
+              </fieldset>
+            ) : null}
+
             <details className="rounded-xl border border-border bg-background px-3.5 py-2.5">
               <summary className="cursor-pointer py-1.5 text-xs font-semibold text-foreground">
                 Checkout Options (GST, Order Bump &amp; Co-Creator Split)
@@ -799,6 +931,14 @@ export function StoreOffersPanel({
                     <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Copy Link</span>
                   </button>
+
+                  <Link
+                    href={`/p/${workspaceHandle}/${product.slug}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-surface-subtle"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Sales Page</span>
+                  </Link>
 
                   <button
                     type="button"

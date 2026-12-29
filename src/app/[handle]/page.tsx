@@ -178,6 +178,7 @@ export default async function PublicStorefrontPage({ params, searchParams }: Han
       <StorefrontShell
         workspace={storefront.workspace}
         products={storefront.products}
+        leadMagnets={storefront.leadMagnets}
         paymentCapabilities={storefront.paymentCapabilities}
         reviews={storefront.reviews}
         allowSandboxFallback={env.nodeEnv !== "production"}

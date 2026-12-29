@@ -78,6 +78,13 @@ const StepSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
+const TRIGGER_SOURCES = [
+  "post_reel_comment",
+  "story_reply",
+  "dm_message",
+  "bot_command",
+] as const;
+
 const SaveFlowDraftSchema = z.object({
   id: z.string().trim().min(1).optional(),
   name: z.string().trim().min(1, "Flow name is required").max(100),
@@ -88,6 +95,10 @@ const SaveFlowDraftSchema = z.object({
     .max(25),
   fuzzyHinglish: z.boolean().default(true),
   excludeKeywords: z.array(z.string().trim().min(1).max(60)).max(25).optional(),
+  triggerSource: z.enum(TRIGGER_SOURCES).optional(),
+  postScope: z.enum(["any_post", "specific_post"]).optional(),
+  postUrlOrId: z.string().trim().max(300).optional(),
+  publicCommentReply: z.string().trim().max(300).optional(),
   steps: z.array(StepSchema).min(1, "Add at least one automation step").max(10),
 });
 
@@ -337,6 +348,12 @@ export async function saveAutomationFlowDraftAction(
       keywords,
       fuzzyHinglish: input.fuzzyHinglish,
       ...(excludeKeywords && excludeKeywords.length > 0 ? { excludeKeywords } : {}),
+      ...(input.triggerSource ? { triggerSource: input.triggerSource } : {}),
+      ...(input.postScope ? { postScope: input.postScope } : {}),
+      ...(input.postUrlOrId?.trim() ? { postUrlOrId: input.postUrlOrId.trim() } : {}),
+      ...(input.publicCommentReply?.trim()
+        ? { publicCommentReply: input.publicCommentReply.trim() }
+        : {}),
     };
 
     const now = new Date();

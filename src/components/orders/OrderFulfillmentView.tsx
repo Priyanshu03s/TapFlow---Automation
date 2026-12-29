@@ -10,11 +10,15 @@ import {
   Download,
   ExternalLink,
   Gift,
+  ShieldCheck,
   Star,
+  Users,
 } from "lucide-react";
 import { FormEvent, useId, useState } from "react";
 import { formatMinorCurrency } from "@/lib/pricing";
 import type { OrderDetailsDto } from "@/modules/commerce/order-queries";
+import { CoursePlayerCard } from "./CoursePlayerCard";
+import { EventTicketCard } from "./EventTicketCard";
 import { GstInvoiceCard } from "./GstInvoiceCard";
 
 interface OrderFulfillmentViewProps {
@@ -85,7 +89,7 @@ export function OrderFulfillmentView({
   accessToken,
   appUrl,
 }: OrderFulfillmentViewProps) {
-  const { order, workspace, product, entitlements, booking, shareProgress } = details;
+  const { order, workspace, product, entitlements, booking, shareProgress, communityPass } = details;
   const statusInfo = STATUS_META[order.status] ?? STATUS_META.pending;
 
   const [orderStatus, setOrderStatus] = useState(order.status);
@@ -231,6 +235,11 @@ export function OrderFulfillmentView({
               <span className="font-mono font-semibold tabular-nums text-foreground">
                 {formatMinorCurrency(order.grossMinor, order.currency)}
               </span>
+              {order.couponCode && order.discountMinor > 0 ? (
+                <span className="ml-2 inline-flex items-center rounded-full border border-verified/35 bg-verified-surface px-2.5 py-0.5 font-mono text-[11px] font-semibold text-verified-ink">
+                  Promo {order.couponCode} (-{formatMinorCurrency(order.discountMinor, order.currency)})
+                </span>
+              ) : null}
             </p>
           </div>
 
@@ -294,6 +303,75 @@ export function OrderFulfillmentView({
               </p>
             ) : null}
           </form>
+        ) : null}
+
+        {/* Course Classroom & Event Ticket Pass */}
+        {orderStatus === "paid" && product.kind === "course" && product.courseLessons.length > 0 ? (
+          <div className="mt-6">
+            <CoursePlayerCard courseTitle={product.title} lessons={product.courseLessons} />
+          </div>
+        ) : null}
+
+        {orderStatus === "paid" && product.kind === "webinar" ? (
+          <div className="mt-6">
+            <EventTicketCard
+              orderId={order.id}
+              productTitle={product.title}
+              creatorDisplayName={workspace.displayName}
+              buyerEmail={order.buyerEmail}
+              startsAt={product.eventDetails?.startsAt ?? null}
+              location={product.eventDetails?.location ?? null}
+            />
+          </div>
+        ) : null}
+
+        {orderStatus === "paid" && communityPass ? (
+          <div className="mt-6 rounded-2xl border border-brand-ice bg-brand-ice-surface p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-cobalt px-2.5 py-0.5 text-[11px] font-semibold uppercase text-white">
+                  <Users className="h-3 w-3" aria-hidden="true" />
+                  <span>{communityPass.platform} VIP Pass</span>
+                </div>
+                <h2 className="mt-2 text-base font-semibold text-foreground">
+                  {communityPass.communityName}
+                </h2>
+                <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                  {communityPass.handleOrGuildId} · {communityPass.planLabel}
+                  {communityPass.roleName ? ` · Role: ${communityPass.roleName}` : ""}
+                </p>
+              </div>
+
+              <span className="inline-flex items-center gap-1 rounded-full bg-verified-surface px-2.5 py-1 font-mono text-[11px] font-semibold text-verified-ink">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{communityPass.inviteToken}</span>
+              </span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-ice pt-3">
+              <p className="font-mono text-xs text-muted-foreground">
+                {communityPass.expiresAt
+                  ? `Valid until ${new Date(communityPass.expiresAt).toLocaleDateString()}`
+                  : "Lifetime Access"}
+              </p>
+
+              {communityPass.status === "active" ? (
+                <a
+                  href={communityPass.inviteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary-hover"
+                >
+                  <span>Join {communityPass.platform === "discord" ? "Discord Server" : "Telegram Group"}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="rounded-full bg-red-100 px-3 py-1 font-mono text-xs font-semibold text-red-800">
+                  Pass {communityPass.status}
+                </span>
+              )}
+            </div>
+          </div>
         ) : null}
 
         {/* Instant Entitlements */}

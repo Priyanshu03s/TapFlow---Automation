@@ -10,8 +10,10 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  ShieldCheck,
+  Gift,
+  Sparkles,
   Star,
+  Tag,
   Users,
   Video,
   X,
@@ -20,12 +22,14 @@ import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatMinorCurrency } from "@/lib/pricing";
 import { resolveBrandAttribution } from "@/lib/brand-identity";
 import { BrandMark } from "@/components/brand/BrandLogo";
+import { BookingSlotPicker } from "./BookingSlotPicker";
 import { StorefrontSocialBar } from "./StorefrontSocialBar";
 import { resolveStorefrontVisualClasses } from "./storefront-visuals";
 import type {
   PublicGatewayRailType,
   PublicPaymentCapabilities,
   PublicReviewDto,
+  PublicStorefrontLeadMagnetCard,
   PublicStorefrontProduct,
   PublicStorefrontWorkspace,
 } from "@/modules/storefront/queries";
@@ -35,10 +39,12 @@ import { resolveThemeVariables } from "@/modules/storefront/themes";
 interface StorefrontShellProps {
   workspace: PublicStorefrontWorkspace;
   products: PublicStorefrontProduct[];
+  leadMagnets?: PublicStorefrontLeadMagnetCard[];
   paymentCapabilities?: PublicPaymentCapabilities;
   reviews?: PublicReviewDto[];
   allowSandboxFallback?: boolean;
   previewMode?: boolean;
+  previewDesktop?: boolean;
 }
 
 type CheckoutRailOption = "upi_direct" | "sandbox_test" | PublicGatewayRailType;
@@ -92,9 +98,16 @@ function getCreatorInitials(displayName: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
+const SAFE_RASTER_DATA_URI_RE =
+  /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
 function isSafeImageUrl(url: string | null): url is string {
   if (!url) return false;
-  return url.startsWith("https://") || (url.startsWith("/") && !url.startsWith("//"));
+  return (
+    url.startsWith("https://") ||
+    (url.startsWith("/") && !url.startsWith("//")) ||
+    SAFE_RASTER_DATA_URI_RE.test(url)
+  );
 }
 
 function normalizeAttributionChannel(raw: string): string {
@@ -119,10 +132,12 @@ function computeDiscountedBumpMinor(
 export function StorefrontShell({
   workspace,
   products,
+  leadMagnets = [],
   paymentCapabilities,
   reviews = [],
   allowSandboxFallback = false,
   previewMode = false,
+  previewDesktop = false,
 }: StorefrontShellProps) {
   const router = useRouter();
   const themeVars = resolveThemeVariables(workspace.themeConfigJson);
@@ -167,6 +182,8 @@ export function StorefrontShell({
   const [buyerGstin, setBuyerGstin] = useState("");
   const [pwywMajor, setPwywMajor] = useState("");
   const [includeBump, setIncludeBump] = useState(false);
+  const [bookingStartsAt, setBookingStartsAt] = useState<string | null>(null);
+  const [bookingDurationMinutes, setBookingDurationMinutes] = useState<number | null>(null);
 
   const [previewRail, setPreviewRail] = useState<"upi_direct" | "byo_gateway">("upi_direct");
   const [liveRail, setLiveRail] = useState<CheckoutRailOption>("upi_direct");
@@ -179,6 +196,15 @@ export function StorefrontShell({
   const [utrSubmitting, setUtrSubmitting] = useState(false);
   const [utrError, setUtrError] = useState<string | null>(null);
   const [secretTokenFromUrl, setSecretTokenFromUrl] = useState<string | null>(null);
+  const [couponCodeInput, setCouponCodeInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountMinor: number;
+    finalMinor: number;
+    discountLabel: string;
+  } | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
@@ -189,6 +215,7 @@ export function StorefrontShell({
   const emailInputId = useId();
   const phoneInputId = useId();
   const pwywInputId = useId();
+  const couponInputId = useId();
   const stateInputId = useId();
   const gstinInputId = useId();
   const utrInputId = useId();
@@ -220,6 +247,10 @@ export function StorefrontShell({
     const secretParam = params.get("secretToken") ?? params.get("secret");
     if (secretParam?.trim()) {
       setSecretTokenFromUrl(secretParam.trim());
+    }
+    const couponParam = params.get("coupon")?.trim();
+    if (couponParam) {
+      setCouponCodeInput(couponParam.toUpperCase());
     }
 
     const utmSource = params.get("utm_source")?.trim() ?? "";
@@ -269,6 +300,11 @@ export function StorefrontShell({
     setUtrInput("");
     setUtrError(null);
     setIncludeBump(false);
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponBusy(false);
+    setBookingStartsAt(null);
+    setBookingDurationMinutes(null);
     if (product.pwywMinMinor != null) {
       const suggestedMinor = Math.max(product.priceMinor, product.pwywMinMinor);
       setPwywMajor((suggestedMinor / 100).toFixed(suggestedMinor % 100 === 0 ? 0 : 2));
@@ -307,6 +343,11 @@ export function StorefrontShell({
     setCheckoutError(null);
     setUpiPending(null);
     setUtrError(null);
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponBusy(false);
+    setBookingStartsAt(null);
+    setBookingDurationMinutes(null);
   }
 
   function isPointerOutsideDialog(clientX: number, clientY: number, dialog: HTMLDialogElement) {
@@ -336,12 +377,63 @@ export function StorefrontShell({
     return Math.round(num * 100);
   }, [selectedProduct, pwywMajor]);
 
-  const displayedTotalMinor = useMemo(() => {
+  const baseSubtotalMinor = useMemo(() => {
     if (!selectedProduct) return 0;
     const baseUnit =
       parsedPwywMinor !== null ? Math.max(parsedPwywMinor, 0) : selectedProduct.priceMinor;
     return baseUnit + (includeBump && activeBumpProduct ? activeBumpMinor : 0);
   }, [selectedProduct, parsedPwywMinor, includeBump, activeBumpProduct, activeBumpMinor]);
+
+  const displayedTotalMinor = useMemo(() => {
+    if (!appliedCoupon) return baseSubtotalMinor;
+    return Math.max(0, baseSubtotalMinor - appliedCoupon.discountMinor);
+  }, [baseSubtotalMinor, appliedCoupon]);
+
+  async function handleApplyCoupon() {
+    if (!selectedProduct || couponBusy) return;
+    const cleanCode = couponCodeInput.trim().toUpperCase();
+    if (!cleanCode) {
+      setCouponError("Enter a promo code to apply.");
+      return;
+    }
+    setCouponError(null);
+    setCouponBusy(true);
+    try {
+      const res = await fetch("/api/checkout/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workspaceId: workspace.id,
+          productId: selectedProduct.id,
+          code: cleanCode,
+          includeBump: Boolean(includeBump && activeBumpProduct),
+          secretToken: secretTokenFromUrl || undefined,
+          pwywCustomMinor:
+            selectedProduct.pwywMinMinor != null ? parsedPwywMinor : undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        error?: string;
+        coupon?: {
+          code: string;
+          discountMinor: number;
+          finalMinor: number;
+          discountLabel: string;
+        };
+      };
+      if (!res.ok || !json.coupon) {
+        setAppliedCoupon(null);
+        setCouponError(json.error ?? "Promo code could not be applied.");
+        return;
+      }
+      setCouponCodeInput(json.coupon.code);
+      setAppliedCoupon(json.coupon);
+    } catch {
+      setCouponError("Unable to validate promo code right now.");
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   function handlePreviewSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -390,13 +482,19 @@ export function StorefrontShell({
             selectedProduct.pwywMinMinor != null ? parsedPwywMinor : undefined,
           buyerStateCode: buyerStateCode.trim().toUpperCase() || undefined,
           buyerGstin: buyerGstin.trim().toUpperCase() || undefined,
+          bookingStartsAt:
+            selectedProduct.kind === "booking_1on1" ? bookingStartsAt : undefined,
+          bookingDurationMinutes:
+            selectedProduct.kind === "booking_1on1" ? bookingDurationMinutes : undefined,
+          couponCode: appliedCoupon?.code || undefined,
         }),
       });
 
       const checkoutJson = (await checkoutRes.json()) as {
         error?: string;
         accessToken?: string;
-        order?: { id: string; grossMinor: number; currency: string };
+        autoSettled?: boolean;
+        order?: { id: string; grossMinor: number; currency: string; status: string };
         paymentInit?: {
           mode: string;
           upiUri?: string;
@@ -411,6 +509,12 @@ export function StorefrontShell({
 
       const orderId = checkoutJson.order.id;
       const accessToken = checkoutJson.accessToken;
+
+      if (checkoutJson.autoSettled || checkoutJson.order.status === "paid") {
+        closeCheckoutDialog("paid");
+        router.push(`/orders/${orderId}?access=${encodeURIComponent(accessToken)}`);
+        return;
+      }
 
       if (liveRail === "sandbox_test") {
         const confirmRes = await fetch("/api/checkout/sandbox-confirm", {
@@ -490,75 +594,165 @@ export function StorefrontShell({
   const showSensitiveGate =
     storeSettings.sensitiveWarning && !previewMode && !sensitiveAccepted;
   const isPinnedFooter = !previewMode && storeSettings.footerPosition === "pinned";
+  const headerStyle = visuals.appearance.headerStyle;
+  const bannerBgHex = visuals.appearance.bannerColorHex;
+
+  const avatarNode = isSafeImageUrl(workspace.avatarUrl) ? (
+    <img
+      src={workspace.avatarUrl}
+      alt={workspace.displayName}
+      width={80}
+      height={80}
+      className={
+        headerStyle === "banner"
+          ? "h-20 w-20 rounded-full border-4 border-[var(--store-bg)] object-cover shadow-xs"
+          : "h-20 w-20 rounded-full border border-[var(--store-border)] object-cover"
+      }
+    />
+  ) : (
+    <div
+      aria-hidden="true"
+      className={
+        headerStyle === "banner"
+          ? "flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--store-bg)] bg-[var(--store-accent)] text-xl font-semibold text-[var(--store-accent-fg)] shadow-xs"
+          : "flex h-20 w-20 items-center justify-center rounded-full border border-[var(--store-border)] bg-[var(--store-accent)] text-xl font-semibold text-[var(--store-accent-fg)]"
+      }
+    >
+      {getCreatorInitials(workspace.displayName)}
+    </div>
+  );
 
   return (
     <div
       style={visuals.surfaceStyle}
       className={
         previewMode
-          ? `min-h-[540px] rounded-[22px] text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass}`
-          : `min-h-dvh text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass} ${isPinnedFooter ? "pb-24" : ""}`
+          ? `min-h-[540px] rounded-[22px] text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass} ${visuals.surfaceAnimationClass}`
+          : `min-h-dvh text-[var(--store-ink)] transition-colors duration-150 ${visuals.fontClass} ${visuals.surfaceAnimationClass} ${isPinnedFooter ? "pb-24" : ""}`
       }
     >
       <div
         className={
           previewMode
-            ? `mx-auto ${containerWidthClass} px-4 pb-10 pt-8`
-            : `mx-auto ${containerWidthClass} px-4 pb-16 pt-12 sm:px-6 sm:pt-16`
+            ? `mx-auto ${containerWidthClass} px-4 pb-10 pt-6`
+            : `mx-auto ${containerWidthClass} px-4 pb-16 pt-10 sm:px-6 sm:pt-14`
         }
       >
-        <header className="flex flex-col items-center text-center">
-          {isSafeImageUrl(workspace.avatarUrl) ? (
-            <img
-              src={workspace.avatarUrl}
-              alt={workspace.displayName}
-              width={80}
-              height={80}
-              className="h-20 w-20 rounded-full border border-[var(--store-border)] object-cover"
-            />
-          ) : (
+        {headerStyle === "banner" ? (
+          <header className="flex flex-col items-center text-center">
             <div
               aria-hidden="true"
-              className="flex h-20 w-20 items-center justify-center rounded-full border border-[var(--store-border)] bg-[var(--store-accent)] text-xl font-semibold text-[var(--store-accent-fg)]"
-            >
-              {getCreatorInitials(workspace.displayName)}
+              style={
+                bannerBgHex
+                  ? {
+                      background: `linear-gradient(135deg, ${bannerBgHex} 0%, color-mix(in oklch, ${bannerBgHex} 65%, var(--store-bg)) 100%)`,
+                    }
+                  : {
+                      background:
+                        "linear-gradient(135deg, var(--store-accent) 0%, color-mix(in oklch, var(--store-accent) 55%, var(--store-bg)) 100%)",
+                    }
+              }
+              className="h-28 w-full rounded-3xl border border-[var(--store-border)] sm:h-32"
+            />
+            <div className="-mt-10">{avatarNode}</div>
+            <div className="mt-3 inline-flex items-center rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3.5 py-1 text-xs">
+              <span className="font-mono font-medium text-[var(--store-ink)]">
+                @{workspace.handle}
+              </span>
             </div>
-          )}
+            <HeadingTag
+              style={visuals.headingFontStyle}
+              className={`mt-3 text-3xl text-[var(--store-ink)] sm:text-4xl ${visuals.headingFontClass}`}
+            >
+              {workspace.displayName}
+            </HeadingTag>
+            {workspace.bio ? (
+              <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-[var(--store-muted)] sm:text-base">
+                {workspace.bio}
+              </p>
+            ) : null}
+            <StorefrontSocialBar
+              socialLinks={storeSettings.socialLinks}
+              socialStyle={visuals.appearance.socialStyle}
+            />
+            {previewMode && storeSettings.sensitiveWarning ? (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3 py-1 text-[11px] font-medium text-[var(--store-muted)]">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>18+ Sensitive notice active for visitors</span>
+              </p>
+            ) : null}
+          </header>
+        ) : headerStyle === "split" ? (
+          <header className="rounded-3xl border border-[var(--store-border)] bg-[var(--store-card)]/90 p-5 text-left sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="shrink-0">{avatarNode}</div>
+              <div className="min-w-0 flex-1">
+                <div className="inline-flex items-center rounded-full border border-[var(--store-border)] bg-[var(--store-bg)] px-3 py-0.5 text-xs">
+                  <span className="font-mono font-medium text-[var(--store-ink)]">
+                    @{workspace.handle}
+                  </span>
+                </div>
+                <HeadingTag
+                  style={visuals.headingFontStyle}
+                  className={`mt-2 text-2xl text-[var(--store-ink)] sm:text-3xl ${visuals.headingFontClass}`}
+                >
+                  {workspace.displayName}
+                </HeadingTag>
+                {workspace.bio ? (
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--store-muted)]">
+                    {workspace.bio}
+                  </p>
+                ) : null}
+                <StorefrontSocialBar
+                  socialLinks={storeSettings.socialLinks}
+                  socialStyle={visuals.appearance.socialStyle}
+                  align="start"
+                />
+              </div>
+            </div>
+            {previewMode && storeSettings.sensitiveWarning ? (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--store-border)] bg-[var(--store-bg)] px-3 py-1 text-[11px] font-medium text-[var(--store-muted)]">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>18+ Sensitive notice active for visitors</span>
+              </p>
+            ) : null}
+          </header>
+        ) : (
+          <header className="flex flex-col items-center text-center">
+            {avatarNode}
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3.5 py-1 text-xs">
-            <span className="font-mono font-medium text-[var(--store-ink)]">
-              @{workspace.handle}
-            </span>
-            <span aria-hidden="true" className="text-[var(--store-muted)]">
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1 font-medium text-[var(--store-muted)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-verified" aria-hidden="true" />
-              <span>0% Fee Storefront</span>
-            </span>
-          </div>
+            <div className="mt-4 inline-flex items-center rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3.5 py-1 text-xs">
+              <span className="font-mono font-medium text-[var(--store-ink)]">
+                @{workspace.handle}
+              </span>
+            </div>
 
-          <HeadingTag
-            className={`mt-4 text-3xl text-[var(--store-ink)] sm:text-4xl ${visuals.headingFontClass}`}
-          >
-            {workspace.displayName}
-          </HeadingTag>
+            <HeadingTag
+              style={visuals.headingFontStyle}
+              className={`mt-4 text-3xl text-[var(--store-ink)] sm:text-4xl ${visuals.headingFontClass}`}
+            >
+              {workspace.displayName}
+            </HeadingTag>
 
-          {workspace.bio ? (
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--store-muted)] sm:text-base">
-              {workspace.bio}
-            </p>
-          ) : null}
+            {workspace.bio ? (
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--store-muted)] sm:text-base">
+                {workspace.bio}
+              </p>
+            ) : null}
 
-          <StorefrontSocialBar socialLinks={storeSettings.socialLinks} />
+            <StorefrontSocialBar
+              socialLinks={storeSettings.socialLinks}
+              socialStyle={visuals.appearance.socialStyle}
+            />
 
-          {previewMode && storeSettings.sensitiveWarning ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3 py-1 text-[11px] font-medium text-[var(--store-muted)]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>18+ Sensitive notice active for visitors</span>
-            </p>
-          ) : null}
-        </header>
+            {previewMode && storeSettings.sensitiveWarning ? (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--store-border)] bg-[var(--store-card)] px-3 py-1 text-[11px] font-medium text-[var(--store-muted)]">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>18+ Sensitive notice active for visitors</span>
+              </p>
+            ) : null}
+          </header>
+        )}
 
         <MainTag className="mt-10 space-y-12">
           {showSensitiveGate ? (
@@ -592,7 +786,7 @@ export function StorefrontShell({
                 </Link>
               </div>
             </section>
-          ) : products.length === 0 ? (
+          ) : products.length === 0 && leadMagnets.length === 0 ? (
             <div className="rounded-2xl border border-[var(--store-border)] bg-[var(--store-card)] p-8 text-center">
               <p className="text-sm font-medium text-[var(--store-ink)]">
                 No public offers published yet.
@@ -603,9 +797,66 @@ export function StorefrontShell({
               </p>
             </div>
           ) : (
+            <>
+              {leadMagnets.length > 0 ? (
+                <section aria-label="Freebies and giveaways" className="space-y-3">
+                  {leadMagnets.map((lm) => (
+                    <article
+                      key={lm.id}
+                      className={`p-5 transition-colors hover:border-[var(--store-accent)] sm:p-6 ${visuals.cardClass}`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 border border-[var(--store-border)] bg-[var(--store-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--store-ink)] ${visuals.pillRadiusClass}`}
+                        >
+                          {lm.campaignType === "giveaway" ? (
+                            <Gift className="h-3.5 w-3.5 text-[var(--store-accent)]" aria-hidden="true" />
+                          ) : (
+                            <Sparkles className="h-3.5 w-3.5 text-[var(--store-accent)]" aria-hidden="true" />
+                          )}
+                          <span>
+                            {lm.campaignType === "giveaway" ? "Giveaway" : "Free Resource"}
+                          </span>
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-[var(--store-accent)]">
+                          Free · {lm.entriesCount} joined
+                        </span>
+                      </div>
+
+                      <h3
+                        style={visuals.headingFontStyle}
+                        className={`mt-3 text-lg text-[var(--store-ink)] ${visuals.headingFontClass}`}
+                      >
+                        {lm.title}
+                      </h3>
+                      {lm.description ? (
+                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--store-muted)]">
+                          {lm.description}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-4">
+                        <Link
+                          href={`/g/@${workspace.handle}/${lm.slug}`}
+                          className={
+                            visuals.appearance.buttonFill === "outline"
+                              ? `inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-[var(--store-accent)] bg-transparent px-4 text-sm font-semibold text-[var(--store-accent)] transition-colors hover:bg-[var(--store-accent)] hover:text-[var(--store-accent-fg)] ${visuals.buttonRadiusClass}`
+                              : `inline-flex min-h-[44px] w-full items-center justify-center gap-2 bg-[var(--store-accent)] px-4 text-sm font-semibold text-[var(--store-accent-fg)] transition-opacity hover:opacity-90 ${visuals.buttonRadiusClass}`
+                          }
+                        >
+                          <span>{lm.buttonText || lm.rewardLabel}</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+              ) : null}
+
+              {products.length > 0 ? (
             <div
               className={
-                !previewMode && layoutMode === "bento_pro"
+                (!previewMode || previewDesktop) && layoutMode === "bento_pro"
                   ? "grid grid-cols-1 gap-4 sm:grid-cols-2"
                   : "flex flex-col gap-3.5"
               }
@@ -633,6 +884,7 @@ export function StorefrontShell({
                           <span>{kindLabel}</span>
                         </span>
                         <h2
+                          style={visuals.headingFontStyle}
                           className={`mt-2 text-lg leading-snug text-[var(--store-ink)] ${visuals.headingFontClass}`}
                         >
                           {product.title}
@@ -661,7 +913,7 @@ export function StorefrontShell({
                         type="button"
                         onClick={() => openCheckoutDialog(product)}
                         aria-label={`Open quick checkout: ${product.title}`}
-                        className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-between text-xs font-semibold text-[var(--store-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--store-accent)] after:absolute after:inset-0 after:content-[''] ${visuals.buttonRadiusClass}`}
+                        className={visuals.ctaButtonClass}
                       >
                         <span>{previewMode ? "Open quick checkout" : "Get instant access"}</span>
                         <ArrowUpRight
@@ -674,6 +926,8 @@ export function StorefrontShell({
                 );
               })}
             </div>
+              ) : null}
+            </>
           )}
 
           {!showSensitiveGate && reviews.length > 0 ? (
@@ -847,6 +1101,18 @@ export function StorefrontShell({
                 </div>
 
                 <form onSubmit={handlePreviewSubmit} className="space-y-4">
+                  {selectedProduct.kind === "booking_1on1" ? (
+                    <BookingSlotPicker
+                      handle={workspace.handle}
+                      productId={selectedProduct.id}
+                      selectedStartsAt={bookingStartsAt}
+                      onSelect={(startsAtIso, durationMins) => {
+                        setBookingStartsAt(startsAtIso);
+                        setBookingDurationMinutes(durationMins);
+                      }}
+                    />
+                  ) : null}
+
                   <div>
                     <label
                       htmlFor={emailInputId}
@@ -1047,9 +1313,19 @@ export function StorefrontShell({
                     </p>
                   </div>
                   <div className="text-right">
+                    {appliedCoupon && appliedCoupon.discountMinor > 0 ? (
+                      <p className="font-mono text-xs line-through tabular-nums text-[var(--store-muted)]">
+                        {formatMinorCurrency(baseSubtotalMinor, selectedProduct.currency)}
+                      </p>
+                    ) : null}
                     <p className="font-mono text-2xl font-semibold tabular-nums text-[var(--store-ink)]">
                       {formatMinorCurrency(displayedTotalMinor, selectedProduct.currency)}
                     </p>
+                    {appliedCoupon ? (
+                      <p className="mt-0.5 font-mono text-[11px] font-semibold text-verified">
+                        {appliedCoupon.code} · {appliedCoupon.discountLabel}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -1074,7 +1350,10 @@ export function StorefrontShell({
                         min={selectedProduct.pwywMinMinor / 100}
                         required
                         value={pwywMajor}
-                        onChange={(e) => setPwywMajor(e.target.value)}
+                        onChange={(e) => {
+                          setPwywMajor(e.target.value);
+                          setAppliedCoupon(null);
+                        }}
                         className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--store-border)] bg-[var(--store-bg)] px-3.5 font-mono text-sm tabular-nums text-[var(--store-ink)]"
                       />
                     </div>
@@ -1085,7 +1364,10 @@ export function StorefrontShell({
                       <input
                         type="checkbox"
                         checked={includeBump}
-                        onChange={(e) => setIncludeBump(e.target.checked)}
+                        onChange={(e) => {
+                          setIncludeBump(e.target.checked);
+                          setAppliedCoupon(null);
+                        }}
                         className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--store-border)] accent-[var(--store-accent)]"
                       />
                       <span className="text-xs leading-relaxed">
@@ -1103,6 +1385,18 @@ export function StorefrontShell({
                         ) : null}
                       </span>
                     </label>
+                  ) : null}
+
+                  {selectedProduct.kind === "booking_1on1" ? (
+                    <BookingSlotPicker
+                      handle={workspace.handle}
+                      productId={selectedProduct.id}
+                      selectedStartsAt={bookingStartsAt}
+                      onSelect={(startsAtIso, durationMins) => {
+                        setBookingStartsAt(startsAtIso);
+                        setBookingDurationMinutes(durationMins);
+                      }}
+                    />
                   ) : null}
 
                   <div>
@@ -1185,6 +1479,68 @@ export function StorefrontShell({
                       </div>
                     </div>
                   </details>
+
+                  <div className="rounded-2xl border border-[var(--store-border)] bg-[var(--store-bg)] px-3.5 py-3">
+                    <label
+                      htmlFor={couponInputId}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--store-ink)]"
+                    >
+                      <Tag className="h-3.5 w-3.5 text-[var(--store-accent)]" aria-hidden="true" />
+                      <span>Promo / Discount Code (optional)</span>
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <input
+                        id={couponInputId}
+                        type="text"
+                        value={couponCodeInput}
+                        onChange={(e) => {
+                          setCouponCodeInput(e.target.value.toUpperCase());
+                          if (appliedCoupon && e.target.value.toUpperCase() !== appliedCoupon.code) {
+                            setAppliedCoupon(null);
+                          }
+                          setCouponError(null);
+                        }}
+                        placeholder="e.g. LAUNCH20"
+                        maxLength={32}
+                        className="min-h-[44px] min-w-[140px] flex-1 rounded-xl border border-[var(--store-border)] bg-[var(--store-card)] px-3 font-mono text-sm uppercase text-[var(--store-ink)]"
+                      />
+                      {appliedCoupon ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedCoupon(null);
+                            setCouponCodeInput("");
+                            setCouponError(null);
+                          }}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--store-border)] px-4 text-xs font-semibold text-[var(--store-ink)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={couponBusy}
+                          onClick={() => void handleApplyCoupon()}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--store-border)] bg-[var(--store-card)] px-4 text-xs font-semibold text-[var(--store-ink)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--store-accent)] active:scale-[0.97] disabled:opacity-60"
+                        >
+                          {couponBusy ? "Applying..." : "Apply Code"}
+                        </button>
+                      )}
+                    </div>
+                    {appliedCoupon ? (
+                      <p role="status" className="mt-1.5 text-xs font-medium text-verified">
+                        Applied {appliedCoupon.code}: saving{" "}
+                        <span className="font-mono font-semibold tabular-nums">
+                          {formatMinorCurrency(appliedCoupon.discountMinor, selectedProduct.currency)}
+                        </span>
+                      </p>
+                    ) : null}
+                    {couponError ? (
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+                        {couponError}
+                      </p>
+                    ) : null}
+                  </div>
 
                   <div>
                     <p className="text-xs font-semibold text-[var(--store-ink)]">

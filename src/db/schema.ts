@@ -27,11 +27,52 @@ export const workspaces = pgTable(
         preset: "studio_paper" | "minimal_mono" | "sandstone_warm" | "midnight_slate";
         layout: "list" | "bento_pro";
         hideBrandBadge?: boolean;
-        bgMode?: "solid" | "gradient" | "pattern";
-        patternId?: "grid" | "dots" | "diagonal";
+        bgMode?: "solid" | "gradient" | "mesh" | "pattern" | "animated" | "image";
+        patternId?:
+          | "dots"
+          | "grid"
+          | "diagonal"
+          | "waves"
+          | "stairs"
+          | "terrain"
+          | "cornered_stairs"
+          | "sunset_mountains"
+          | "mint_zigzag"
+          | "golden_waves"
+          | "neon_mesh"
+          | "terracotta_rings"
+          | "rose_dusk"
+          | "crimson_steps"
+          | "tangerine_grid"
+          | "midnight_diagonal";
         buttonShape?: "sharp" | "rounded" | "pill";
-        cardStyle?: "filled" | "outline" | "soft_shadow" | "hard_shadow";
-        fontPair?: "jakarta" | "serif" | "mono";
+        buttonFill?: "filled" | "outline";
+        cardStyle?: "filled" | "outline" | "soft_shadow" | "hard_shadow" | "glass";
+        fontPair?:
+          | "jakarta"
+          | "poppins"
+          | "dm_sans"
+          | "space_grotesk"
+          | "oswald"
+          | "serif"
+          | "lora"
+          | "playfair"
+          | "roboto_slab"
+          | "mono"
+          | "kalam"
+          | "patrick_hand";
+        headerStyle?: "classic" | "banner" | "split";
+        socialStyle?: "themed" | "original";
+        accentHex?: string;
+        bannerColorHex?: string;
+        bgColorHex?: string;
+        gradientStartHex?: string;
+        gradientEndHex?: string;
+        gradientAngle?: number;
+        animatedStyle?: "sunburst" | "tessellation" | "stripes" | "diamonds";
+        animatedColorHex?: string;
+        bgImageUrl?: string;
+        bgScrimPct?: number;
       }>()
       .notNull()
       .default({ preset: "studio_paper", layout: "list" }),
@@ -134,7 +175,21 @@ export const products = pgTable(
       .notNull()
       .default([]),
     fulfillmentJson: jsonb("fulfillment_json")
-      .$type<{ fileKey?: string; targetUrl?: string; bonusTitle?: string; shareThreshold?: number }>()
+      .$type<{
+        fileKey?: string;
+        targetUrl?: string;
+        bonusTitle?: string;
+        shareThreshold?: number;
+        courseLessons?: Array<{
+          id: string;
+          title: string;
+          durationMin?: number;
+          videoUrl?: string;
+          notes?: string;
+        }>;
+        eventStartsAt?: string;
+        eventLocation?: string;
+      }>()
       .notNull()
       .default({}),
     status: text("status").notNull().default("draft"), // draft | published | archived
@@ -223,6 +278,9 @@ export const orders = pgTable(
     }>(),
     shareCode: text("share_code").unique(),
     shareCount: integer("share_count").notNull().default(0),
+    couponId: text("coupon_id"),
+    couponCode: text("coupon_code"),
+    discountMinor: integer("discount_minor").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [
@@ -293,7 +351,15 @@ export const automationFlows = pgTable(
     channelScope: text("channel_scope").notNull(), // whatsapp | instagram | messenger | telegram | omnichannel
     triggerType: text("trigger_type").notNull(),
     triggerRulesJson: jsonb("trigger_rules_json")
-      .$type<{ keywords: string[]; fuzzyHinglish: boolean; excludeKeywords?: string[] }>()
+      .$type<{
+        keywords: string[];
+        fuzzyHinglish: boolean;
+        excludeKeywords?: string[];
+        triggerSource?: "post_reel_comment" | "story_reply" | "dm_message" | "bot_command";
+        postScope?: "any_post" | "specific_post";
+        postUrlOrId?: string;
+        publicCommentReply?: string;
+      }>()
       .notNull()
       .default({ keywords: [], fuzzyHinglish: true }),
     draftStepsJson: jsonb("draft_steps_json").$type<Array<Record<string, unknown>>>().notNull().default([]),
@@ -447,4 +513,246 @@ export const analyticsEvents = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("analytics_events_ws_name_created_idx").on(t.workspaceId, t.eventName, t.createdAt)]
+);
+
+export const shortLinks = pgTable(
+  "short_links",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    destinationUrl: text("destination_url").notNull(),
+    deepLinkApp: text("deep_link_app").notNull().default("auto"),
+    clicksCount: integer("clicks_count").notNull().default(0),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("short_links_slug_lower_idx").on(sql`lower(${t.slug})`),
+    index("short_links_ws_idx").on(t.workspaceId, t.createdAt),
+  ]
+);
+
+export const leadMagnets = pgTable(
+  "lead_magnets",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    campaignType: text("campaign_type").notNull().default("lead_magnet"), // lead_magnet | giveaway
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    rewardLabel: text("reward_label").notNull(),
+    deliveryUrl: text("delivery_url"),
+    coverImageUrl: text("cover_image_url"),
+    customThankYouMessage: text("custom_thank_you_message"),
+    successTitle: text("success_title"),
+    successButtonText: text("success_button_text"),
+    buttonText: text("button_text"),
+    buttonColorHex: text("button_color_hex"),
+    buttonTextColorHex: text("button_text_color_hex"),
+    themeStyle: text("theme_style").notNull().default("light_cobalt"),
+    customFieldsJson: jsonb("custom_fields_json")
+      .$type<
+        Array<{
+          id: string;
+          label: string;
+          type: "text" | "number" | "link" | "single_select" | "yes_no";
+          required: boolean;
+          options?: string[];
+        }>
+      >()
+      .notNull()
+      .default([]),
+    showOnStorefront: boolean("show_on_storefront").notNull().default(false),
+    templateEnabled: boolean("template_enabled").notNull().default(false),
+    templateCode: text("template_code"),
+    templateUsageCount: integer("template_usage_count").notNull().default(0),
+    automationHookChannel: text("automation_hook_channel"),
+    requirePhone: boolean("require_phone").notNull().default(false),
+    endsAt: timestamp("ends_at"),
+    winnerEntryId: text("winner_entry_id"),
+    status: text("status").notNull().default("active"), // draft | active | paused | ended
+    entriesCount: integer("entries_count").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("lead_magnets_ws_slug_idx").on(t.workspaceId, sql`lower(${t.slug})`),
+    uniqueIndex("lead_magnets_template_code_idx").on(sql`upper(${t.templateCode})`),
+    index("lead_magnets_ws_status_idx").on(t.workspaceId, t.status, t.createdAt),
+  ]
+);
+
+export const leadMagnetEntries = pgTable(
+  "lead_magnet_entries",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => leadMagnets.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    socialHandle: text("social_handle"),
+    responsesJson: jsonb("responses_json").$type<Record<string, string>>().notNull().default({}),
+    referralCode: text("referral_code"),
+    referredByEntryId: text("referred_by_entry_id"),
+    bonusEntries: integer("bonus_entries").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("lead_magnet_entries_campaign_email_idx").on(t.campaignId, sql`lower(${t.email})`),
+    index("lead_magnet_entries_ws_created_idx").on(t.workspaceId, t.createdAt),
+  ]
+);
+
+export const scheduledPosts = pgTable(
+  "scheduled_posts",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    platform: text("platform").notNull().default("instagram"), // instagram | facebook | linkedin
+    postFormat: text("post_format").notNull().default("post"), // post | reel | carousel | story
+    caption: text("caption").notNull(),
+    mediaUrl: text("media_url"),
+    firstComment: text("first_comment"),
+    hashtags: text("hashtags"),
+    linkedFlowId: text("linked_flow_id"),
+    linkedLeadMagnetId: text("linked_lead_magnet_id"),
+    scheduledFor: timestamp("scheduled_for"),
+    timezone: text("timezone").notNull().default("Asia/Kolkata"),
+    status: text("status").notNull().default("draft"), // draft | scheduled | published | failed
+    publishedAt: timestamp("published_at"),
+    failureReason: text("failure_reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("scheduled_posts_ws_status_idx").on(t.workspaceId, t.status, t.scheduledFor)]
+);
+
+export const communities = pgTable(
+  "communities",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    productId: text("product_id"),
+    platform: text("platform").notNull().default("telegram"), // telegram | discord
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    handleOrGuildId: text("handle_or_guild_id").notNull(),
+    inviteUrl: text("invite_url").notNull(),
+    plansJson: jsonb("plans_json")
+      .$type<
+        Array<{
+          id: string;
+          label: string;
+          intervalUnit: "days" | "months" | "lifetime";
+          intervalCount: number;
+          priceMinor: number;
+          compareAtMinor?: number | null;
+          currency: "INR" | "USD";
+          roleName?: string;
+          active: boolean;
+        }>
+      >()
+      .notNull()
+      .default([]),
+    status: text("status").notNull().default("active"), // active | paused
+    membersCount: integer("members_count").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("communities_ws_status_idx").on(t.workspaceId, t.status, t.createdAt)]
+);
+
+export const communityMemberships = pgTable(
+  "community_memberships",
+  {
+    id: text("id").primaryKey(),
+    communityId: text("community_id")
+      .notNull()
+      .references(() => communities.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    orderId: text("order_id"),
+    planId: text("plan_id").notNull(),
+    planLabel: text("plan_label").notNull(),
+    memberName: text("member_name").notNull(),
+    memberEmail: text("member_email").notNull(),
+    memberPhone: text("member_phone"),
+    platformHandle: text("platform_handle"),
+    inviteToken: text("invite_token").notNull(),
+    status: text("status").notNull().default("active"), // active | expired | revoked
+    expiresAt: timestamp("expires_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("community_memberships_ws_comm_idx").on(t.workspaceId, t.communityId, t.status),
+    index("community_memberships_order_idx").on(t.orderId),
+  ]
+);
+
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    description: text("description").notNull().default(""),
+    discountType: text("discount_type").notNull().default("percent"), // percent | fixed_minor
+    discountValue: integer("discount_value").notNull(), // 1..100 for percent | minor units for fixed_minor
+    currency: text("currency").notNull().default("INR"),
+    minOrderMinor: integer("min_order_minor").notNull().default(0),
+    maxRedemptions: integer("max_redemptions"),
+    redeemedCount: integer("redeemed_count").notNull().default(0),
+    appliesToProductId: text("applies_to_product_id"),
+    expiresAt: timestamp("expires_at"),
+    status: text("status").notNull().default("active"), // active | paused
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("coupons_ws_code_idx").on(t.workspaceId, sql`upper(${t.code})`),
+    index("coupons_ws_status_idx").on(t.workspaceId, t.status, t.createdAt),
+  ]
+);
+
+export const broadcasts = pgTable(
+  "broadcasts",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    segment: text("segment").notNull().default("all"), // all | buyers | leads_only | community_members | repeat_buyers
+    channel: text("channel").notNull().default("email"), // email | whatsapp_copy | telegram_copy
+    subject: text("subject").notNull(),
+    bodyText: text("body_text").notNull(),
+    ctaLabel: text("cta_label"),
+    ctaUrl: text("cta_url"),
+    attachedCouponCode: text("attached_coupon_code"),
+    recipientCount: integer("recipient_count").notNull().default(0),
+    deliveredCount: integer("delivered_count").notNull().default(0),
+    status: text("status").notNull().default("sent"), // sent | partial | prepared
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("broadcasts_ws_created_idx").on(t.workspaceId, t.createdAt)]
 );

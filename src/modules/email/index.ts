@@ -64,6 +64,17 @@ export interface AbandonedCartEmailInput {
   checkoutUrl: string;
 }
 
+export interface BroadcastEmailInput {
+  broadcastId: string;
+  creatorName: string;
+  toEmail: string;
+  subject: string;
+  bodyText: string;
+  couponCode?: string | null;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+}
+
 export interface EmailAdapterOptions {
   apiKey?: string;
   fromEmail?: string;
@@ -73,14 +84,15 @@ export interface EmailAdapterOptions {
 export interface EmailAdapter {
   sendOrderReceipt(input: OrderReceiptEmailInput): Promise<EmailSendResult>;
   sendAbandonedCartReminder(input: AbandonedCartEmailInput): Promise<EmailSendResult>;
+  sendBroadcastEmail(input: BroadcastEmailInput): Promise<EmailSendResult>;
 }
 
 interface EmailTemplateContent {
   subtitle: string;
   heading: string;
   bodyHtml: string;
-  ctaLabel: string;
-  ctaUrl: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
 }
 
 function sanitizeHeaderText(value: string): string {
@@ -98,8 +110,15 @@ function sanitizeEmailHref(rawUrl: string): string {
 function renderBrandedEmailHtml(content: EmailTemplateContent): string {
   const header = renderEmailBrandHeaderHtml({ subtitle: content.subtitle });
   const safeHeading = escapeBrandXml(content.heading);
-  const safeCtaLabel = escapeBrandXml(content.ctaLabel);
-  const safeCtaHref = escapeBrandXml(sanitizeEmailHref(content.ctaUrl));
+  const cleanCtaLabel = content.ctaLabel?.trim();
+  const hasCtaUrl = typeof content.ctaUrl === "string" && content.ctaUrl.trim().length > 0;
+  const safeCtaHref = hasCtaUrl ? sanitizeEmailHref(content.ctaUrl!) : "#";
+  const ctaBlock =
+    cleanCtaLabel && hasCtaUrl
+      ? `<div style="margin-top:20px;">
+          <a href="${escapeBrandXml(safeCtaHref)}" style="display:inline-block;padding:12px 20px;background:${TAPFLOW_COLORS.cobaltPrimary};color:${TAPFLOW_COLORS.white};text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">${escapeBrandXml(cleanCtaLabel)}</a>
+        </div>`
+      : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -112,9 +131,7 @@ function renderBrandedEmailHtml(content: EmailTemplateContent): string {
       <td style="padding:24px;">
         <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:${TAPFLOW_COLORS.inkDark};">${safeHeading}</h1>
         ${content.bodyHtml}
-        <div style="margin-top:20px;">
-          <a href="${safeCtaHref}" style="display:inline-block;padding:12px 20px;background:${TAPFLOW_COLORS.cobaltPrimary};color:${TAPFLOW_COLORS.white};text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">${safeCtaLabel}</a>
-        </div>
+        ${ctaBlock}
       </td>
     </tr>
   </table>
@@ -395,6 +412,56 @@ export function createEmailSender(options?: EmailAdapterOptions): EmailAdapter {
         subject: `Finish your checkout for ${input.offerTitle}`,
         html,
         text,
+      });
+    },
+
+    async sendBroadcastEmail(input) {
+      const cleanBroadcastId = input.broadcastId.trim();
+      const recipientHash = crypto
+        .createHash("sha256")
+        .update(input.toEmail.trim().toLowerCase())
+        .digest("hex")
+        .slice(0, 16);
+      const idempotencyKey = `broadcast/${cleanBroadcastId}/${recipientHash}`;
+      const paragraphs = input.bodyText
+        .trim()
+        .split(/\r?\n{2,}/)
+        .filter((p) => p.trim().length > 0)
+        .map(
+          (p) =>
+            `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:${TAPFLOW_COLORS.slateInk};">${escapeBrandXml(p).replace(/\r?\n/g, "<br />")}</p>`
+        )
+        .join("");
+
+      const couponBadge = input.couponCode?.trim()
+        ? `<div style="margin:14px 0;padding:12px 14px;border-radius:10px;border:1px dashed ${TAPFLOW_COLORS.cobaltPrimary};background:${TAPFLOW_COLORS.iceSurface};font-size:13px;color:${TAPFLOW_COLORS.inkDark};">Use promo code at checkout: <strong style="font-family:monospace;letter-spacing:0.06em;">${escapeBrandXml(input.couponCode.trim().toUpperCase())}</strong></div>`
+        : "";
+
+      const html = renderBrandedEmailHtml({
+        subtitle: `${input.creatorName.trim() || "TapFlow Creator"} · Direct Update`,
+        heading: input.subject,
+        bodyHtml: `${paragraphs}${couponBadge}`,
+        ctaLabel: input.ctaLabel?.trim() || "Open Storefront",
+        ctaUrl: input.ctaUrl?.trim() || undefined,
+      });
+
+      const textLines = [
+        input.subject,
+        "",
+        input.bodyText.trim(),
+        ...(input.couponCode?.trim()
+          ? ["", `Promo code: ${input.couponCode.trim().toUpperCase()}`]
+          : []),
+        ...(input.ctaUrl?.trim() ? [`Open link: ${input.ctaUrl.trim()}`] : []),
+      ];
+
+      return dispatchEmail({
+        orderId: cleanBroadcastId,
+        idempotencyKey,
+        toEmail: input.toEmail,
+        subject: input.subject,
+        html,
+        text: textLines.join("\n"),
       });
     },
   };

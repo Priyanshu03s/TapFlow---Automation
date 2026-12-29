@@ -28,6 +28,7 @@ const CheckoutRequestSchema = z.object({
   attributionToken: z.string().trim().max(1024).optional().nullable(),
   bookingStartsAt: z.string().trim().max(64).optional().nullable(),
   bookingDurationMinutes: z.number().int().min(5).max(480).optional().nullable(),
+  couponCode: z.string().trim().max(32).optional().nullable(),
 });
 
 function normalizeIsoCountry(raw: string | null | undefined): string | undefined {
@@ -93,6 +94,7 @@ export async function POST(req: Request): Promise<Response> {
       attributionToken,
       bookingStartsAt: parsed.bookingStartsAt,
       bookingDurationMinutes: parsed.bookingDurationMinutes,
+      couponCode: parsed.couponCode,
     });
 
     const accessToken = signOrderAccessToken(result.order.id, env.authSecret);
